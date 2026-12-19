@@ -15,6 +15,9 @@ out
 .idea/*
 !.idea/scopes
 
+# vscode
+.vscode/launch.json
+
 # gradle
 build
 .gradle
