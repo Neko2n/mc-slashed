@@ -3,6 +3,8 @@ package dev.nekotune.critical_combat.client;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
+import javax.annotation.Nullable;
+
 import dev.nekotune.critical_combat.client.definition.SlashParticle;
 import dev.nekotune.critical_combat.client.network.CCClientNetworkHandler;
 import dev.nekotune.critical_combat.client.sounds.HeavyAttackChargeSounds;
@@ -12,6 +14,7 @@ import dev.nekotune.platform.client.ClientPlatformEvents.RegisterParticleProvide
 import dev.nekotune.critical_combat.common.CCConfig;
 import dev.nekotune.critical_combat.common.core.content.registry.CCParticleTypes;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 
 public final class CriticalCombatClient {
 
@@ -35,8 +38,11 @@ public final class CriticalCombatClient {
      * @see MinecraftMixin#critical_combat$tickClient
      */
     public static void tick(final Minecraft minecraft) {
-        if (CCConfig.HEAVY_CHARGE_SOUNDS.get())
-            HeavyAttackChargeSounds.tick(minecraft);
+        if (CCConfig.HEAVY_CHARGE_SOUNDS.get()) {
+            final @Nullable LocalPlayer player = minecraft.player;
+            if (player != null)
+                HeavyAttackChargeSounds.tick(player);
+        }
     }
 
     private static void registerParticleProviders(final RegisterParticleProvidersEvent$Payload payload) {
