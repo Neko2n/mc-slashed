@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 
 import javax.annotation.Nullable;
+import javax.annotation.OverridingMethodsMustInvokeSuper;
 
 import dev.nekotune.persistent_destruction.common.PersistentDestruction;
 import dev.nekotune.persistent_destruction.common.server.hook.ServerPlayerGameModeHooks;
@@ -29,10 +30,10 @@ import net.minecraft.world.level.ChunkPos;
 /**
  * The default implementation of {@link IBlockDestructionService}
  */
-public final class PDBlockDestructionService implements IWriteableBlockDestructionService, ITickableService {
+public class PDBlockDestructionService implements IWriteableBlockDestructionService, ITickableService {
 
-    public static final int REGEN_DELAY_TICKS = 100;
-    public static final float REGEN_PER_TICK = 0.1f / SharedConstants.TICKS_PER_SECOND;
+    private static final int REGEN_DELAY_TICKS = 100;
+    private static final float REGEN_PER_TICK = 0.1f / SharedConstants.TICKS_PER_SECOND;
 
     private final Long2ObjectMap<BlockDestructionData> destructionData = new Long2ObjectOpenHashMap<>();
     private final Long2LongMap blockLastDamagedTicks = new Long2LongOpenHashMap();
@@ -42,34 +43,43 @@ public final class PDBlockDestructionService implements IWriteableBlockDestructi
     public PDBlockDestructionService(final ServerLevel level) {
         this.level = level;
     }
+    
+    protected int regenDelayTicks() {
+        return REGEN_DELAY_TICKS;
+    }
+
+    protected float regenPerTick() {
+        return REGEN_PER_TICK;
+    }
 
     @Override
-    public BlockDestructionData get(final BlockPos blockPos) {
+    public final BlockDestructionData get(final BlockPos blockPos) {
         return this.destructionData.getOrDefault(blockPos.asLong(),
                 new BlockDestructionData(blockPos, 0f));
     }
 
     @Override
-    public Collection<BlockDestructionData> getDamaged() {
+    public final Collection<BlockDestructionData> getDamaged() {
         return this.destructionData.values();
     }
 
     @Override
-    public ServerLevel level() {
+    public final ServerLevel level() {
         return this.level;
     }
 
     // Handles block regen
     @Override
+    @OverridingMethodsMustInvokeSuper
     public void tick() {
         final long now = this.level().getGameTime();
         List.copyOf(this.destructionData.values()).forEach(blockDestruction -> {
             final long key = blockDestruction.pos().asLong();
             final long lastDamagedTick = this.blockLastDamagedTicks
                     .getOrDefault(key, 0L);
-            if (now - lastDamagedTick >= REGEN_DELAY_TICKS) {
+            if (now - lastDamagedTick >= this.regenDelayTicks()) {
                 final BlockDestructionData healed = new BlockDestructionData(blockDestruction.pos(),
-                        blockDestruction.damage() - REGEN_PER_TICK);
+                        blockDestruction.damage() - this.regenPerTick());
                 this.put(null, healed);
                 if (!healed.isDamaged())
                     this.blockLastDamagedTicks.remove(key);
@@ -81,7 +91,7 @@ public final class PDBlockDestructionService implements IWriteableBlockDestructi
      * @see ServerPlayerGameModeHooks#onIncrementDestroyProgress
      */
     @Override
-    public void add(final @Nullable ServerPlayer breaker, final BlockPos blockPos,
+    public final void add(final @Nullable ServerPlayer breaker, final BlockPos blockPos,
             final float damage) {
         if (damage <= 0f)
             return;
@@ -89,7 +99,7 @@ public final class PDBlockDestructionService implements IWriteableBlockDestructi
     }
 
     @Override
-    public void clear(final BlockPos blockPos) {
+    public final void clear(final BlockPos blockPos) {
         this.put(null, new BlockDestructionData(blockPos, 0f));
     }
 
@@ -114,7 +124,7 @@ public final class PDBlockDestructionService implements IWriteableBlockDestructi
     }
 
     @Override
-    public void sync(final ServerPlayer player, final BlockPos pos) {
+    public final void sync(final ServerPlayer player, final BlockPos pos) {
         Platform.get().network().sendToClient(player,
                 new BlockDestructionBroadcastPayload(pos, this.get(pos).stage()));
     }

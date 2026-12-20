@@ -1,5 +1,6 @@
 package dev.nekotune.persistent_destruction.common.server.hook;
 
+import dev.nekotune.persistent_destruction.common.PersistentDestructionConfig;
 import dev.nekotune.persistent_destruction.common.server.extension.PDServerLevel_;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
 import dev.nekotune.persistent_destruction.common.server.service.IWriteableBlockDestructionService;
@@ -16,10 +17,12 @@ public final class ServerPlayerGameModeHooks {
      */
     public static void onIncrementDestroyProgress(final BlockState state, final BlockPos pos,
             final int startTick, final ServerLevel level, final ServerPlayer player) {
+        if (!PersistentDestructionConfig.get().allMiningIsPersistent())
+            return;
         final IBlockDestructionService destruction = PDServerLevel_.get(level).blockDestruction();
         if (destruction instanceof final IWriteableBlockDestructionService writeable) {
             final float damage = state.getDestroyProgress(player, level, pos);
-            // writeable.add(player, pos, damage);
+            writeable.add(player, pos, damage);
         }
     }
 

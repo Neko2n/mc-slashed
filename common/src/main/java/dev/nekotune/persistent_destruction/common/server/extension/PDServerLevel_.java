@@ -1,10 +1,10 @@
 package dev.nekotune.persistent_destruction.common.server.extension;
 
 import java.util.function.BooleanSupplier;
-import java.util.function.Function;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import dev.nekotune.persistent_destruction.common.PersistentDestructionConfig;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
 import dev.nekotune.persistent_destruction.common.server.service.ITickableService;
 import dev.nekotune.persistent_destruction.common.server.service.implementation.PDBlockDestructionService;
@@ -23,15 +23,6 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class PDServerLevel_ {
 
     /**
-     * Used to initialize the blockDamageService for levels.
-     * 
-     * @apiNote Change this factory to use your own block damage system.
-     */
-    public static volatile Function<ServerLevel, IBlockDestructionService> blockDestructionServiceFactory = level -> {
-        return new PDBlockDestructionService(level);
-    };
-
-    /**
      * Returns the extension associated with the given server level.
      *
      * @param level The server level to get the extension for
@@ -47,7 +38,8 @@ public final class PDServerLevel_ {
 
     public PDServerLevel_(final ServerLevel level) {
         this.level = level;
-        this.blockDestruction = PDServerLevel_.blockDestructionServiceFactory.apply(level);
+        this.blockDestruction = PersistentDestructionConfig.get()
+                .blockDestructionImplementationFactory().apply(level);
     }
 
     /**
