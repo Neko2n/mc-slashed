@@ -6,6 +6,7 @@ import java.util.function.Function;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
+import dev.nekotune.persistent_destruction.common.server.service.ITickableService;
 import dev.nekotune.persistent_destruction.common.server.service.implementation.PDBlockDestructionService;
 import dev.nekotune.persistent_destruction.mixin.ClassExtensionMixin;
 import dev.nekotune.persistent_destruction.mixin.minecraft.common.ServerLevelMixin;
@@ -61,8 +62,8 @@ public final class PDServerLevel_ {
      */
     public void tick(final BooleanSupplier hasTimeLeft) {
         final IBlockDestructionService blockDestruction = this.blockDestruction();
-        if (blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction) {
-            slashedBlockDestruction.tick();
+        if (blockDestruction instanceof final ITickableService tickable) {
+            tickable.tick();
         }
     }
 

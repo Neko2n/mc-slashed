@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.nekotune.persistent_destruction.common.server.extension.PDServerLevel_;
 import dev.nekotune.persistent_destruction.common.server.hook.ServerPlayerGameModeHooks;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
-import dev.nekotune.persistent_destruction.common.server.service.implementation.PDBlockDestructionService;
+import dev.nekotune.persistent_destruction.common.server.service.IWriteableBlockDestructionService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -37,8 +37,7 @@ public abstract class ServerPlayerGameModeMixin {
             final int startTick, final CallbackInfoReturnable<Float> cir) {
         ServerPlayerGameModeHooks.onIncrementDestroyProgress(state, pos, startTick, this.level, this.player);
         final IBlockDestructionService blockDestruction = PDServerLevel_.get(this.level).blockDestruction();
-        if (blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction)
-            cir.setReturnValue(Math.max(cir.getReturnValueF(), slashedBlockDestruction.get(pos).damage()));
+        cir.setReturnValue(Math.max(cir.getReturnValueF(), blockDestruction.get(pos).damage()));
     }
 
     @Inject(method = "handleBlockBreakAction", at = @At("RETURN"))
@@ -47,14 +46,13 @@ public abstract class ServerPlayerGameModeMixin {
             final int maxBuildHeight, final int sequence, final CallbackInfo ci) {
         final IBlockDestructionService blockDestruction = PDServerLevel_.get(this.level).blockDestruction();
         if (action == ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK
-                && blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction)
-            slashedBlockDestruction.sync(this.player, pos);
+                && blockDestruction instanceof final IWriteableBlockDestructionService writeable)
+            writeable.sync(this.player, pos);
     }
 
     @ModifyConstant(method = "handleBlockBreakAction", constant = @Constant(floatValue = 0.7F))
     private float persistent_destruction$acceptStoredDamage(final float required, final BlockPos pos) {
         final IBlockDestructionService blockDestruction = PDServerLevel_.get(this.level).blockDestruction();
-        return blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction
-                && slashedBlockDestruction.get(pos).damage() >= required ? 0f : required;
+        return blockDestruction.get(pos).damage() >= required ? 0f : required;
     }
 }

@@ -6,9 +6,10 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import dev.nekotune.persistent_destruction.common.PersistentDestruction;
-import dev.nekotune.persistent_destruction.common.server.hook.PlayerChunkSenderHooks;
 import dev.nekotune.persistent_destruction.common.server.hook.ServerPlayerGameModeHooks;
+import dev.nekotune.persistent_destruction.common.server.service.IWriteableBlockDestructionService;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
+import dev.nekotune.persistent_destruction.common.server.service.ITickableService;
 import dev.nekotune.platform.Platform;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
@@ -28,7 +29,7 @@ import net.minecraft.world.level.ChunkPos;
 /**
  * The default implementation of {@link IBlockDestructionService}
  */
-public final class PDBlockDestructionService implements IBlockDestructionService {
+public final class PDBlockDestructionService implements IWriteableBlockDestructionService, ITickableService {
 
     public static final int REGEN_DELAY_TICKS = 100;
     public static final float REGEN_PER_TICK = 0.1f / SharedConstants.TICKS_PER_SECOND;
@@ -59,6 +60,7 @@ public final class PDBlockDestructionService implements IBlockDestructionService
     }
 
     // Handles block regen
+    @Override
     public void tick() {
         final long now = this.level().getGameTime();
         List.copyOf(this.destructionData.values()).forEach(blockDestruction -> {
@@ -76,14 +78,9 @@ public final class PDBlockDestructionService implements IBlockDestructionService
     }
 
     /**
-     * Adds persistent destruction to the given block.
-     * 
-     * @param breaker  The player responsible for the destruction, or null if the
-     *                 destruction was not caused by a player.
-     * @param blockPos The block to add destruction to
-     * @param damage   Amount of destruction to add. Values <= 0 are ignored.
      * @see ServerPlayerGameModeHooks#onIncrementDestroyProgress
      */
+    @Override
     public void add(final @Nullable ServerPlayer breaker, final BlockPos blockPos,
             final float damage) {
         if (damage <= 0f)
@@ -91,11 +88,7 @@ public final class PDBlockDestructionService implements IBlockDestructionService
         this.put(breaker, new BlockDestructionData(blockPos, this.get(blockPos).damage() + damage));
     }
 
-    /**
-     * Clears persistent destruction from the given block.
-     * 
-     * @param blockPos The block to clear destruction from
-     */
+    @Override
     public void clear(final BlockPos blockPos) {
         this.put(null, new BlockDestructionData(blockPos, 0f));
     }
@@ -120,30 +113,10 @@ public final class PDBlockDestructionService implements IBlockDestructionService
         }
     }
 
-    /**
-     * Syncs the destruction data for the given block to the given player.
-     * 
-     * @param player The player to sync the block's destruction data to
-     * @param pos    The block to sync the destruction data of
-     */
+    @Override
     public void sync(final ServerPlayer player, final BlockPos pos) {
         Platform.get().network().sendToClient(player,
                 new BlockDestructionBroadcastPayload(pos, this.get(pos).stage()));
-    }
-
-    /**
-     * Syncs the destruction data for all blocks in a given chunk to the given
-     * player.
-     * 
-     * @param player   The player to sync the blocks' destruction data to
-     * @param chunkPos The chunk to sync the block destruction data of
-     * @see PlayerChunkSenderHooks#onSendChunk
-     */
-    public void syncChunk(final ServerPlayer player, final ChunkPos chunkPos) {
-        this.destructionData.values().forEach(data -> {
-            if (new ChunkPos(data.pos()).equals(chunkPos))
-                this.sync(player, data.pos());
-        });
     }
 
     public static record BlockDestructionBroadcastPayload(BlockPos pos, int stage) implements CustomPacketPayload {
