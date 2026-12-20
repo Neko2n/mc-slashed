@@ -44,11 +44,11 @@ public class PDBlockDestructionService implements IWriteableBlockDestructionServ
         this.level = level;
     }
     
-    protected int regenDelayTicks() {
+    protected int regenDelayTicks(final BlockDestructionData target) {
         return REGEN_DELAY_TICKS;
     }
 
-    protected float regenPerTick() {
+    protected float regenPerTick(final BlockDestructionData target) {
         return REGEN_PER_TICK;
     }
 
@@ -77,9 +77,9 @@ public class PDBlockDestructionService implements IWriteableBlockDestructionServ
             final long key = blockDestruction.pos().asLong();
             final long lastDamagedTick = this.blockLastDamagedTicks
                     .getOrDefault(key, 0L);
-            if (now - lastDamagedTick >= this.regenDelayTicks()) {
+            if (now - lastDamagedTick >= this.regenDelayTicks(blockDestruction)) {
                 final BlockDestructionData healed = new BlockDestructionData(blockDestruction.pos(),
-                        blockDestruction.damage() - this.regenPerTick());
+                        blockDestruction.damage() - this.regenPerTick(blockDestruction));
                 this.put(null, healed);
                 if (!healed.isDamaged())
                     this.blockLastDamagedTicks.remove(key);
