@@ -9,7 +9,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import com.google.common.base.Suppliers;
 import com.mojang.brigadier.CommandDispatcher;
 
-import dev.nekotune.critical_combat.common.CriticalCombat;
+import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.javautils.types.event.Event;
 import dev.nekotune.javautils.types.event.IEventHook;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -54,12 +54,12 @@ public final class PlatformEvents$Fabric implements PlatformEvents {
             }
         });
 
-        CriticalCombat.onModLoaded().thenRun(() -> {
+        Slashed.onModLoaded().thenRun(() -> {
             REGISTER_RELOAD_LISTENERS.post(new RegisterReloadListenersEvent$Payload(
                     (id, factory) -> ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(id,
                             registries -> wrapReloadListener(id, factory.apply(registries)))));
         }).exceptionally((final Throwable t) -> {
-            CriticalCombat.LOG.error("Exception registering reload listeners", t);
+            Slashed.LOG.error("Exception registering reload listeners", t);
             return null;
         });
     }

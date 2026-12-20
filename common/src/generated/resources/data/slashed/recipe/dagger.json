@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": {
+      "item": "slashed:black_shard"
+    },
+    "I": {
+      "item": "minecraft:blaze_rod"
+    }
+  },
+  "pattern": [
+    "#",
+    "I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "slashed:dagger"
+  }
+}

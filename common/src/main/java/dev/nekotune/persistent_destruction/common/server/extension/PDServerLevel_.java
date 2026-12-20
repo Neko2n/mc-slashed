@@ -37,7 +37,7 @@ public final class PDServerLevel_ {
      * Returns the extension associated with the given server level.
      *
      * @param level The server level to get the extension for
-     * @return CCServerLevel extension for the given server level
+     * @return SlashedServerLevel extension for the given server level
      */
     @SuppressWarnings("unchecked")
     public static PDServerLevel_ get(final ServerLevel level) {
@@ -68,8 +68,8 @@ public final class PDServerLevel_ {
 
             // Clear block destruction data when the block changes
             final IBlockDestructionService blockDestruction = this.blockDestruction();
-            if (blockDestruction instanceof final PDBlockDestructionService ccblockDestruction) {
-                ccblockDestruction.put(pos, 0f);
+            if (blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction) {
+                slashedBlockDestruction.put(pos, 0f);
             }
         }
     }

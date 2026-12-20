@@ -1,16 +1,16 @@
-# Minecraft Mod - Critical Combat
+# Minecraft Mod - Slashed
 
 A multiloader (Fabric + NeoForge) Minecraft mod that brings variety to vanilla's combat through various new weapon types.
 
 ## License
 
-Critical Combat is **All Rights Reserved**, with some exceptions. See [LICENSE](LICENSE) for the full terms.
+Slashed is **All Rights Reserved**, with some exceptions. See [LICENSE](LICENSE) for the full terms.
 
 I'll generally allow derivative works (ports, modified jars for modpacks, etc.) if you just ask for and receive explicit permission. Contact me on Discord @<code>nekotune</code> or through email <code>nekotune2n@gmail.com</code>
 
 ## Overview
 
-Critical Combat - Minecraft Mod
+Slashed - Minecraft Mod
 
 5 weapon classes:
 **Basics** which deal crits at full charge while falling (vanilla combat).
@@ -62,7 +62,7 @@ _Bring 1.8 combat to knives from Farmer's Delight._
 Tasks
 - ~~Attack speed attribute is now used for bypassing immunity ticks for damage. 2.0 speed bypasses 5/10 immunity ticks, and 4.0 bypasses 9/10 immunity ticks.~~
 - ~~Mobs wielding LIGHT-type weapons will attack twice as fast~~
-- ~~"Heat" that accrues with each hit that successfully does damage, reducing your damage as your heat gets lower to a minimum of 50%. Persists even if you swap away from the item (heat is bound to the player through CCPlayerExtension)~~
+- ~~"Heat" that accrues with each hit that successfully does damage, reducing your damage as your heat gets lower to a minimum of 50%. Persists even if you swap away from the item (heat is bound to the player through SlashedPlayerExtension)~~
 - ~~Deals reduced knockback when not critting + knockback scales with heat.~~
 - ~~Attack indicator feedback for heat and swinging~~
 - ~~Spawns a tiny slash particle and plays a very light/faint slash sound each swing~~

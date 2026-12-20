@@ -1,0 +1,10 @@
+{
+    "attack_type": "cooldown",
+    "effects": {
+        "swing": "slashed:spear",
+        "hit": "slashed:spear_stab"
+    },
+    "pose": "thrust",
+    "can_block": false,
+    "can_offhand": true
+}

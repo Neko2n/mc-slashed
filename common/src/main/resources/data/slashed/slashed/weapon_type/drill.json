@@ -1,0 +1,10 @@
+{
+    "attack_type": "hold",
+    "effects": {
+        "swing": "slashed:drill",
+        "hit": "slashed:small_cut"
+    },
+    "pose": "hold",
+    "can_block": false,
+    "can_offhand": false
+}

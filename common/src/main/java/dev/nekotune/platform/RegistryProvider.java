@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
-import dev.nekotune.critical_combat.common.CriticalCombat;
+import dev.nekotune.slashed.common.Slashed;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 
@@ -37,7 +37,7 @@ public abstract class RegistryProvider<T> {
     protected abstract <I extends T> Supplier<I> register(final ResourceLocation id, final Supplier<I> supplier);
 
     /**
-     * Maps an object constructor to an ID under the {@link CriticalCombat#MOD_ID}
+     * Maps an object constructor to an ID under the {@link Slashed#MOD_ID}
      * namespace with the provided name.
      * 
      * @param name     The name to map the object to
@@ -48,7 +48,7 @@ public abstract class RegistryProvider<T> {
         if (frozen)
             throw new IllegalStateException(
                     "RegistryProvider#define cannot be called after RegistryProvider#register has been called.");
-        final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, name);
+        final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, name);
         final RegistryObject<T, I> entry = new RegistryObject<>(this, id, supplier);
         this.entries.add(entry);
         return entry;

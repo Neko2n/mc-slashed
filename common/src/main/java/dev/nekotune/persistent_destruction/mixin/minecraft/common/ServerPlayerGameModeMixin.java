@@ -37,8 +37,8 @@ public abstract class ServerPlayerGameModeMixin {
             final int startTick, final CallbackInfoReturnable<Float> cir) {
         ServerPlayerGameModeHooks.onIncrementDestroyProgress(state, pos, startTick, this.level, this.player);
         final IBlockDestructionService blockDestruction = PDServerLevel_.get(this.level).blockDestruction();
-        if (blockDestruction instanceof final PDBlockDestructionService ccblockDestruction)
-            cir.setReturnValue(Math.max(cir.getReturnValueF(), ccblockDestruction.get(pos).damage()));
+        if (blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction)
+            cir.setReturnValue(Math.max(cir.getReturnValueF(), slashedBlockDestruction.get(pos).damage()));
     }
 
     @Inject(method = "handleBlockBreakAction", at = @At("RETURN"))
@@ -47,14 +47,14 @@ public abstract class ServerPlayerGameModeMixin {
             final int maxBuildHeight, final int sequence, final CallbackInfo ci) {
         final IBlockDestructionService blockDestruction = PDServerLevel_.get(this.level).blockDestruction();
         if (action == ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK
-                && blockDestruction instanceof final PDBlockDestructionService ccblockDestruction)
-            ccblockDestruction.sync(this.player, pos);
+                && blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction)
+            slashedBlockDestruction.sync(this.player, pos);
     }
 
     @ModifyConstant(method = "handleBlockBreakAction", constant = @Constant(floatValue = 0.7F))
     private float persistent_destruction$acceptStoredDamage(final float required, final BlockPos pos) {
         final IBlockDestructionService blockDestruction = PDServerLevel_.get(this.level).blockDestruction();
-        return blockDestruction instanceof final PDBlockDestructionService ccblockDestruction
-                && ccblockDestruction.get(pos).damage() >= required ? 0f : required;
+        return blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction
+                && slashedBlockDestruction.get(pos).damage() >= required ? 0f : required;
     }
 }

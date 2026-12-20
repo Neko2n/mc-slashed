@@ -1,0 +1,99 @@
+{
+    "small_slash": {
+        "subtitle": "subtitles.slashed.small_slash",
+        "sounds": [
+            "minecraft:entity/player/attack/sweep1",
+            "minecraft:entity/player/attack/sweep2",
+            "minecraft:entity/player/attack/sweep3",
+            "minecraft:entity/player/attack/sweep4",
+            "minecraft:entity/player/attack/sweep5",
+            "minecraft:entity/player/attack/sweep6",
+            "minecraft:entity/player/attack/sweep7"
+        ]
+    },
+    "small_cut": {
+        "subtitle": "subtitles.slashed.small_cut",
+        "sounds": [
+            "slashed:hit/cut/hit1",
+            "slashed:hit/cut/hit2"
+        ]
+    },
+    "slash": {
+        "subtitle": "subtitles.slashed.slash",
+        "sounds": [
+            "minecraft:entity/player/attack/sweep1",
+            "minecraft:entity/player/attack/sweep2",
+            "minecraft:entity/player/attack/sweep3",
+            "minecraft:entity/player/attack/sweep4",
+            "minecraft:entity/player/attack/sweep5",
+            "minecraft:entity/player/attack/sweep6",
+            "minecraft:entity/player/attack/sweep7"
+        ]
+    },
+    "cut": {
+        "subtitle": "subtitles.slashed.cut",
+        "sounds": [
+            "slashed:hit/cut/hit1",
+            "slashed:hit/cut/hit2"
+        ]
+    },
+    "spear_thrust": {
+        "subtitle": "subtitles.slashed.spear_thrust",
+        "sounds": [
+            "minecraft:item/spear/attack1",
+            "minecraft:item/spear/attack2",
+            "minecraft:item/spear/attack3"
+        ]
+    },
+    "spear_stab": {
+        "subtitle": "subtitles.slashed.spear_stab",
+        "sounds": [
+            "minecraft:item/spear/hit1",
+            "minecraft:item/spear/hit2",
+            "minecraft:item/spear/hit3"
+        ]
+    },
+    "basic_swing": {
+        "subtitle": "subtitles.slashed.basic_swing",
+        "sounds": [
+            "slashed:swing/basic/swing1",
+            "slashed:swing/basic/swing2",
+            "slashed:swing/basic/swing3",
+            "slashed:swing/basic/swing4"
+        ]
+    },
+    "heavy_swing": {
+        "subtitle": "subtitles.slashed.heavy_swing",
+        "sounds": [
+            "slashed:swing/heavy/swing1",
+            "slashed:swing/heavy/swing2",
+            "slashed:swing/heavy/swing3",
+            "slashed:swing/heavy/swing4",
+            "slashed:swing/heavy/swing5",
+            "slashed:swing/heavy/swing6",
+            "slashed:swing/heavy/swing7"
+        ]
+    },
+    "blade_block": {
+        "subtitle": "subtitles.slashed.blade_block",
+        "sounds": [
+            "slashed:weapon/blade/block1",
+            "slashed:weapon/blade/block2",
+            "slashed:weapon/blade/block3",
+            "slashed:weapon/blade/block4",
+            "slashed:weapon/blade/block5"
+        ]
+    },
+    "heavy_charge_swing": {
+        "subtitle": "subtitles.slashed.heavy_charge_swing",
+        "sounds": [
+            "slashed:weapon/heavy/charge/swing"
+        ]
+    },
+    "heavy_charge_crit": {
+        "subtitle": "subtitles.slashed.heavy_charge_crit",
+        "sounds": [
+            "slashed:weapon/heavy/charge/crit"
+        ]
+    }
+}

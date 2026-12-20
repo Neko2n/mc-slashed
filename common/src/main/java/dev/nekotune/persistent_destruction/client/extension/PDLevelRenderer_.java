@@ -46,7 +46,7 @@ public final class PDLevelRenderer_ {
      * Returns the extension associated with the given level renderer.
      *
      * @param levelRenderer The level renderer to get the extension for
-     * @return CCLevelRenderer extension for the given level renderer
+     * @return SlashedLevelRenderer extension for the given level renderer
      */
     @SuppressWarnings("unchecked")
     public static PDLevelRenderer_ get(final LevelRenderer levelRenderer) {

@@ -1,5 +1,5 @@
 # Eclipse JDT compiler options for the VS Code Java language server.
-# Loaded via "java.settings.url" in critical_combat.code-workspace.
+# Loaded via "java.settings.url" in slashed.code-workspace.
 
 # Don't warn when unannotated library values flow into @Nonnull
 org.eclipse.jdt.core.compiler.problem.nullUncheckedConversion=ignore

@@ -16,8 +16,8 @@ public final class PlayerChunkSenderHooks {
     public static void onSendChunk(final ServerGamePacketListenerImpl packetListener,
             final ServerLevel level, final LevelChunk chunk) {
         final IBlockDestructionService blockDestruction = PDServerLevel_.get(level).blockDestruction();
-        if (blockDestruction instanceof final PDBlockDestructionService ccblockDestruction)
-            ccblockDestruction.syncChunk(packetListener.player, chunk.getPos());
+        if (blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction)
+            slashedBlockDestruction.syncChunk(packetListener.player, chunk.getPos());
     }
 
     private PlayerChunkSenderHooks() {

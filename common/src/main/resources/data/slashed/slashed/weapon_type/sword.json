@@ -1,0 +1,10 @@
+{
+    "attack_type": "cooldown",
+    "effects": {
+        "swing": "slashed:slash",
+        "hit": "slashed:cut"
+    },
+    "pose": "slash",
+    "can_block": true,
+    "can_offhand": true
+}
