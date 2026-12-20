@@ -1,11 +1,10 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "${group}.mixin.neoforge",
+  "package": "${group}.${mod_id}.mixin.fabric",
+  "refmap": "${mod_id}.refmap.json",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [
-    "ItemStackMixin"
-  ],
+  "mixins": [],
   "client": [],
   "server": [],
   "injectors": {

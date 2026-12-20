@@ -1,5 +1,7 @@
 package dev.nekotune.persistent_destruction.mixin.minecraft.common;
 
+import java.util.function.BooleanSupplier;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,6 +24,11 @@ public abstract class ServerLevelMixin implements ClassExtensionMixin<PDServerLe
     @Override
     public PDServerLevel_ persistent_destruction$getExtension() {
         return this.persistent_destruction$levelExtension;
+    }
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void persistent_destruction$hookTick(final BooleanSupplier hasTimeLeft, final CallbackInfo ci) {
+        this.persistent_destruction$levelExtension.tick(hasTimeLeft);
     }
 
     @Inject(method = "onBlockStateChange", at = @At("HEAD"))

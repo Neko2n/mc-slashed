@@ -1,7 +1,9 @@
 package dev.nekotune.persistent_destruction.common.server.service.implementation;
 
 import java.util.Collection;
-import java.util.function.Consumer;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 import dev.nekotune.persistent_destruction.common.PersistentDestruction;
 import dev.nekotune.persistent_destruction.common.server.hook.PlayerChunkSenderHooks;
@@ -9,8 +11,11 @@ import dev.nekotune.persistent_destruction.common.server.hook.ServerPlayerGameMo
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
 import dev.nekotune.platform.Platform;
 import io.netty.buffer.ByteBuf;
+import it.unimi.dsi.fastutil.longs.Long2LongMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -25,7 +30,11 @@ import net.minecraft.world.level.ChunkPos;
  */
 public final class PDBlockDestructionService implements IBlockDestructionService {
 
-    private final Long2ObjectMap<BlockDestructionData> blockDamageData = new Long2ObjectOpenHashMap<>();
+    public static final int REGEN_DELAY_TICKS = 100;
+    public static final float REGEN_PER_TICK = 0.1f / SharedConstants.TICKS_PER_SECOND;
+
+    private final Long2ObjectMap<BlockDestructionData> destructionData = new Long2ObjectOpenHashMap<>();
+    private final Long2LongMap blockLastDamagedTicks = new Long2LongOpenHashMap();
 
     public final ServerLevel level;
 
@@ -35,18 +44,13 @@ public final class PDBlockDestructionService implements IBlockDestructionService
 
     @Override
     public BlockDestructionData get(final BlockPos blockPos) {
-        return this.blockDamageData.getOrDefault(blockPos.asLong(),
+        return this.destructionData.getOrDefault(blockPos.asLong(),
                 new BlockDestructionData(blockPos, 0f));
     }
 
     @Override
     public Collection<BlockDestructionData> getDamaged() {
-        return this.blockDamageData.values();
-    }
-
-    @Override
-    public void forEach(final Consumer<BlockDestructionData> consumer) {
-        this.blockDamageData.forEach(($, data) -> consumer.accept(data));
+        return this.destructionData.values();
     }
 
     @Override
@@ -54,27 +58,65 @@ public final class PDBlockDestructionService implements IBlockDestructionService
         return this.level;
     }
 
+    // Handles block regen
+    public void tick() {
+        final long now = this.level().getGameTime();
+        List.copyOf(this.destructionData.values()).forEach(blockDestruction -> {
+            final long key = blockDestruction.pos().asLong();
+            final long lastDamagedTick = this.blockLastDamagedTicks
+                    .getOrDefault(key, 0L);
+            if (now - lastDamagedTick >= REGEN_DELAY_TICKS) {
+                final BlockDestructionData healed = new BlockDestructionData(blockDestruction.pos(),
+                        blockDestruction.damage() - REGEN_PER_TICK);
+                this.put(null, healed);
+                if (!healed.isDamaged())
+                    this.blockLastDamagedTicks.remove(key);
+            }
+        });
+    }
+
     /**
-     * Sets the destruction amount for the given block.
+     * Adds persistent destruction to the given block.
      * 
-     * @param blockPos The block to set the destruction amount of
-     * @param damage   Destruction amount, clamped to the range of [0, 1].
-     *                 0 = no destruction, 1 = broken.
+     * @param breaker  The player responsible for the destruction, or null if the
+     *                 destruction was not caused by a player.
+     * @param blockPos The block to add destruction to
+     * @param damage   Amount of destruction to add. Values <= 0 are ignored.
      * @see ServerPlayerGameModeHooks#onIncrementDestroyProgress
      */
-    public void put(final BlockPos blockPos, final float damage) {
-        final int oldStage = this.get(blockPos).stage();
-        final var data = new BlockDestructionData(blockPos, damage);
-        if (data.isDamaged())
-            this.blockDamageData.put(blockPos.asLong(), data);
-        else
-            this.blockDamageData.remove(blockPos.asLong());
+    public void add(final @Nullable ServerPlayer breaker, final BlockPos blockPos,
+            final float damage) {
+        if (damage <= 0f)
+            return;
+        this.put(breaker, new BlockDestructionData(blockPos, this.get(blockPos).damage() + damage));
+    }
 
-        if (data.stage() != oldStage) {
+    /**
+     * Clears persistent destruction from the given block.
+     * 
+     * @param blockPos The block to clear destruction from
+     */
+    public void clear(final BlockPos blockPos) {
+        this.put(null, new BlockDestructionData(blockPos, 0f));
+    }
+
+    private void put(final @Nullable ServerPlayer breaker, final BlockDestructionData data) {
+        final BlockDestructionData old = this.get(data.pos());
+        if (data.isDamaged())
+            this.destructionData.put(data.pos().asLong(), data);
+        else
+            this.destructionData.remove(data.pos().asLong());
+        final float delta = data.damage() - old.damage();
+        if (delta > 0f)
+            this.blockLastDamagedTicks.put(data.pos().asLong(), this.level().getGameTime());
+        if (data.stage() != old.stage()) {
             final var payload = new BlockDestructionBroadcastPayload(data.pos(), data.stage());
             for (final ServerPlayer player : this.level.getChunkSource().chunkMap
-                    .getPlayers(new ChunkPos(blockPos), false))
+                    .getPlayers(new ChunkPos(data.pos()), false)) {
+                if (player == breaker)
+                    continue;
                 Platform.get().network().sendToClient(player, payload);
+            }
         }
     }
 
@@ -98,7 +140,7 @@ public final class PDBlockDestructionService implements IBlockDestructionService
      * @see PlayerChunkSenderHooks#onSendChunk
      */
     public void syncChunk(final ServerPlayer player, final ChunkPos chunkPos) {
-        this.forEach(data -> {
+        this.destructionData.values().forEach(data -> {
             if (new ChunkPos(data.pos()).equals(chunkPos))
                 this.sync(player, data.pos());
         });

@@ -12,18 +12,19 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "${group}.${mod_class}\$Fabric"
+            "${group}.${mod_id}.${mod_class}\$Fabric"
         ],
         "client": [
-            "${group}.client.${mod_class}Client\$Fabric"
+            "${group}.${mod_id}.client.${mod_class}Client\$Fabric"
         ],
         "modmenu": [
-            "${group}.client.ModMenuApiImpl"
+            "${group}.${mod_id}.client.ModMenuApiImpl"
         ]
     },
     "mixins": [
-        "mixins/minecraft.mixins.json",
-        "mixins/fabric.mixins.json"
+        "mixins/${mod_id}/minecraft.mixins.json",
+        "mixins/${mod_id}/fabric.mixins.json",
+        "mixins/persistent_destruction/minecraft.mixins.json"
     ],
     "depends": {
         "fabricloader": ">=${fabric_loader_version}",

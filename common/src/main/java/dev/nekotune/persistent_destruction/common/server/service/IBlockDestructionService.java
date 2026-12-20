@@ -1,7 +1,6 @@
 package dev.nekotune.persistent_destruction.common.server.service;
 
 import java.util.Collection;
-import java.util.function.Consumer;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -16,10 +15,6 @@ public interface IBlockDestructionService {
     public Collection<BlockDestructionData> getDamaged();
 
     public Level level();
-
-    public default void forEach(final Consumer<BlockDestructionData> consumer) {
-        this.getDamaged().forEach(consumer);
-    }
 
     public static record BlockDestructionData(BlockPos pos, float damage) {
 

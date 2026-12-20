@@ -13,8 +13,9 @@ public final class PDClientNetworkHandler {
 
     public static void registerPayloadHandlers() {
         final PlatformNetwork network = Platform.get().network();
-        
-        network.handle$S2C(BlockDestructionBroadcastPayload.TYPE, PDClientNetworkHandler::handleBlockDestructionBroadcastPayload);
+
+        network.handle$S2C(BlockDestructionBroadcastPayload.TYPE,
+                PDClientNetworkHandler::handleBlockDestructionBroadcastPayload);
     }
 
     private static void handleBlockDestructionBroadcastPayload(final BlockDestructionBroadcastPayload payload) {
@@ -26,9 +27,8 @@ public final class PDClientNetworkHandler {
             return;
         }
         final @Nullable MultiPlayerGameMode gameMode = Minecraft.getInstance().gameMode;
-        if (gameMode == null || !gameMode.isDestroying())
-            return;
-        renderer.raisePredictiveDestroyingProgress(gameMode, payload.pos(), payload.stage());
+        if (gameMode != null && gameMode.isDestroying())
+            renderer.raisePredictiveDestroyingProgress(gameMode, payload.pos(), payload.stage());
         renderer.setBlockDestruction(payload.pos(), Math.min(payload.stage(), 9));
     }
 

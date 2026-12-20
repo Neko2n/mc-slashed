@@ -1,13 +1,12 @@
 package dev.nekotune.persistent_destruction.common.server.extension;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import dev.nekotune.persistent_destruction.common.PersistentDestruction;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
 import dev.nekotune.persistent_destruction.common.server.service.implementation.PDBlockDestructionService;
-import dev.nekotune.persistent_destruction.common.server.service.implementation.MultiMineBlockDestructionService;
 import dev.nekotune.persistent_destruction.mixin.ClassExtensionMixin;
 import dev.nekotune.persistent_destruction.mixin.minecraft.common.ServerLevelMixin;
 import net.minecraft.core.BlockPos;
@@ -28,9 +27,7 @@ public final class PDServerLevel_ {
      * @apiNote Change this factory to use your own block damage system.
      */
     public static volatile Function<ServerLevel, IBlockDestructionService> blockDestructionServiceFactory = level -> {
-        return PersistentDestruction.Dependencies.MULTI_MINE.isLoaded()
-                ? new MultiMineBlockDestructionService(level)
-                : new PDBlockDestructionService(level);
+        return new PDBlockDestructionService(level);
     };
 
     /**
@@ -60,6 +57,16 @@ public final class PDServerLevel_ {
     }
 
     /**
+     * @see ServerLevelMixin#persistent_destruction$hookTick
+     */
+    public void tick(final BooleanSupplier hasTimeLeft) {
+        final IBlockDestructionService blockDestruction = this.blockDestruction();
+        if (blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction) {
+            slashedBlockDestruction.tick();
+        }
+    }
+
+    /**
      * @see ServerLevelMixin#persistent_destruction$hookOnBlockStateChange
      */
     public void onBlockStateChange(final BlockPos pos, final BlockState oldState,
@@ -69,7 +76,7 @@ public final class PDServerLevel_ {
             // Clear block destruction data when the block changes
             final IBlockDestructionService blockDestruction = this.blockDestruction();
             if (blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction) {
-                slashedBlockDestruction.put(pos, 0f);
+                slashedBlockDestruction.clear(pos);
             }
         }
     }

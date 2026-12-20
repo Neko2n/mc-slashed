@@ -9,6 +9,7 @@ import dev.nekotune.slashed.client.definition.SlashParticle;
 import dev.nekotune.slashed.client.network.SlashedClientNetworkHandler;
 import dev.nekotune.slashed.client.sounds.HeavyAttackChargeSounds;
 import dev.nekotune.slashed.mixin.minecraft.client.MinecraftMixin;
+import dev.nekotune.persistent_destruction.client.PersistentDestructionClient;
 import dev.nekotune.platform.client.ClientPlatform;
 import dev.nekotune.platform.client.ClientPlatformEvents.RegisterParticleProvidersEvent$Payload;
 import dev.nekotune.slashed.common.SlashedConfig;
@@ -25,6 +26,8 @@ public final class SlashedClient {
     }
 
     public static void init() {
+        PersistentDestructionClient.init();
+
         SlashedClientNetworkHandler.registerPayloadHandlers();
 
         // Register particle providers

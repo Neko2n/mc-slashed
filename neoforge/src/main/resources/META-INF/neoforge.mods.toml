@@ -23,14 +23,14 @@ authors = "${mod_author}" #optional
 [[mixins]]
 config = "mixins/${mod_id}/minecraft.mixins.json"
 
-# [[mixins]]
-# config = "mixins/persistent_destruction/minecraft.mixins.json"
+[[mixins]]
+config = "mixins/persistent_destruction/minecraft.mixins.json"
 
 [[mixins]]
 config = "mixins/${mod_id}/neoforge.mixins.json"
 
-# [[mixins]]
-# config = "mixins/persistent_destruction/multimine.mixins.json"
+[[mixins]]
+config = "mixins/persistent_destruction/multimine.mixins.json"
 
 
 ## DEPENDENCIES
