@@ -6,13 +6,13 @@ import dev.nekotune.slashed.common.core.extension.player.AttackChargeTracker.Sta
 import dev.nekotune.slashed.common.core.extension.player.AttackChargeTracker.StopChargingPayload;
 import dev.nekotune.slashed.common.core.extension.player.PlayerHand.SwingBroadcastPayload;
 import dev.nekotune.slashed.common.core.extension.player.PlayerHand.SwingPayload;
-import dev.nekotune.platform.Platform;
-import dev.nekotune.platform.PlatformNetwork;
+import dev.nekotune.platform_api.api.Platform;
+import dev.nekotune.platform_api.common.core.IPlatformNetwork;
 
 public final class SlashedNetworkRegistry {
 
     public static void registerPayloads() {
-        final PlatformNetwork network = Platform.get().network();
+        final IPlatformNetwork network = Platform.get().network();
 
         // Client-to-server routes
         network.register$C2S(SwingPayload.TYPE, SwingPayload.STREAM_CODEC);

@@ -6,7 +6,7 @@ import dev.nekotune.slashed.client.network.SlashedClientNetworkHandler;
 import dev.nekotune.slashed.common.SlashedConfig;
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.util.Effect;
-import dev.nekotune.platform.Platform;
+import dev.nekotune.platform_api.api.Platform;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;

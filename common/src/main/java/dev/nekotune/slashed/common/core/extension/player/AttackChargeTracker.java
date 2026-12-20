@@ -5,7 +5,7 @@ import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import dev.nekotune.slashed.common.server.network.SlashedServerNetworkHandler;
-import dev.nekotune.platform.Platform;
+import dev.nekotune.platform_api.api.Platform;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

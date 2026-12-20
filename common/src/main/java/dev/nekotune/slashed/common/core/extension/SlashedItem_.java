@@ -7,7 +7,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import dev.nekotune.slashed.mixin.minecraft.common.ItemMixin;
-import dev.nekotune.platform.Platform;
+import dev.nekotune.platform_api.api.Platform;
 import dev.nekotune.slashed.client.network.SlashedClientNetworkHandler;
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.content.AttackType;

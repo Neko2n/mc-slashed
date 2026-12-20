@@ -4,15 +4,16 @@ import java.util.function.Supplier;
 
 import dev.nekotune.slashed.common.core.definition.HitEffect;
 import dev.nekotune.slashed.common.util.Effect;
-import dev.nekotune.platform.Platform;
-import dev.nekotune.platform.RegistryProvider;
+import dev.nekotune.slashed.common.Slashed;
+import dev.nekotune.platform_api.api.Platform;
+import dev.nekotune.platform_api.common.core.AbstractRegistryProvider;
 import dev.nekotune.slashed.common.core.content.SlashedRegistries;
 import dev.nekotune.slashed.common.core.content.registry.SlashedSoundEvents;
 
 public final class SlashedHitEffects {
 
-    public static final RegistryProvider<HitEffect> HIT_EFFECTS = Platform.get()
-            .openRegistry(() -> SlashedRegistries.HIT_EFFECTS);
+    public static final AbstractRegistryProvider<HitEffect> HIT_EFFECTS = Platform.get()
+            .openRegistry(Slashed.MOD_ID, () -> SlashedRegistries.HIT_EFFECTS);
 
     public static final Supplier<HitEffect> CUT = HIT_EFFECTS.define("cut", () -> new HitEffect(
             new Effect<>(

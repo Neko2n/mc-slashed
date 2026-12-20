@@ -24,13 +24,7 @@ authors = "${mod_author}" #optional
 config = "mixins/${mod_id}/minecraft.mixins.json"
 
 [[mixins]]
-config = "mixins/persistent_destruction/minecraft.mixins.json"
-
-[[mixins]]
 config = "mixins/${mod_id}/neoforge.mixins.json"
-
-[[mixins]]
-config = "mixins/persistent_destruction/multimine.mixins.json"
 
 
 ## DEPENDENCIES
@@ -47,6 +41,20 @@ modId = "minecraft"
 type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "platform_api"
+type="required"
+versionRange = "[${platform_api_version},)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "persistent_destruction"
+type="required"
+versionRange = "[${persistent_destruction_api_version},)"
+ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]

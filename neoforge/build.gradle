@@ -3,6 +3,29 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
+repositories {
+    flatDir {
+        dir 'libs'
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                url = 'https://jitpack.io'
+                metadataSources { mavenPom(); artifact(); ignoreGradleMetadataRedirection() }
+            }
+        }
+        filter {
+            includeGroup 'com.github.Neko2n.mc-platform-api'
+            includeGroup 'com.github.Neko2n.mc-persistent-destruction-api'
+        }
+    }
+}
+
+dependencies {
+    jarJar(implementation("com.github.Neko2n.mc-platform-api:platform_api-neoforge-${minecraft_version}:v${platform_api_version}"))
+    jarJar(implementation("com.github.Neko2n.mc-persistent-destruction-api:persistent_destruction-neoforge-${minecraft_version}:v${persistent_destruction_api_version}"))
+}
+
 neoForge {
     version = neoforge_version
     // Automatically enable neoforge AccessTransformers if the file exists

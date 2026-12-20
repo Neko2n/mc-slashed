@@ -4,8 +4,8 @@ import java.util.function.Supplier;
 
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.definition.SlashParticleOptions;
-import dev.nekotune.platform.Platform;
-import dev.nekotune.platform.RegistryProvider;
+import dev.nekotune.platform_api.api.Platform;
+import dev.nekotune.platform_api.common.core.AbstractRegistryProvider;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -14,8 +14,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
  */
 public interface SlashedParticleTypes {
 
-    public static final RegistryProvider<ParticleType<?>> PARTICLE_TYPES = Platform.get()
-            .openRegistry(() -> BuiltInRegistries.PARTICLE_TYPE);
+    public static final AbstractRegistryProvider<ParticleType<?>> PARTICLE_TYPES = Platform.get()
+            .openRegistry(Slashed.MOD_ID, () -> BuiltInRegistries.PARTICLE_TYPE);
 
     /** Swing particle for LIGHT-type weapons */
     public static final Supplier<ParticleType<SlashParticleOptions>> SMALL_SLASH = PARTICLE_TYPES

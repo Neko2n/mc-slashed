@@ -6,15 +6,15 @@ import java.util.function.BiConsumer;
 import dev.nekotune.slashed.common.core.extension.player.AttackChargeTracker.StartChargingPayload;
 import dev.nekotune.slashed.common.core.extension.player.AttackChargeTracker.StopChargingPayload;
 import dev.nekotune.slashed.common.core.extension.player.PlayerHand.SwingPayload;
-import dev.nekotune.platform.Platform;
-import dev.nekotune.platform.PlatformNetwork;
+import dev.nekotune.platform_api.api.Platform;
+import dev.nekotune.platform_api.common.core.IPlatformNetwork;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class SlashedServerNetworkHandler {
 
     public static void registerPayloadHandlers() {
-        final PlatformNetwork network = Platform.get().network();
+        final IPlatformNetwork network = Platform.get().network();
 
         network.handle$C2S(SwingPayload.TYPE, new SwingPayloadHandler());
         network.handle$C2S(StartChargingPayload.TYPE, new StartChargingPayloadHandler());

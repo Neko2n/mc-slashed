@@ -3,8 +3,8 @@ package dev.nekotune.slashed.common.core.content.registry;
 import java.util.function.Supplier;
 
 import dev.nekotune.slashed.common.Slashed;
-import dev.nekotune.platform.Platform;
-import dev.nekotune.platform.RegistryProvider;
+import dev.nekotune.platform_api.api.Platform;
+import dev.nekotune.platform_api.common.core.AbstractRegistryProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -14,8 +14,8 @@ import net.minecraft.sounds.SoundEvent;
  */
 public interface SlashedSoundEvents {
 
-    public static final RegistryProvider<SoundEvent> SOUND_EVENTS = Platform.get()
-            .openRegistry(() -> BuiltInRegistries.SOUND_EVENT);
+    public static final AbstractRegistryProvider<SoundEvent> SOUND_EVENTS = Platform.get()
+            .openRegistry(Slashed.MOD_ID, () -> BuiltInRegistries.SOUND_EVENT);
 
     /** Sound for when you block an attack with a BLADE-type weapon */
     public static final Supplier<SoundEvent> BLADE_BLOCK = define("blade_block");

@@ -5,14 +5,14 @@ import java.util.function.Consumer;
 import dev.nekotune.slashed.common.core.definition.HitEffect.HitFXBroadcastPayload;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_.MappingsBroadcastPayload;
 import dev.nekotune.slashed.common.core.extension.player.PlayerHand.SwingBroadcastPayload;
-import dev.nekotune.platform.Platform;
-import dev.nekotune.platform.PlatformNetwork;
+import dev.nekotune.platform_api.api.Platform;
+import dev.nekotune.platform_api.common.core.IPlatformNetwork;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public final class SlashedClientNetworkHandler {
 
     public static void registerPayloadHandlers() {
-        final PlatformNetwork network = Platform.get().network();
+        final IPlatformNetwork network = Platform.get().network();
 
         network.handle$S2C(MappingsBroadcastPayload.TYPE, new MappingsBroadcastPayloadHandler());
         network.handle$S2C(SwingBroadcastPayload.TYPE, new SwingBroadcastPayloadHandler());

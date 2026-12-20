@@ -6,8 +6,8 @@ import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.definition.item.ChainsawItem;
 import dev.nekotune.slashed.common.core.definition.item.DaggerItem;
 import dev.nekotune.slashed.common.core.definition.item.DrillItem;
-import dev.nekotune.platform.Platform;
-import dev.nekotune.platform.RegistryProvider;
+import dev.nekotune.platform_api.api.Platform;
+import dev.nekotune.platform_api.common.core.AbstractRegistryProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -18,8 +18,8 @@ import net.minecraft.world.item.Tiers;
  */
 public final class SlashedItems {
 
-    public static final RegistryProvider<Item> ITEMS = Platform.get()
-            .openRegistry(() -> BuiltInRegistries.ITEM);
+    public static final AbstractRegistryProvider<Item> ITEMS = Platform.get()
+            .openRegistry(Slashed.MOD_ID, () -> BuiltInRegistries.ITEM);
 
     public static final Supplier<Item> BLACK_SHARD;
     public static final Supplier<DaggerItem> DAGGER;

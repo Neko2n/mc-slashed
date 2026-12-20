@@ -2,7 +2,7 @@ package dev.nekotune.slashed.common.server;
 
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import dev.nekotune.slashed.common.server.network.SlashedServerNetworkHandler;
-import dev.nekotune.platform.Platform;
+import dev.nekotune.platform_api.api.Platform;
 
 public interface SlashedServer {
 

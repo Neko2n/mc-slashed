@@ -5,8 +5,9 @@ import java.util.function.Supplier;
 import dev.nekotune.slashed.common.core.definition.SlashParticleOptions;
 import dev.nekotune.slashed.common.core.definition.SwingEffect;
 import dev.nekotune.slashed.common.util.Effect;
-import dev.nekotune.platform.Platform;
-import dev.nekotune.platform.RegistryProvider;
+import dev.nekotune.slashed.common.Slashed;
+import dev.nekotune.platform_api.api.Platform;
+import dev.nekotune.platform_api.common.core.AbstractRegistryProvider;
 import dev.nekotune.slashed.common.core.content.SlashedRegistries;
 import dev.nekotune.slashed.common.core.content.registry.SlashedParticleTypes;
 import dev.nekotune.slashed.common.core.content.registry.SlashedSoundEvents;
@@ -14,8 +15,8 @@ import net.minecraft.world.phys.Vec3;
 
 public final class SlashedSwingEffects {
 
-    public static final RegistryProvider<SwingEffect> SWING_EFFECTS = Platform.get()
-            .openRegistry(() -> SlashedRegistries.SWING_EFFECTS);
+    public static final AbstractRegistryProvider<SwingEffect> SWING_EFFECTS = Platform.get()
+            .openRegistry(Slashed.MOD_ID, () -> SlashedRegistries.SWING_EFFECTS);
 
     public static final Supplier<SwingEffect> BASIC = SWING_EFFECTS.define("basic", () -> new SwingEffect(
             new Effect<>(

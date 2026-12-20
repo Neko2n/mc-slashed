@@ -10,8 +10,7 @@ import dev.nekotune.slashed.common.core.content.registry.SlashedRegistriesHelper
 import dev.nekotune.slashed.common.core.network.SlashedNetworkRegistry;
 import dev.nekotune.slashed.common.core.SlashedCommands;
 import dev.nekotune.slashed.common.server.SlashedServer;
-import dev.nekotune.persistent_destruction.common.PersistentDestruction;
-import dev.nekotune.platform.Platform;
+import dev.nekotune.platform_api.api.Platform;
 
 public final class Slashed {
     public static final String MOD_ID = "slashed";
@@ -25,8 +24,6 @@ public final class Slashed {
     }
 
     public static void init() {
-        PersistentDestruction.init();
-
         SlashedRegistriesHelper.createDynamicRegistries();
         SlashedRegistriesHelper.registerAll();
         SlashedNetworkRegistry.registerPayloads();

@@ -24,7 +24,7 @@ import dev.nekotune.slashed.common.core.definition.item.ChainsawItem;
 import dev.nekotune.slashed.common.core.definition.item.DaggerItem;
 import dev.nekotune.slashed.common.core.definition.item.DrillItem;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
-import dev.nekotune.platform.Platform;
+import dev.nekotune.platform_api.api.Platform;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
