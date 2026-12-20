@@ -1,8 +1,8 @@
 package dev.nekotune.critical_combat.common.core.content;
 
-import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.common.core.definition.HitEffect;
 import dev.nekotune.critical_combat.common.core.definition.SwingEffect;
+import dev.nekotune.platform.Platform;
 import net.minecraft.core.Registry;
 
 public final class CCRegistries {

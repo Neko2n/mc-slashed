@@ -16,7 +16,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.common.CCConfig;
 import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.critical_combat.common.core.content.data.CCWeaponCapabilities;
@@ -25,6 +24,7 @@ import dev.nekotune.critical_combat.common.core.definition.item.ChainsawItem;
 import dev.nekotune.critical_combat.common.core.definition.item.DaggerItem;
 import dev.nekotune.critical_combat.common.core.definition.item.DrillItem;
 import dev.nekotune.critical_combat.common.core.extension.CCItem_;
+import dev.nekotune.platform.Platform;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;

@@ -2,10 +2,10 @@ package dev.nekotune.critical_combat.common.core.content.registry.custom;
 
 import java.util.function.Supplier;
 
-import dev.nekotune.critical_combat.platform.Platform;
-import dev.nekotune.critical_combat.platform.RegistryProvider;
 import dev.nekotune.critical_combat.common.core.definition.HitEffect;
 import dev.nekotune.critical_combat.common.util.Effect;
+import dev.nekotune.platform.Platform;
+import dev.nekotune.platform.RegistryProvider;
 import dev.nekotune.critical_combat.common.core.content.CCRegistries;
 import dev.nekotune.critical_combat.common.core.content.registry.CCSoundEvents;
 

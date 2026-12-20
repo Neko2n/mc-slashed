@@ -1,11 +1,11 @@
 package dev.nekotune.critical_combat.common.core.extension.player;
 
-import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.common.CCConfig;
 import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.critical_combat.common.core.content.AttackType;
 import dev.nekotune.critical_combat.common.core.extension.CCItem_;
-import dev.nekotune.critical_combat.common.server.ServerNetworkHandler;
+import dev.nekotune.critical_combat.common.server.network.CCServerNetworkHandler;
+import dev.nekotune.platform.Platform;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -142,7 +142,7 @@ public final class AttackChargeTracker {
     }
 
     /**
-     * @see ServerNetworkHandler
+     * @see CCServerNetworkHandler
      */
     public static record StartChargingPayload() implements CustomPacketPayload {
         private static final StartChargingPayload INSTANCE = new StartChargingPayload();
@@ -157,7 +157,7 @@ public final class AttackChargeTracker {
     }
 
     /**
-     * @see ServerNetworkHandler
+     * @see CCServerNetworkHandler
      */
     public static record StopChargingPayload() implements CustomPacketPayload {
         private static final StopChargingPayload INSTANCE = new StopChargingPayload();

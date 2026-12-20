@@ -2,10 +2,10 @@ package dev.nekotune.critical_combat.common.core.content.registry;
 
 import java.util.function.Supplier;
 
-import dev.nekotune.critical_combat.platform.Platform;
-import dev.nekotune.critical_combat.platform.RegistryProvider;
 import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.critical_combat.common.core.definition.SlashParticleOptions;
+import dev.nekotune.platform.Platform;
+import dev.nekotune.platform.RegistryProvider;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 

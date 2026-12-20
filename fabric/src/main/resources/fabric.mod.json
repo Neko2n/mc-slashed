@@ -12,19 +12,18 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "dev.nekotune.critical_combat.CriticalCombat\$Fabric"
+            "${group}.${mod_class}\$Fabric"
         ],
         "client": [
-            "dev.nekotune.critical_combat.client.CriticalCombatClient\$Fabric"
+            "${group}.client.${mod_class}Client\$Fabric"
         ],
         "modmenu": [
-            "dev.nekotune.critical_combat.client.ModMenuApiImpl"
+            "${group}.client.ModMenuApiImpl"
         ]
     },
-    "accessWidener": "${mod_id}.accesswidener",
     "mixins": [
         "mixins/minecraft.mixins.json",
-        "${mod_id}.fabric.mixins.json"
+        "mixins/fabric.mixins.json"
     ],
     "depends": {
         "fabricloader": ">=${fabric_loader_version}",

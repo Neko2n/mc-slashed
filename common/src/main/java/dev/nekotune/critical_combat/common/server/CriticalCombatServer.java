@@ -1,14 +1,13 @@
 package dev.nekotune.critical_combat.common.server;
 
 import dev.nekotune.critical_combat.common.core.extension.CCItem_;
-import dev.nekotune.critical_combat.platform.Platform;
+import dev.nekotune.critical_combat.common.server.network.CCServerNetworkHandler;
+import dev.nekotune.platform.Platform;
 
 public interface CriticalCombatServer {
 
     public static void init() {
-        
-        // Register server network payload receivers
-        ServerNetworkHandler.registerPayloadHandlers();
+        CCServerNetworkHandler.registerPayloadHandlers();
 
         // Hook up server-to-client replication of weapon type mappings
         Platform.get().events().onDatapackSyncEvent().subscribe(payload -> {

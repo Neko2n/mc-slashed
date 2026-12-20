@@ -19,6 +19,7 @@ dependencies {
     }
     commonJava project(path: ':common', configuration: 'commonJava')
     commonResources project(path: ':common', configuration: 'commonResources')
+    compileOnly rootProject.files('common/libs/multimine-1.21.1.1NF.jar')
 }
 
 tasks.named('compileJava', JavaCompile) {

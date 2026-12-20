@@ -101,6 +101,7 @@ processResources {
             'mod_name'                     : mod_name,
             'mod_author'                   : mod_author,
             'mod_id'                       : mod_id,
+            'mod_class'                    : mod_class,
             'license'                      : license,
             'description'                  : project.description,
             'neoforge_version'             : neoforge_version,
@@ -111,7 +112,7 @@ processResources {
             'modmenu_version'              : modmenu_version
     ]
 
-    filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/neoforge.mods.toml', '*.mixins.json']) {
+    filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/neoforge.mods.toml', '**/*.mixins.json']) {
         expand expandProps
     }
     inputs.properties(expandProps)

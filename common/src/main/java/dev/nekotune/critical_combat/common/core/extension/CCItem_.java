@@ -5,10 +5,10 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import dev.nekotune.critical_combat.client.ClientNetworkHandler;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.common.ItemMixin;
-import dev.nekotune.critical_combat.platform.Platform;
+import dev.nekotune.platform.Platform;
+import dev.nekotune.critical_combat.client.network.CCClientNetworkHandler;
 import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.critical_combat.common.core.content.AttackType;
 import dev.nekotune.critical_combat.common.core.definition.WeaponCapability;
@@ -115,7 +115,7 @@ public final class CCItem_ {
      * server.
      * 
      * @param mappings Map of item registry IDs to their assigned WeaponCapabilities
-     * @see ClientNetworkHandler
+     * @see CCClientNetworkHandler
      */
     public static record MappingsBroadcastPayload(IdentityHashMap<Item, ResourceKey<WeaponCapability>> mappings)
             implements CustomPacketPayload {

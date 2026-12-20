@@ -2,16 +2,16 @@ package dev.nekotune.critical_combat.common.core.extension.player;
 
 import javax.annotation.Nullable;
 
-import dev.nekotune.critical_combat.client.ClientNetworkHandler;
 import dev.nekotune.critical_combat.client.model.CCItemInHandRenderer_;
-import dev.nekotune.critical_combat.platform.Platform;
+import dev.nekotune.critical_combat.client.network.CCClientNetworkHandler;
 import dev.nekotune.critical_combat.common.CCConfig;
 import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.critical_combat.common.core.content.AttackType;
 import dev.nekotune.critical_combat.common.core.definition.WeaponCapability;
 import dev.nekotune.critical_combat.common.core.extension.CCItemStack_;
 import dev.nekotune.critical_combat.common.core.extension.CCItem_;
-import dev.nekotune.critical_combat.common.server.ServerNetworkHandler;
+import dev.nekotune.critical_combat.common.server.network.CCServerNetworkHandler;
+import dev.nekotune.platform.Platform;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Holder;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -384,7 +384,7 @@ public final class PlayerHand {
     }
 
     /**
-     * @see ServerNetworkHandler
+     * @see CCServerNetworkHandler
      */
     public static record SwingPayload(
             boolean offhand,
@@ -409,7 +409,7 @@ public final class PlayerHand {
     }
 
     /**
-     * @see ClientNetworkHandler
+     * @see CCClientNetworkHandler
      */
     public static record SwingBroadcastPayload(
             int entityId,

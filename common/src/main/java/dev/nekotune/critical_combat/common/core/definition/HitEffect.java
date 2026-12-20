@@ -2,13 +2,11 @@ package dev.nekotune.critical_combat.common.core.definition;
 
 import javax.annotation.Nullable;
 
-import dev.nekotune.critical_combat.client.ClientNetworkHandler;
+import dev.nekotune.critical_combat.client.network.CCClientNetworkHandler;
 import dev.nekotune.critical_combat.common.CCConfig;
 import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.common.server.ServerNetworkHandler;
 import dev.nekotune.critical_combat.common.util.Effect;
-import dev.nekotune.critical_combat.platform.Platform;
-import io.netty.buffer.ByteBuf;
+import dev.nekotune.platform.Platform;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -62,23 +60,7 @@ public final class HitEffect {
     }
 
     /**
-     * @see ServerNetworkHandler
-     */
-    public static record HitFXPayload(int hitEntityId) implements CustomPacketPayload {
-        public static final Type<HitFXPayload> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, "hit_fx"));
-        public static final StreamCodec<ByteBuf, HitFXPayload> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, HitFXPayload::hitEntityId,
-                HitFXPayload::new);
-
-        @Override
-        public Type<HitFXPayload> type() {
-            return TYPE;
-        }
-    }
-
-    /**
-     * @see ClientNetworkHandler
+     * @see CCClientNetworkHandler
      */
     public static record HitFXBroadcastPayload(int hitEntityId, HitEffect hitEffect)
             implements CustomPacketPayload {

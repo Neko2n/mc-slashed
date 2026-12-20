@@ -7,9 +7,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import dev.nekotune.critical_combat.common.core.content.registry.CCRegistriesHelper;
+import dev.nekotune.critical_combat.common.core.network.CCNetworkRegistry;
 import dev.nekotune.critical_combat.common.core.CCCommands;
 import dev.nekotune.critical_combat.common.server.CriticalCombatServer;
-import dev.nekotune.critical_combat.platform.Platform;
+import dev.nekotune.platform.Platform;
 
 public final class CriticalCombat {
     public static final String MOD_ID = "critical_combat";
@@ -25,6 +26,7 @@ public final class CriticalCombat {
     public static void init() {
         CCRegistriesHelper.createDynamicRegistries();
         CCRegistriesHelper.registerAll();
+        CCNetworkRegistry.registerPayloads();
         CriticalCombatServer.init();
 
         Platform.get().events().onRegisterCommandsEvent().subscribe(payload -> {

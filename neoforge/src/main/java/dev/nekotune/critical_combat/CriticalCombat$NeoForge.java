@@ -2,8 +2,8 @@ package dev.nekotune.critical_combat;
 
 import dev.nekotune.critical_combat.common.CCConfig;
 import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.platform.Platform;
-import dev.nekotune.critical_combat.platform.PlatformHelper$NeoForge;
+import dev.nekotune.platform.Platform;
+import dev.nekotune.platform.PlatformHelper$NeoForge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
