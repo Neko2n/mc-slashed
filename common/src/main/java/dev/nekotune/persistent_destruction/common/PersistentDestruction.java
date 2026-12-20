@@ -9,11 +9,11 @@ import dev.nekotune.platform.Platform.ModDependency;
 public final class PersistentDestruction {
     public static final String MOD_ID = "persistent_destruction";
 
-    private PersistentDestruction() {
-    }
-
     public static void init() {
         PDNetworkRegistry.registerPayloads();
+    }
+
+    private PersistentDestruction() {
     }
 
     public static final class Dependencies {
