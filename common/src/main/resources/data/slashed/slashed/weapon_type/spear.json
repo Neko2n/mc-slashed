@@ -1,0 +1,10 @@
+{
+    "attack_type": "charge",
+    "effects": {
+        "swing": "slashed:spear",
+        "hit": "slashed:spear_stab"
+    },
+    "pose": "thrust",
+    "can_block": false,
+    "can_offhand": false
+}

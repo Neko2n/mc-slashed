@@ -1,14 +1,14 @@
-package dev.nekotune.critical_combat.datagen.data;
+package dev.nekotune.slashed.datagen.data;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.datagen.DataGenerator;
-import dev.nekotune.critical_combat.common.core.content.registry.CCItems;
-import dev.nekotune.critical_combat.common.core.content.registry.tags.CCItemTags;
+import dev.nekotune.slashed.common.Slashed;
+import dev.nekotune.slashed.datagen.DataGenerator;
+import dev.nekotune.slashed.common.core.content.registry.SlashedItems;
+import dev.nekotune.slashed.common.core.content.registry.tags.SlashedItemTags;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
@@ -18,18 +18,18 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 
 @ParametersAreNonnullByDefault
-public final class CCTagProviders {
+public final class SlashedTagProviders {
 
     public static List<TagsProvider<?>> generate(final DataGenerator generator) {
-        final var subProvider$Block = new CCTagsProvider$Block(generator);
-        final var subProvider$Item = new CCTagsProvider$Item(generator, subProvider$Block.contentsGetter());
+        final var subProvider$Block = new SlashedTagsProvider$Block(generator);
+        final var subProvider$Item = new SlashedTagsProvider$Item(generator, subProvider$Block.contentsGetter());
         return List.of(subProvider$Block, subProvider$Item);
     }
 
-    protected static final class CCTagsProvider$Block extends BlockTagsProvider {
+    protected static final class SlashedTagsProvider$Block extends BlockTagsProvider {
 
-        public CCTagsProvider$Block(final DataGenerator generator) {
-            super(generator.packOutput(), generator.lookupProvider(), CriticalCombat.MOD_ID,
+        public SlashedTagsProvider$Block(final DataGenerator generator) {
+            super(generator.packOutput(), generator.lookupProvider(), Slashed.MOD_ID,
                     generator.existingFileHelper());
         }
 
@@ -38,30 +38,30 @@ public final class CCTagProviders {
         }
     }
 
-    protected static final class CCTagsProvider$Item extends ItemTagsProvider {
+    protected static final class SlashedTagsProvider$Item extends ItemTagsProvider {
 
-        public CCTagsProvider$Item(final DataGenerator generator, final CompletableFuture<TagLookup<Block>> blockTags) {
-            super(generator.packOutput(), generator.lookupProvider(), blockTags, CriticalCombat.MOD_ID,
+        public SlashedTagsProvider$Item(final DataGenerator generator, final CompletableFuture<TagLookup<Block>> blockTags) {
+            super(generator.packOutput(), generator.lookupProvider(), blockTags, Slashed.MOD_ID,
                     generator.existingFileHelper());
         }
 
         @Override
         protected void addTags(final Provider provider) {
 
-            tag(CCItemTags.PIERCES_ARMOR)
+            tag(SlashedItemTags.PIERCES_ARMOR)
                     .addTag(ItemTags.PICKAXES);
 
-            tag(CCItemTags.TWO_HANDED)
+            tag(SlashedItemTags.TWO_HANDED)
                     .add(Items.MACE);
 
-            tag(CCItemTags.UPWARDS_KNOCKBACK)
+            tag(SlashedItemTags.UPWARDS_KNOCKBACK)
                     .addTag(ItemTags.SHOVELS);
 
             tag(ItemTags.SHARP_WEAPON_ENCHANTABLE)
-                    .add(CCItems.DAGGER.get());
+                    .add(SlashedItems.DAGGER.get());
         }
     }
 
-    private CCTagProviders() {
+    private SlashedTagProviders() {
     }
 }

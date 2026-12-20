@@ -1,0 +1,21 @@
+package dev.nekotune.slashed.common.core.content.registry;
+
+import dev.nekotune.slashed.common.core.content.registry.custom.SlashedHitEffects;
+import dev.nekotune.slashed.common.core.content.registry.custom.SlashedSwingEffects;
+import dev.nekotune.slashed.common.core.definition.WeaponCapability;
+import dev.nekotune.platform.Platform;
+
+public interface SlashedRegistriesHelper {
+
+    public static void createDynamicRegistries() {
+        Platform.get().createDynamicRegistry(WeaponCapability.DYNAMIC_REGISTRY_KEY, WeaponCapability.DIRECT_CODEC);
+    }
+
+    public static void registerAll() {
+        SlashedItems.ITEMS.register();
+        SlashedSoundEvents.SOUND_EVENTS.register();
+        SlashedParticleTypes.PARTICLE_TYPES.register();
+        SlashedHitEffects.HIT_EFFECTS.register();
+        SlashedSwingEffects.SWING_EFFECTS.register();
+    }
+}

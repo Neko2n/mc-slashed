@@ -1,10 +1,10 @@
-package dev.nekotune.critical_combat.mixin.neoforge;
+package dev.nekotune.slashed.mixin.neoforge;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-import dev.nekotune.critical_combat.common.core.extension.CCItem_;
+import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
@@ -21,6 +21,6 @@ public abstract class ItemStackMixin implements IItemStackExtension {
             return true;
         if (itemAbility != ItemAbilities.SHIELD_BLOCK)
             return false;
-        return CCItem_.get(stack.getItem()).canBlock();
+        return SlashedItem_.get(stack.getItem()).canBlock();
     }
 }

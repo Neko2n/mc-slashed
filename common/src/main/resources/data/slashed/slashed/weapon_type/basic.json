@@ -1,0 +1,9 @@
+{
+    "attack_type": "cooldown",
+    "effects": {
+        "swing": "slashed:basic"
+    },
+    "pose": "whack",
+    "can_block": false,
+    "can_offhand": false
+}

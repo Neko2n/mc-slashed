@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.client;
+package dev.nekotune.slashed.client;
 
 import java.util.function.Consumer;
 
@@ -10,14 +10,14 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public class CriticalCombatClient$Fabric implements ClientModInitializer {
+public class SlashedClient$Fabric implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
         ClientPlatform.init(new ClientPlatformHelper$Fabric());
         PlatformNetwork$Fabric.get().onClientPayloadHandlerRegistered
-                .subscribe(CriticalCombatClient$Fabric::registerPayload);
-        CriticalCombatClient.init();
+                .subscribe(SlashedClient$Fabric::registerPayload);
+        SlashedClient.init();
     }
 
     private static <T extends CustomPacketPayload> void registerPayload(final PayloadHandler<T> callback) {

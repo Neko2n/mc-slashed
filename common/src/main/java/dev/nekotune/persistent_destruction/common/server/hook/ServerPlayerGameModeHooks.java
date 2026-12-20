@@ -17,9 +17,9 @@ public final class ServerPlayerGameModeHooks {
     public static void onIncrementDestroyProgress(final BlockState state, final BlockPos pos,
             final int startTick, final ServerLevel level, final ServerPlayer player) {
         final IBlockDestructionService destruction = PDServerLevel_.get(level).blockDestruction();
-        if (destruction instanceof final PDBlockDestructionService ccdestruction) {
+        if (destruction instanceof final PDBlockDestructionService slashedDestruction) {
             final float damage = state.getDestroyProgress(player, level, pos);
-            ccdestruction.put(pos, destruction.get(pos).damage() + damage);
+            slashedDestruction.put(pos, destruction.get(pos).damage() + damage);
         }
     }
 

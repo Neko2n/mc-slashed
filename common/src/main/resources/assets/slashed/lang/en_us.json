@@ -1,0 +1,113 @@
+{
+    "item.slashed.dagger": "Dagger",
+    "item.slashed.black_shard": "Black Shard",
+
+
+    "subtitles.slashed.small_slash": "Small weapon slashes",
+    "subtitles.slashed.spear_thrust": "Spear thrusts",
+    "subtitles.slashed.spear_stab": "Spear hits",
+    "subtitles.slashed.slash": "Weapon slashes",
+    "subtitles.slashed.basic_swing": "Weapon swings",
+    "subtitles.slashed.blade_block": "Weapon blocks",
+    "subtitles.slashed.heavy_charge_swing": "Attack charges",
+    "subtitles.slashed.heavy_charge_crit": "Attack overcharges",
+
+
+    "slashed.configuration.title": "Slashed Configuration",
+    "slashed.configuration.section.slashed.common.toml": "Common Settings",
+    "slashed.configuration.section.slashed.common.toml.title": "Slashed Common Settings",
+
+    
+    "config.slashed.procedural_weapon_types": "Procedural Weapon Types",
+    "config.slashed.procedural_weapon_types.tooltip": "Whether items should be procedurally given weapon types. Set to false to only assign weapon types manually through datapacks.",
+
+    "config.slashed.two_handed_speed": "Two-Handed Attack Speed",
+    "config.slashed.two_handed_speed.tooltip": "All weapons at or below this attack speed are procedurally assigned to be two-handed. Set to 0 if you'd prefer for only manually tagged items to be two-handed. Set to 4 if you want all items to be two-handed.",
+
+    "config.slashed.heat_per_hit": "Heat Gained Per Hit",
+    "config.slashed.heat_per_hit.tooltip": "The amount of heat (% of total damage dealt with spam-type weapons) that is gained with each successful hit from a spam-type weapon. Set to 0 to disable the heat system.",
+
+    "config.slashed.heat_drain": "Heat Loss Per Second",
+    "config.slashed.heat_drain.tooltip": "The amount of heat (% of total damage dealt with spam-type weapons) that is lost passively each second.",
+
+    "config.slashed.heat_damage_scale": "Heat Damage Reduction",
+    "config.slashed.heat_damage_scale.tooltip": "The minimum % of damage dealt with a hit from a spam-type weapon depending on your heat level. At 0.5, spam weapons will do 50% damage at 0% heat, scaling up to 100% damage at 100% heat.",
+
+    "config.slashed.heat_resets_on_hurt": "Heat Resets After Taking Damage",
+    "config.slashed.heat_resets_on_hurt.tooltip": "Should heat (% of total damage dealt with spam-type weapons) reset when you take damage.",
+
+    "config.slashed.combat_wear_cooldown": "Durability Loss Cooldown",
+    "config.slashed.combat_wear_cooldown.tooltip": "The number of seconds after attacking for which durability loss from attacks should be disabled. Helps keep spam-type weapons from melting apart.",
+
+    "config.slashed.can_attack_on_cooldown": "Can Attack During Cooldown",
+    "config.slashed.can_attack_on_cooldown.tooltip": "Whether you can attack during your attack cooldown. In vanilla, this is true.",
+
+    "config.slashed.swing_sounds": "Swing Sounds Enabled",
+    "config.slashed.swing_sounds.tooltip": "Whether sounds should play when swinging weapons.",
+
+    "config.slashed.swing_particles": "Swing Particles Enabled",
+    "config.slashed.swing_particles.tooltip": "Whether swinging weapons should spawn particles.",
+
+    "config.slashed.hit_sounds": "Hit Sounds Enabled",
+    "config.slashed.hit_sounds.tooltip": "Whether sounds should play when hitting enemies with weapons.",
+
+    "config.slashed.hit_particles": "Hit Particles Enabled",
+    "config.slashed.hit_particles.tooltip": "Whether hitting enemies with weapons should spawn particles.",
+
+    "config.slashed.weapon_block_prioritize_offhand": "Weapon Blocking Prioritizes Offhand",
+    "config.slashed.weapon_block_prioritize_offhand.tooltip": "Whether to prioritize using the item held in your offhand over blocking with a weapon.",
+
+    "config.slashed.weapon_block_explosions": "Weapon Block Explosions",
+    "config.slashed.weapon_block_explosions.tooltip": "Whether blocking with weapons blocks explosions.",
+
+    "config.slashed.weapon_block_timer": "Weapon Block Duration",
+    "config.slashed.weapon_block_timer.tooltip": "How many seconds you can hold block with weapons before your block becomes \"weak\". Set to 0 for no limit.",
+
+    "config.slashed.shield_block_timer": "Shield Block Duration",
+    "config.slashed.shield_block_timer.tooltip": "How many seconds you can hold block with shields before your block becomes \"weak\". Set to 0 for no limit.",
+
+    "config.slashed.block_cooldown_weak": "Block Cooldown (Weak)",
+    "config.slashed.block_cooldown_weak.tooltip": "How long of a cooldown, in seconds, should be applied to items after a \"weak\" block.",
+
+    "config.slashed.block_cooldown_broken": "Block Cooldown (Broken)",
+    "config.slashed.block_cooldown_broken.tooltip": "How long of a cooldown, in seconds, should be applied when your block is broken (eg. when your shield is hit by an axe). In vanilla, this is 5 seconds.",
+
+    "config.slashed.axes_disable_blocking": "Strong Axes",
+    "config.slashed.axes_disable_blocking.tooltip": "Whether axes should be able to break past shields/blades. If set to false, only charged attacks can break past shields/blades.",
+
+    "config.slashed.disable_custom_renderer": "Disable Custom Hand Renderer",
+    "config.slashed.disable_custom_renderer.tooltip": "Disables the custom first-person hand renderer. Set this to true if you have mods like Punchy! or Hold My Items installed.",
+
+    "config.slashed.toggle_scoop_animation": "Shovels Scoop",
+    "config.slashed.toggle_scoop_animation.tooltip": "Should weapons which deal upwards knockback (shovels) have a \"scoop\" swinging animation.",
+
+    "config.slashed.heavy_always_disables_block": "Heavy Weapons Always Disable Block",
+    "config.slashed.heavy_always_disables_block.tooltip": "Should heavy weapons always break past shields/blades, or should they require being charged.",
+
+    "config.slashed.heavy_knockback_scale": "Heavy Attack Knockback Scaling",
+    "config.slashed.heavy_knockback_scale.tooltip": "How much should knockback scale with the charge of a heavy weapon swing. 1 is no scaling, 2 is doubled knockback at maximum charge.",
+
+    "config.slashed.heavy_charge_slowdown": "Movement Speed While Charging Heavy Attacks",
+    "config.slashed.heavy_charge_slowdown.tooltip": "How much should charging a heavy weapon slow down your movement speed. 1 is no slowdown, 0 blocks all movement.",
+
+    "config.slashed.heavy_charge_sprint": "Can Sprint While Charging Heavy Attacks",
+    "config.slashed.heavy_charge_sprint.tooltip": "Should the player be able to sprint while charging up a heavy weapon swing.",
+
+    "config.slashed.heavy_charge_fov_strength": "Heavy Attack Charging FOV Modifier",
+    "config.slashed.heavy_charge_fov_strength.tooltip": "How much the player's FOV should zoom in while charging a heavy weapon swing. 0 = no zoom, 1 = full zoom.",
+
+    "config.slashed.heavy_charge_sounds": "Heavy Attack Charging Sound Cues Enabled",
+    "config.slashed.heavy_charge_sounds.tooltip": "Should sounds play when different stages of charge are reached while charging a heavy weapon swing.",
+
+    "config.slashed.charge_during_equip": "Can Charge Attacks While Equipping",
+    "config.slashed.charge_during_equip.tooltip": "Should the player be able to start charging attacks while their weapon is still equipping. If true, you can immediately begin charging as soon as you begin holding the item.",
+
+    "config.slashed.weakness_overhaul": "Weakness Overhaul",
+    "config.slashed.weakness_overhaul.tooltip": "Whether the Weakness effect should reduce attack damage by a compounding percentage instead of by a flat amount. Ensures Weakness is applied to all weapon types fairly.",
+
+    "config.slashed.strength_overhaul": "Strength Overhaul",
+    "config.slashed.strength_overhaul.tooltip": "Whether the Strength effect should increase attack damage by a percentage instead of by a flat amount. Ensures Strength is applied to all weapon types fairly.",
+
+    "config.slashed.network_leniency": "Network Leniency",
+    "config.slashed.network_leniency.tooltip": "How much leniency, in ticks, the server should give for all time-sensitive checks. Only change this if you know what you are doing."
+}

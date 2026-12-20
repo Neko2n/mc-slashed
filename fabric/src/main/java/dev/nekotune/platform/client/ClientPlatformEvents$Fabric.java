@@ -5,8 +5,8 @@ import java.util.function.Supplier;
 
 import com.google.common.base.Suppliers;
 
-import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.client.CriticalCombatClient;
+import dev.nekotune.slashed.common.Slashed;
+import dev.nekotune.slashed.client.SlashedClient;
 import dev.nekotune.javautils.types.event.Event;
 import dev.nekotune.javautils.types.event.IEventHook;
 import dev.nekotune.platform.client.ClientPlatformEvents.RegisterParticleProvidersEvent$Payload.Registrar;
@@ -29,7 +29,7 @@ public class ClientPlatformEvents$Fabric implements ClientPlatformEvents {
 
     private ClientPlatformEvents$Fabric() {
 
-        CriticalCombatClient.onModLoaded().thenRun(() -> {
+        SlashedClient.onModLoaded().thenRun(() -> {
             REGISTER_PARTICLE_PROVIDERS.post(new RegisterParticleProvidersEvent$Payload(new Registrar() {
                 @Override
                 public <T extends ParticleOptions> void register(final ParticleType<T> type,
@@ -38,7 +38,7 @@ public class ClientPlatformEvents$Fabric implements ClientPlatformEvents {
                 }
             }));
         }).exceptionally((final Throwable t) -> {
-            CriticalCombat.LOG.error("Exception registering particle providers", t);
+            Slashed.LOG.error("Exception registering particle providers", t);
             return null;
         });
     }

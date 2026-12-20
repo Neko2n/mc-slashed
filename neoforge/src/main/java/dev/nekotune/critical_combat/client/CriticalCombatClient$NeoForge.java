@@ -1,6 +1,6 @@
-package dev.nekotune.critical_combat.client;
+package dev.nekotune.slashed.client;
 
-import dev.nekotune.critical_combat.common.CriticalCombat;
+import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.platform.client.ClientPlatform;
 import dev.nekotune.platform.client.ClientPlatformHelper$NeoForge;
 import net.neoforged.api.distmarker.Dist;
@@ -10,12 +10,12 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
-@Mod(value = CriticalCombat.MOD_ID, dist = Dist.CLIENT)
-public class CriticalCombatClient$NeoForge {
+@Mod(value = Slashed.MOD_ID, dist = Dist.CLIENT)
+public class SlashedClient$NeoForge {
 
-    public CriticalCombatClient$NeoForge(final IEventBus eventBus, final ModContainer container) {
+    public SlashedClient$NeoForge(final IEventBus eventBus, final ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         ClientPlatform.init(new ClientPlatformHelper$NeoForge());
-        CriticalCombatClient.init();
+        SlashedClient.init();
     }
 }

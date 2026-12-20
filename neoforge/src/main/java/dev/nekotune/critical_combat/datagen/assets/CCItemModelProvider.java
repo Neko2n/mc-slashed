@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.datagen.assets;
+package dev.nekotune.slashed.datagen.assets;
 
 import java.util.HashSet;
 import java.util.Objects;
@@ -8,10 +8,10 @@ import java.util.stream.Stream;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.datagen.DataGenerator;
-import dev.nekotune.critical_combat.common.core.content.registry.CCItems;
-import dev.nekotune.critical_combat.common.core.definition.item.DaggerItem;
+import dev.nekotune.slashed.common.Slashed;
+import dev.nekotune.slashed.datagen.DataGenerator;
+import dev.nekotune.slashed.common.core.content.registry.SlashedItems;
+import dev.nekotune.slashed.common.core.definition.item.DaggerItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
@@ -26,7 +26,7 @@ import net.neoforged.neoforge.client.model.generators.ModelFile;
  * Automatically defines models for items.
  */
 @ParametersAreNonnullByDefault
-public final class CCItemModelProvider extends ItemModelProvider {
+public final class SlashedItemModelProvider extends ItemModelProvider {
 
     /**
      * Keeps track of which items have already been manually given an
@@ -34,8 +34,8 @@ public final class CCItemModelProvider extends ItemModelProvider {
      */
     private final Set<ResourceLocation> registered = new HashSet<>();
 
-    public CCItemModelProvider(final DataGenerator generator) {
-        super(generator.packOutput(), CriticalCombat.MOD_ID, generator.existingFileHelper());
+    public SlashedItemModelProvider(final DataGenerator generator) {
+        super(generator.packOutput(), Slashed.MOD_ID, generator.existingFileHelper());
     }
 
     @Override
@@ -51,7 +51,7 @@ public final class CCItemModelProvider extends ItemModelProvider {
 
         // Any items which didn't get an explicit model are given a generic flat model.
         // Block items are skipped, as they're given models by BlockStateProvider.
-        final Stream<Item> items = CCItems.ITEMS.entries().stream().map(Supplier::get);
+        final Stream<Item> items = SlashedItems.ITEMS.entries().stream().map(Supplier::get);
         items.forEach((final Item item) -> {
             if (item instanceof BlockItem)
                 return;

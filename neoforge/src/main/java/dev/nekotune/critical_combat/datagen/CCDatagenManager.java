@@ -1,8 +1,8 @@
-package dev.nekotune.critical_combat.datagen;
+package dev.nekotune.slashed.datagen;
 
 import java.util.concurrent.CompletableFuture;
 
-import dev.nekotune.critical_combat.common.CriticalCombat;
+import dev.nekotune.slashed.common.Slashed;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -11,10 +11,10 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 /**
- * Data Generator for {@link CriticalCombat}
+ * Data Generator for {@link Slashed}
  */
 @EventBusSubscriber
-public final class CCDatagenManager {
+public final class SlashedDatagenManager {
 
     @SubscribeEvent
     public static void onGatherData(final GatherDataEvent event) {
@@ -28,6 +28,6 @@ public final class CCDatagenManager {
             generator.generateClientResources().forEach(event::addProvider);
     }
 
-    private CCDatagenManager() {
+    private SlashedDatagenManager() {
     }
 }

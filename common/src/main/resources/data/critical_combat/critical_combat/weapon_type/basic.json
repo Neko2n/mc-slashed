@@ -1,9 +1,0 @@
-{
-    "attack_type": "cooldown",
-    "effects": {
-        "swing": "critical_combat:basic"
-    },
-    "pose": "whack",
-    "can_block": false,
-    "can_offhand": false
-}

@@ -1,7 +1,7 @@
-package dev.nekotune.critical_combat;
+package dev.nekotune.slashed;
 
-import dev.nekotune.critical_combat.common.CCConfig;
-import dev.nekotune.critical_combat.common.CriticalCombat;
+import dev.nekotune.slashed.common.SlashedConfig;
+import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.platform.Platform;
 import dev.nekotune.platform.PlatformHelper$NeoForge;
 import net.neoforged.bus.api.IEventBus;
@@ -9,12 +9,12 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 
-@Mod(CriticalCombat.MOD_ID)
-public class CriticalCombat$NeoForge {
+@Mod(Slashed.MOD_ID)
+public class Slashed$NeoForge {
 
-    public CriticalCombat$NeoForge(final IEventBus eventBus, final ModContainer container) {
+    public Slashed$NeoForge(final IEventBus eventBus, final ModContainer container) {
         Platform.init(new PlatformHelper$NeoForge(eventBus, container));
-        container.registerConfig(ModConfig.Type.COMMON, CCConfig.SPEC);
-        CriticalCombat.init();
+        container.registerConfig(ModConfig.Type.COMMON, SlashedConfig.SPEC);
+        Slashed.init();
     }
 }

@@ -1,0 +1,66 @@
+package dev.nekotune.slashed.common.core.definition;
+
+import javax.annotation.Nullable;
+import javax.annotation.ParametersAreNonnullByDefault;
+
+import dev.nekotune.slashed.common.SlashedConfig;
+import dev.nekotune.slashed.common.Slashed;
+import dev.nekotune.slashed.common.util.Effect;
+import net.minecraft.core.Registry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+@ParametersAreNonnullByDefault
+public final class SwingEffect {
+
+    public static final ResourceKey<Registry<SwingEffect>> REGISTRY_KEY = ResourceKey.createRegistryKey(
+            ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "swing_effect"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, SwingEffect> STREAM_CODEC = ByteBufCodecs
+            .registry(REGISTRY_KEY);
+
+    private final Effect<SlashParticleOptions> effect;
+
+    public SwingEffect(final Effect<SlashParticleOptions> effect) {
+        this.effect = effect;
+    }
+
+    /**
+     * Plays swinging particles and sounds in front of the given entity.
+     * 
+     * @param entity The entity to play the effects at
+     */
+    public void play(final Entity entity, final boolean isFlipped) {
+        final Level level = entity.level();
+
+        @Nullable
+        Player player = (entity instanceof final Player p) ? p : null;
+
+        final Vec3 offset = new Vec3(0D, -0.4D, 1.5D);
+        final Vec3 position = entity.getEyePosition().add(offset
+                .xRot(-entity.getXRot() * Mth.DEG_TO_RAD)
+                .yRot(-entity.getYRot() * Mth.DEG_TO_RAD));
+
+        final @Nullable Effect.Particle<SlashParticleOptions> particle = this.effect.getParticle();
+        if (particle != null && SlashedConfig.SWING_PARTICLES.get()) {
+            final float yaw = entity.getYRot();
+            final float pitch = entity.getXRot();
+            final var particleOptions = new SlashParticleOptions(particle.particleType().get(),
+                    entity.getId(), isFlipped, yaw, pitch, 0f, 2f, offset);
+            particle.spawn(level, particleOptions, position, Vec3.ZERO);
+        }
+
+        final @Nullable Effect.Sound sound = effect.getSound();
+        if (sound != null && SlashedConfig.SWING_SOUNDS.get()) {
+            sound.play(level, player, position, entity.getSoundSource());
+        }
+    }
+}
