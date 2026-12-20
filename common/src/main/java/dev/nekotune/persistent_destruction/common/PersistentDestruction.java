@@ -2,6 +2,7 @@ package dev.nekotune.persistent_destruction.common;
 
 import java.util.Set;
 
+import dev.nekotune.persistent_destruction.common.core.network.PDNetworkRegistry;
 import dev.nekotune.platform.Platform;
 import dev.nekotune.platform.Platform.ModDependency;
 
@@ -9,6 +10,10 @@ public final class PersistentDestruction {
     public static final String MOD_ID = "persistent_destruction";
 
     private PersistentDestruction() {
+    }
+
+    public static void init() {
+        PDNetworkRegistry.registerPayloads();
     }
 
     public static final class Dependencies {

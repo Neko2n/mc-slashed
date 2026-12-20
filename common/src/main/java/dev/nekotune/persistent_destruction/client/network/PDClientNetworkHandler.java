@@ -5,14 +5,16 @@ import javax.annotation.Nullable;
 import dev.nekotune.persistent_destruction.client.extension.PDLevelRenderer_;
 import dev.nekotune.persistent_destruction.common.server.service.implementation.PDBlockDestructionService.BlockDestructionBroadcastPayload;
 import dev.nekotune.platform.Platform;
+import dev.nekotune.platform.PlatformNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 
-public final class ClientNetworkHandler {
+public final class PDClientNetworkHandler {
 
     public static void registerPayloadHandlers() {
-        Platform.get().network().register$S2C(BlockDestructionBroadcastPayload.TYPE, BlockDestructionBroadcastPayload.STREAM_CODEC);
-        Platform.get().network().handle$S2C(BlockDestructionBroadcastPayload.TYPE, ClientNetworkHandler::handleBlockDestructionBroadcastPayload);
+        final PlatformNetwork network = Platform.get().network();
+        
+        network.handle$S2C(BlockDestructionBroadcastPayload.TYPE, PDClientNetworkHandler::handleBlockDestructionBroadcastPayload);
     }
 
     private static void handleBlockDestructionBroadcastPayload(final BlockDestructionBroadcastPayload payload) {
@@ -30,6 +32,6 @@ public final class ClientNetworkHandler {
         renderer.setBlockDestruction(payload.pos(), Math.min(payload.stage(), 9));
     }
 
-    private ClientNetworkHandler() {
+    private PDClientNetworkHandler() {
     }
 }
