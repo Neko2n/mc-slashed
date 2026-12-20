@@ -7,6 +7,7 @@ import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import dev.nekotune.slashed.common.server.network.SlashedServerNetworkHandler;
 import dev.nekotune.platform.Platform;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -103,12 +104,14 @@ public final class AttackChargeTracker {
      * 
      * @implNote Does nothing if the player isn't charging an attack.
      */
-    public void stop() {
+    public void stop(final boolean consume) {
         if (!slashedPlayer.attackCharge.isCharging())
             return;
+        if (consume)
+            this.charge = 0f;
         final Player player = this.slashedPlayer.player;
         if (player.isLocalPlayer()) {
-            Platform.get().network().sendToServer(new StopChargingPayload());
+            Platform.get().network().sendToServer(new StopChargingPayload(consume));
             this.isChargingClientTracker = false;
         } else if (!player.level().isClientSide()) {
             player.getEntityData().set(this.isChargingAccessor, false);
@@ -137,7 +140,7 @@ public final class AttackChargeTracker {
     public void tick() {
         final boolean canCharge = this.canCharge();
         if (!canCharge && this.isCharging())
-            this.stop();
+            this.stop(false);
         this.charge = canCharge ? this.get(1f) : 0f;
     }
 
@@ -159,11 +162,14 @@ public final class AttackChargeTracker {
     /**
      * @see SlashedServerNetworkHandler
      */
-    public static record StopChargingPayload() implements CustomPacketPayload {
-        private static final StopChargingPayload INSTANCE = new StopChargingPayload();
+    public static record StopChargingPayload(boolean consume) implements CustomPacketPayload {
+
         public static final Type<StopChargingPayload> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "charge_stop"));
-        public static final StreamCodec<ByteBuf, StopChargingPayload> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+
+        public static final StreamCodec<ByteBuf, StopChargingPayload> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, StopChargingPayload::consume,
+                StopChargingPayload::new);
 
         @Override
         public Type<StopChargingPayload> type() {

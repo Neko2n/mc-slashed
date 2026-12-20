@@ -19,7 +19,7 @@ public final class ServerPlayerGameModeHooks {
         final IBlockDestructionService destruction = PDServerLevel_.get(level).blockDestruction();
         if (destruction instanceof final PDBlockDestructionService slashedDestruction) {
             final float damage = state.getDestroyProgress(player, level, pos);
-            slashedDestruction.add(player, pos, damage);
+            // slashedDestruction.add(player, pos, damage);
         }
     }
 

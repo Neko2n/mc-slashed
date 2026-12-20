@@ -93,7 +93,7 @@ public abstract class MinecraftMixin {
         final boolean isCharging = slashedPlayer.attackCharge.isCharging();
         if (!slashedPlayer.attackCharge.canCharge()) {
             if (isCharging)
-                slashedPlayer.attackCharge.stop();
+                slashedPlayer.attackCharge.stop(false);
             return;
         }
         if (isHeld) {
@@ -101,12 +101,13 @@ public abstract class MinecraftMixin {
                 slashedPlayer.attackCharge.start();
             ci.cancel(); // Disable mining while charging up a heavy attack
         } else if (isCharging) {
-            if (slashedPlayer.attackCharge.shouldSwing()) {
+            final boolean consume = slashedPlayer.attackCharge.shouldSwing();
+            if (consume) {
                 this.slashed$releasingChargeAttack = true;
                 this.startAttack();
                 this.slashed$releasingChargeAttack = false;
             }
-            slashedPlayer.attackCharge.stop();
+            slashedPlayer.attackCharge.stop(consume);
         }
     }
 
@@ -117,7 +118,7 @@ public abstract class MinecraftMixin {
     private void slashed$cancelChargeOnScreen(final @Nullable Screen screen, final CallbackInfo ci) {
         final @Nullable LocalPlayer player = Minecraft.getInstance().player;
         if (screen != null && player != null)
-            SlashedPlayer_.get(player).attackCharge.stop();
+            SlashedPlayer_.get(player).attackCharge.stop(false);
     }
 
     /**

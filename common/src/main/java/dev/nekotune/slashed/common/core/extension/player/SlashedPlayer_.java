@@ -128,7 +128,7 @@ public final class SlashedPlayer_ {
     }
 
     public void endAttack() {
-        this.attackCharge.stop();
+        this.attackCharge.stop(this.attackCharge.shouldSwing());
         this.attackingHand = null;
     }
 

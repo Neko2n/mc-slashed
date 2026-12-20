@@ -190,7 +190,7 @@ public class SlashedCrosshair {
             if (spamMode) {
                 fillAmount = flashIntensity;
             } else {
-                if (slashedPlayer.attackCharge.isCharging()) {
+                if (slashedPlayer.attackCharge.isCharging() || heavyAttackCharge > 0f) {
                     final float overflow = Math.max(0f, heavyAttackCharge - 1f);
                     final float curved = slashedPlayer.attackCharge.shouldSwing()
                             ? 1f + overflow * overflow

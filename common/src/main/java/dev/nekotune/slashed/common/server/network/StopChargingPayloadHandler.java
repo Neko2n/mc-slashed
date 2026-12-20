@@ -9,6 +9,6 @@ public final class StopChargingPayloadHandler implements PayloadHandler<StopChar
 
     @Override
     public void accept(final StopChargingPayload payload, final ServerPlayer sender) {
-        SlashedPlayer_.get(sender).attackCharge.stop();
+        SlashedPlayer_.get(sender).attackCharge.stop(payload.consume());
     }
 }
