@@ -7,7 +7,6 @@ import dev.nekotune.slashed.common.util.Effect;
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.platform_api.api.Platform;
 import dev.nekotune.platform_api.common.core.AbstractRegistryProvider;
-import dev.nekotune.slashed.common.core.content.SlashedRegistries;
 import dev.nekotune.slashed.common.core.content.registry.SlashedSoundEvents;
 
 public final class SlashedHitEffects {

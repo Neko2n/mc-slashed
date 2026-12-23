@@ -8,7 +8,6 @@ import dev.nekotune.slashed.common.util.Effect;
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.platform_api.api.Platform;
 import dev.nekotune.platform_api.common.core.AbstractRegistryProvider;
-import dev.nekotune.slashed.common.core.content.SlashedRegistries;
 import dev.nekotune.slashed.common.core.content.registry.SlashedParticleTypes;
 import dev.nekotune.slashed.common.core.content.registry.SlashedSoundEvents;
 import net.minecraft.world.phys.Vec3;

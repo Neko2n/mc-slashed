@@ -1,4 +1,4 @@
-package dev.nekotune.slashed.common.core.content;
+package dev.nekotune.slashed.common.core.content.registry.custom;
 
 import dev.nekotune.slashed.common.core.definition.HitEffect;
 import dev.nekotune.slashed.common.core.definition.SwingEffect;

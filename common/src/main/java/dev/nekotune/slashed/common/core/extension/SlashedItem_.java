@@ -8,21 +8,15 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import dev.nekotune.slashed.mixin.minecraft.common.ItemMixin;
 import dev.nekotune.platform_api.api.Platform;
-import dev.nekotune.slashed.client.network.SlashedClientNetworkHandler;
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
+import dev.nekotune.slashed.common.core.network.payload.MappingsBroadcastPayload;
 import dev.nekotune.slashed.common.server.SlashedServer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -107,30 +101,5 @@ public final class SlashedItem_ {
     public boolean canBlock() {
         final @Nullable WeaponCapability weapon = this.asWeapon();
         return weapon != null && weapon.canBlock();
-    }
-
-    /**
-     * The payload for replicating WeaponCapability mappings between the client and
-     * the
-     * server.
-     * 
-     * @param mappings Map of item registry IDs to their assigned WeaponCapabilities
-     * @see SlashedClientNetworkHandler
-     */
-    public static record MappingsBroadcastPayload(IdentityHashMap<Item, ResourceKey<WeaponCapability>> mappings)
-            implements CustomPacketPayload {
-
-        public static final Type<MappingsBroadcastPayload> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "weapon_types"));
-
-        public static final StreamCodec<RegistryFriendlyByteBuf, MappingsBroadcastPayload> STREAM_CODEC = ByteBufCodecs
-                .map(IdentityHashMap<Item, ResourceKey<WeaponCapability>>::new, ByteBufCodecs.registry(Registries.ITEM),
-                        WeaponCapability.KEY_STREAM_CODEC)
-                .map(MappingsBroadcastPayload::new, MappingsBroadcastPayload::mappings);
-
-        @Override
-        public Type<? extends CustomPacketPayload> type() {
-            return TYPE;
-        }
     }
 }

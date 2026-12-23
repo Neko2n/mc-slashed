@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import dev.nekotune.slashed.client.network.SlashedClientNetworkHandler.PayloadHandler;
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
-import dev.nekotune.slashed.common.core.extension.SlashedItem_.MappingsBroadcastPayload;
+import dev.nekotune.slashed.common.core.network.payload.MappingsBroadcastPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.RegistryAccess;

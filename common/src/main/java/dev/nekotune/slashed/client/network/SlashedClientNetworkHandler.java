@@ -2,9 +2,9 @@ package dev.nekotune.slashed.client.network;
 
 import java.util.function.Consumer;
 
-import dev.nekotune.slashed.common.core.definition.HitEffect.HitFXBroadcastPayload;
-import dev.nekotune.slashed.common.core.extension.SlashedItem_.MappingsBroadcastPayload;
-import dev.nekotune.slashed.common.core.extension.player.PlayerHand.SwingBroadcastPayload;
+import dev.nekotune.slashed.common.core.network.payload.HitFXBroadcastPayload;
+import dev.nekotune.slashed.common.core.network.payload.MappingsBroadcastPayload;
+import dev.nekotune.slashed.common.core.network.payload.SwingBroadcastPayload;
 import dev.nekotune.platform_api.api.Platform;
 import dev.nekotune.platform_api.common.core.IPlatformNetwork;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

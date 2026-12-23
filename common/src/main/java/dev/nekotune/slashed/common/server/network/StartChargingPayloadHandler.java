@@ -1,6 +1,6 @@
 package dev.nekotune.slashed.common.server.network;
 
-import dev.nekotune.slashed.common.core.extension.player.AttackChargeTracker.StartChargingPayload;
+import dev.nekotune.slashed.common.core.network.payload.StartChargingPayload;
 import dev.nekotune.slashed.common.core.extension.player.SlashedPlayer_;
 import dev.nekotune.slashed.common.server.network.SlashedServerNetworkHandler.PayloadHandler;
 import net.minecraft.server.level.ServerPlayer;

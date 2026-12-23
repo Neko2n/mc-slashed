@@ -3,21 +3,18 @@ package dev.nekotune.slashed.common.core.extension.player;
 import javax.annotation.Nullable;
 
 import dev.nekotune.slashed.client.model.SlashedItemInHandRenderer_;
-import dev.nekotune.slashed.client.network.SlashedClientNetworkHandler;
 import dev.nekotune.slashed.common.SlashedConfig;
-import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItemStack_;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
-import dev.nekotune.slashed.common.server.network.SlashedServerNetworkHandler;
+import dev.nekotune.slashed.common.core.network.payload.SwingBroadcastPayload;
+import dev.nekotune.slashed.common.core.network.payload.SwingPayload;
 import dev.nekotune.platform_api.api.Platform;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Holder;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -234,8 +231,25 @@ public final class PlayerHand {
         return true;
     }
 
+    public boolean canSwing(final HitResult swingAt) {
+        return this.canSwing(Swing.Type.fromHitResult(swingAt.getType()));
+    }
+
     /**
      * Tries to swing the hand at the given target.
+     * 
+     * @param swingAt The exact target being swung at
+     * @return True if the swing succeeded, false if it failed.
+     */
+    public boolean trySwing(final HitResult swingAt) {
+        if (!this.canSwing(swingAt))
+            return false;
+        this.swing(swingAt);
+        return true;
+    }
+
+    /**
+     * Tries to swing the hand.
      * 
      * @param swingType The type of swing / what's being swung at
      * @return True if the swing succeeded, false if it failed.
@@ -245,6 +259,11 @@ public final class PlayerHand {
             return false;
         this.swing(swingType);
         return true;
+    }
+
+    private void swing(final HitResult swingAt) {
+        final Swing.Type swingType = Swing.Type.fromHitResult(swingAt.getType());
+        this.swing(swingType);
     }
 
     private void swing(final Swing.Type swingType) {
@@ -279,13 +298,12 @@ public final class PlayerHand {
             this.attackRecovery = 0f;
         }
 
-        final boolean isOffhand = this.interactionHand == InteractionHand.OFF_HAND;
         if (player.isLocalPlayer()) {
             Platform.get().network().sendToServer(
-                    new SwingPayload(isOffhand, swingType));
+                    new SwingPayload(this.interactionHand, swingType));
         } else if (!player.level().isClientSide()) {
             Platform.get().network().sendToClientsTrackingEntity(player,
-                    new SwingBroadcastPayload(player.getId(), isOffhand, swingType));
+                    new SwingBroadcastPayload(player.getId(), this.interactionHand, swingType));
         }
 
         final ItemStack heldItem = player.getItemInHand(this.interactionHand);
@@ -369,7 +387,7 @@ public final class PlayerHand {
             ATTACK,
             DIG;
 
-            public static final StreamCodec<ByteBuf, Swing.Type> CODEC = ByteBufCodecs.idMapper(
+            public static final StreamCodec<ByteBuf, Swing.Type> STREAM_CODEC = ByteBufCodecs.idMapper(
                     ByIdMap.continuous(Swing.Type::ordinal, Swing.Type.values(),
                             ByIdMap.OutOfBoundsStrategy.ZERO),
                     Swing.Type::ordinal);
@@ -380,54 +398,6 @@ public final class PlayerHand {
                     case ENTITY, MISS -> Swing.Type.ATTACK;
                 };
             }
-        }
-    }
-
-    /**
-     * @see SlashedServerNetworkHandler
-     */
-    public static record SwingPayload(
-            boolean offhand,
-            Swing.Type swingType) implements CustomPacketPayload {
-
-        public static final Type<SwingPayload> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "swing"));
-
-        public static final StreamCodec<ByteBuf, Swing.Type> TARGET_CODEC = ByteBufCodecs.idMapper(
-                ByIdMap.continuous(Swing.Type::ordinal, Swing.Type.values(), ByIdMap.OutOfBoundsStrategy.ZERO),
-                Swing.Type::ordinal);
-
-        public static final StreamCodec<ByteBuf, SwingPayload> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.BOOL, SwingPayload::offhand,
-                TARGET_CODEC, SwingPayload::swingType,
-                SwingPayload::new);
-
-        @Override
-        public Type<? extends CustomPacketPayload> type() {
-            return TYPE;
-        }
-    }
-
-    /**
-     * @see SlashedClientNetworkHandler
-     */
-    public static record SwingBroadcastPayload(
-            int entityId,
-            boolean offhand,
-            Swing.Type swingType) implements CustomPacketPayload {
-
-        public static final Type<SwingBroadcastPayload> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "swing_broadcast"));
-
-        public static final StreamCodec<ByteBuf, SwingBroadcastPayload> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, SwingBroadcastPayload::entityId,
-                ByteBufCodecs.BOOL, SwingBroadcastPayload::offhand,
-                SwingPayload.TARGET_CODEC, SwingBroadcastPayload::swingType,
-                SwingBroadcastPayload::new);
-
-        @Override
-        public Type<? extends CustomPacketPayload> type() {
-            return TYPE;
         }
     }
 }

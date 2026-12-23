@@ -5,10 +5,13 @@ import java.util.Optional;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import dev.nekotune.persistent_destruction.api.PersistentDestructionAPI;
+import dev.nekotune.persistent_destruction.common.core.content.IDestructionAction;
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.content.AttackType;
-import dev.nekotune.slashed.common.core.content.SlashedRegistries;
 import dev.nekotune.slashed.common.core.content.SwingPose;
+import dev.nekotune.slashed.common.core.content.registry.SlashedDestructionActions;
+import dev.nekotune.slashed.common.core.content.registry.custom.SlashedRegistries;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Registry;
 import net.minecraft.network.codec.StreamCodec;
@@ -19,6 +22,7 @@ public record WeaponCapability(
         AttackType attackType,
         AttackEffects effects,
         SwingPose pose,
+        IDestructionAction destructionAction,
         boolean canBlock,
         boolean canOffhand) {
 
@@ -32,6 +36,11 @@ public record WeaponCapability(
                     .forGetter(WeaponCapability::effects),
             SwingPose.CODEC.optionalFieldOf("pose", SwingPose.WHACK)
                     .forGetter(WeaponCapability::pose),
+            PersistentDestructionAPI.Registries.DESTRUCTION_ACTIONS.byNameCodec()
+                    .optionalFieldOf("destruction_action")
+                    .xmap(o -> o.orElseGet(SlashedDestructionActions.SINGLE_BLOCK),
+                            a -> Optional.of(a))
+                    .forGetter(WeaponCapability::destructionAction),
             Codec.BOOL.optionalFieldOf("can_block", false).forGetter(WeaponCapability::canBlock),
             Codec.BOOL.optionalFieldOf("can_offhand", false).forGetter(WeaponCapability::canOffhand))
             .apply(i, WeaponCapability::new));

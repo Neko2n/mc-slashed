@@ -61,7 +61,8 @@ public abstract class MinecraftMixin {
     @WrapOperation(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V"))
     private void slashed$swingBeforeAttack(final MultiPlayerGameMode gameMode,
             final Player player, final Entity target, final Operation<Void> original) {
-        if (SlashedPlayer_.get(player).trySwing(PlayerHand.Swing.Type.ATTACK))
+        final @Nullable HitResult swingAt = Minecraft.getInstance().hitResult;
+        if (swingAt != null && SlashedPlayer_.get(player).trySwing(swingAt))
             original.call(gameMode, player, target);
     }
 
@@ -76,8 +77,7 @@ public abstract class MinecraftMixin {
         if (target != null
                 // Swings at entities are handled in swingBeforeAttack
                 && target.getType() != HitResult.Type.ENTITY) {
-            final var swingType = PlayerHand.Swing.Type.fromHitResult(target.getType());
-            SlashedPlayer_.get(player).trySwing(swingType);
+            SlashedPlayer_.get(player).trySwing(target);
         }
         original.call(player, hand);
     }

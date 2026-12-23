@@ -29,6 +29,7 @@ public final class Slashed {
         SlashedNetworkRegistry.registerPayloads();
         SlashedServer.init();
 
+        // Register commands
         Platform.get().events().onRegisterCommandsEvent().subscribe(payload -> {
             SlashedCommands.register(payload.dispatcher(), payload.context());
         });

@@ -1,0 +1,52 @@
+package dev.nekotune.slashed.common.core.content.destruction;
+
+import java.util.Collection;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
+import dev.nekotune.persistent_destruction.common.core.BlockDestructionData;
+import dev.nekotune.persistent_destruction.common.core.content.IDestructionAction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.GameMasterBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+public abstract class PlayerDestructionAction implements IDestructionAction {
+    
+    @Override
+    public boolean validate(final BlockPos blockPos, final @Nullable Entity actor) {
+        if (!(actor instanceof final Player player))
+            return false;
+        final Level level = player.level();
+        final BlockState state = level.getBlockState(blockPos);
+        if (state.isAir() || state.getDestroySpeed(level, blockPos) < 0)
+            return false;
+        if (player instanceof final ServerPlayer serverPlayer
+                && player.blockActionRestricted(level, blockPos, serverPlayer.gameMode.getGameModeForPlayer()))
+            return false;
+        if (!level.mayInteract(player, blockPos))
+            return false;
+        if (state.getBlock() instanceof GameMasterBlock && !player.canUseGameMasterBlocks())
+            return false;
+        final ItemStack held = player.getMainHandItem();
+        if (!held.getItem().canAttackBlock(state, level, blockPos, player))
+            return false;
+        return true;
+    }
+
+    @Override
+    public final Collection<BlockDestructionData> simulate(final BlockPos blockPos,
+            final @Nullable Entity actor) {
+        if (actor instanceof final Player player)
+            return this.simulate(blockPos, player);
+        return List.of();
+    }
+
+    protected abstract Collection<BlockDestructionData> simulate(final BlockPos blockPos,
+            final Player player);
+}

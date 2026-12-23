@@ -16,6 +16,7 @@ public interface SlashedRegistriesHelper {
         SlashedItems.ITEMS.register();
         SlashedSoundEvents.SOUND_EVENTS.register();
         SlashedParticleTypes.PARTICLE_TYPES.register();
+        SlashedDestructionActions.DESTRUCTION_ACTIONS.register();
         SlashedHitEffects.HIT_EFFECTS.register();
         SlashedSwingEffects.SWING_EFFECTS.register();
     }

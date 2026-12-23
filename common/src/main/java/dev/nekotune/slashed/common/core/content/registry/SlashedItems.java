@@ -33,8 +33,8 @@ public final class SlashedItems {
         BLACK_SHARD = ITEMS.define("black_shard",
                 () -> new Item(blackShardProperties));
         DAGGER = ITEMS.define("dagger",
-                () -> new DaggerItem(blackShardProperties.attributes(DaggerItem
-                        .createAttributes(2.5f, -1.8f))));
+                () -> new DaggerItem(Tiers.DIAMOND, blackShardProperties
+                        .attributes(DaggerItem.createAttributes(2.5f, -1.8f))));
         DRILL = ITEMS.define("drill",
                 () -> new DrillItem(Tiers.DIAMOND, new Item.Properties()));
         CHAINSAW = ITEMS.define("chainsaw",

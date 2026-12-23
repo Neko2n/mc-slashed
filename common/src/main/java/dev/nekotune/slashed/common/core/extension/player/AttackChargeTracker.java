@@ -1,17 +1,12 @@
 package dev.nekotune.slashed.common.core.extension.player;
 
 import dev.nekotune.slashed.common.SlashedConfig;
-import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
-import dev.nekotune.slashed.common.server.network.SlashedServerNetworkHandler;
+import dev.nekotune.slashed.common.core.network.payload.StartChargingPayload;
+import dev.nekotune.slashed.common.core.network.payload.StopChargingPayload;
 import dev.nekotune.platform_api.api.Platform;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
@@ -142,38 +137,5 @@ public final class AttackChargeTracker {
         if (!canCharge && this.isCharging())
             this.stop(false);
         this.charge = canCharge ? this.get(1f) : 0f;
-    }
-
-    /**
-     * @see SlashedServerNetworkHandler
-     */
-    public static record StartChargingPayload() implements CustomPacketPayload {
-        private static final StartChargingPayload INSTANCE = new StartChargingPayload();
-        public static final Type<StartChargingPayload> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "charge_start"));
-        public static final StreamCodec<ByteBuf, StartChargingPayload> STREAM_CODEC = StreamCodec.unit(INSTANCE);
-
-        @Override
-        public Type<StartChargingPayload> type() {
-            return TYPE;
-        }
-    }
-
-    /**
-     * @see SlashedServerNetworkHandler
-     */
-    public static record StopChargingPayload(boolean consume) implements CustomPacketPayload {
-
-        public static final Type<StopChargingPayload> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "charge_stop"));
-
-        public static final StreamCodec<ByteBuf, StopChargingPayload> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.BOOL, StopChargingPayload::consume,
-                StopChargingPayload::new);
-
-        @Override
-        public Type<StopChargingPayload> type() {
-            return TYPE;
-        }
     }
 }

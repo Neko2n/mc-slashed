@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import dev.nekotune.slashed.client.network.SlashedClientNetworkHandler.PayloadHandler;
 import dev.nekotune.slashed.common.core.extension.player.SlashedPlayer_;
 import dev.nekotune.slashed.common.core.extension.player.PlayerHand;
-import dev.nekotune.slashed.common.core.extension.player.PlayerHand.SwingBroadcastPayload;
+import dev.nekotune.slashed.common.core.network.payload.SwingBroadcastPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
@@ -23,9 +23,10 @@ public final class SwingBroadcastPayloadHandler implements PayloadHandler<SwingB
                     && entity instanceof final Player player
                     && !player.isLocalPlayer()) {
                 final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
-                final PlayerHand hand = payload.offhand()
-                        ? slashedPlayer.offhand
-                        : slashedPlayer.mainhand;
+                final PlayerHand hand = switch (payload.hand()) {
+                    case MAIN_HAND -> slashedPlayer.mainhand;
+                    case OFF_HAND -> slashedPlayer.offhand;
+                };
                 hand.trySwing(payload.swingType());
             }
         }

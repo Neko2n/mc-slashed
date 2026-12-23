@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import dev.nekotune.slashed.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.slashed.mixin.minecraft.common.PlayerMixin;
+import dev.nekotune.slashed.client.extension.SlashedLocalPlayer_;
 import dev.nekotune.slashed.common.SlashedConfig;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItemStack_;
@@ -26,6 +27,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /**
  * Extended logic appended to Player entities.
@@ -33,7 +36,7 @@ import net.minecraft.world.item.ItemStack;
  * @see PlayerMixin
  */
 @ParametersAreNonnullByDefault
-public final class SlashedPlayer_ {
+public class SlashedPlayer_ {
 
     public static final int DUAL_WIELD_FLIP_WINDOW_TICKS = 10;
 
@@ -195,7 +198,7 @@ public final class SlashedPlayer_ {
     /**
      * @see MinecraftMixin#slashed$hookSwing
      */
-    public boolean trySwing(final PlayerHand.Swing.Type swingType) {
+    public boolean trySwing(final HitResult swingAt) {
         final boolean isDualWielding = this.isDualWielding();
         final Item mainhandItem = this.mainhand.getItemInHand().getItem();
         final Item offhandItem = this.offhand.getItemInHand().getItem();
@@ -210,20 +213,32 @@ public final class SlashedPlayer_ {
         final PlayerHand trySecond = offhandFirst
                 ? this.mainhand
                 : this.offhand;
-        InteractionHand swingHand = tryFirst.interactionHand;
-        boolean success = tryFirst.trySwing(swingType);
+        PlayerHand swingHand = tryFirst;
+        boolean success = tryFirst.trySwing(swingAt);
         if (!success) {
-            success = trySecond.trySwing(swingType);
-            swingHand = trySecond.interactionHand;
+            success = trySecond.trySwing(swingAt);
+            swingHand = trySecond;
         }
         if (!success)
             return false;
         if (isDualWielding) {
-            this.dualWieldFlipTicks = swingHand == InteractionHand.OFF_HAND
+            this.dualWieldFlipTicks = swingHand.interactionHand == InteractionHand.OFF_HAND
                     ? 0
                     : Mth.ceil(this.mainhand.getCurrentItemAttackStrengthDelay()) + DUAL_WIELD_FLIP_WINDOW_TICKS;
         }
+        
+        // Spawn persistent block destruction when attacking a block
+        if (swingHand != null && swingAt instanceof final BlockHitResult blockHit) {
+            this.onSwingAtBlock(swingHand, blockHit);
+        }
+
         return true;
+    }
+
+    /**
+     * @see SlashedLocalPlayer_#onSwingAtBlock
+     */
+    protected void onSwingAtBlock(final PlayerHand swingHand, final BlockHitResult blockHit) {
     }
 
     public void setLastSwingHand(final InteractionHand hand) {

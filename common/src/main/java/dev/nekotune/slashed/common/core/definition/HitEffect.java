@@ -2,16 +2,15 @@ package dev.nekotune.slashed.common.core.definition;
 
 import javax.annotation.Nullable;
 
-import dev.nekotune.slashed.client.network.SlashedClientNetworkHandler;
 import dev.nekotune.slashed.common.SlashedConfig;
 import dev.nekotune.slashed.common.Slashed;
+import dev.nekotune.slashed.common.core.network.payload.HitFXBroadcastPayload;
 import dev.nekotune.slashed.common.util.Effect;
 import dev.nekotune.platform_api.api.Platform;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -56,25 +55,6 @@ public final class HitEffect {
         final @Nullable Effect.Sound sound = this.effect.getSound();
         if (sound != null && SlashedConfig.HIT_SOUNDS.get()) {
             sound.play(level, player, position, target.getSoundSource());
-        }
-    }
-
-    /**
-     * @see SlashedClientNetworkHandler
-     */
-    public static record HitFXBroadcastPayload(int hitEntityId, HitEffect hitEffect)
-            implements CustomPacketPayload {
-        public static final Type<HitFXBroadcastPayload> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "hit_fx_broadcast"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, HitFXBroadcastPayload> STREAM_CODEC = StreamCodec
-                .composite(
-                        ByteBufCodecs.VAR_INT, HitFXBroadcastPayload::hitEntityId,
-                        HitEffect.STREAM_CODEC, HitFXBroadcastPayload::hitEffect,
-                        HitFXBroadcastPayload::new);
-
-        @Override
-        public Type<HitFXBroadcastPayload> type() {
-            return TYPE;
         }
     }
 }

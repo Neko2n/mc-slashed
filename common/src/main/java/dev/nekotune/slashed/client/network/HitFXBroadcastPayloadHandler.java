@@ -3,7 +3,7 @@ package dev.nekotune.slashed.client.network;
 import javax.annotation.Nullable;
 
 import dev.nekotune.slashed.client.network.SlashedClientNetworkHandler.PayloadHandler;
-import dev.nekotune.slashed.common.core.definition.HitEffect.HitFXBroadcastPayload;
+import dev.nekotune.slashed.common.core.network.payload.HitFXBroadcastPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;

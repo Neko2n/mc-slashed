@@ -3,9 +3,9 @@ package dev.nekotune.slashed.common.server.network;
 import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
 
-import dev.nekotune.slashed.common.core.extension.player.AttackChargeTracker.StartChargingPayload;
-import dev.nekotune.slashed.common.core.extension.player.AttackChargeTracker.StopChargingPayload;
-import dev.nekotune.slashed.common.core.extension.player.PlayerHand.SwingPayload;
+import dev.nekotune.slashed.common.core.network.payload.StartChargingPayload;
+import dev.nekotune.slashed.common.core.network.payload.StopChargingPayload;
+import dev.nekotune.slashed.common.core.network.payload.SwingPayload;
 import dev.nekotune.platform_api.api.Platform;
 import dev.nekotune.platform_api.common.core.IPlatformNetwork;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

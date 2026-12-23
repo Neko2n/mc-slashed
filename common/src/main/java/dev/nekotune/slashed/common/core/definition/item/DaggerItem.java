@@ -16,10 +16,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.Level;
@@ -30,10 +31,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * LIGHT-type weapon that can be thrown as a short-range projectile.
  */
 @ParametersAreNonnullByDefault
-public class DaggerItem extends Item implements ProjectileItem {
+public class DaggerItem extends TieredItem implements ProjectileItem {
 
-	public DaggerItem(final Properties properties) {
-		super(properties.component(DataComponents.TOOL, createToolProperties()));
+	public DaggerItem(final Tier tier, final Properties properties) {
+		super(tier, properties.component(DataComponents.TOOL, createToolProperties()));
 	}
 
 	/** Copied from {@link SwordItem#createToolProperties} */
