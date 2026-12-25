@@ -73,7 +73,12 @@ Tasks
 - Add a fist weapon type which uses spam attacks and punches as its animation
 - Add a default weapon type setting to the config which allows you to assign a weapon type to all items that don't have a weapon type, including your empty hands
 
-### Feature 11 - Animations
+### Feature 12 - Resource-driven Poses
+
+- Make poses registry-based
+- Assign poses to weapon types through resource files
+
+### Feature 13 - Animations
 
 Tasks
 - Unique first-person animation for holding two-handed items
