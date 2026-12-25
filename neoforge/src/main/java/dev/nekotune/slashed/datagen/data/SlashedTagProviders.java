@@ -8,10 +8,12 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.datagen.DataGenerator;
 import dev.nekotune.slashed.common.core.content.registry.SlashedItems;
+import dev.nekotune.slashed.common.core.content.registry.tags.SlashedBlockTags;
 import dev.nekotune.slashed.common.core.content.registry.tags.SlashedItemTags;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +37,13 @@ public final class SlashedTagProviders {
 
         @Override
         protected void addTags(final Provider provider) {
+
+            tag(SlashedBlockTags.MINEABLE_WITH_CHAINSAW)
+                    .addTag(BlockTags.MINEABLE_WITH_AXE);
+                    
+            tag(SlashedBlockTags.MINEABLE_WITH_DRILL)
+                    .addTag(BlockTags.MINEABLE_WITH_PICKAXE)
+                    .addTag(BlockTags.MINEABLE_WITH_SHOVEL);
         }
     }
 
