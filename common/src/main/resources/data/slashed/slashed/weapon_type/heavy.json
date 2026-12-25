@@ -4,7 +4,7 @@
         "swing": "slashed:heavy"
     },
     "pose": "heavy",
-    "destruction_action": "slashed:crater",
+    "destruction_action": "slashed:crater_small",
     "can_block": false,
     "can_offhand": false
 }

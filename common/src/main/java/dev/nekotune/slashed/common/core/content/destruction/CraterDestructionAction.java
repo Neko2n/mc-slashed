@@ -13,8 +13,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class CraterDestructionAction extends PlayerDestructionAction {
 
-    private static final int RADIUS = 1;
-    private static final float FALLOFF_DISTANCE = RADIUS + 1f;
+    private final int radius;
+    private final float falloffDistance;
+
+    public CraterDestructionAction(final int radius) {
+        this.radius = radius;
+        this.falloffDistance = radius + 1f;
+    }
 
     @Override
     protected Collection<BlockDestructionData> simulate(final BlockPos blockPos,
@@ -24,15 +29,17 @@ public class CraterDestructionAction extends PlayerDestructionAction {
         final int ticksBetweenSwings = Mth.ceil(slashedPlayer.mainhand.getCurrentItemAttackStrengthDelay());
         final HashSet<BlockDestructionData> destruction = new HashSet<>();
         for (final BlockPos pos : BlockPos.betweenClosed(
-                blockPos.offset(-RADIUS, -RADIUS, -RADIUS),
-                blockPos.offset(RADIUS, RADIUS, RADIUS))) {
+                blockPos.offset(-this.radius, -this.radius, -this.radius),
+                blockPos.offset(this.radius, this.radius, this.radius))) {
             final double distance = Math.sqrt(pos.distSqr(blockPos));
-            if (distance > RADIUS)
+            if (distance > this.radius)
                 continue;
             final BlockState blockState = level.getBlockState(pos);
             final float destroyProgress = blockState.getDestroyProgress(player, level, pos);
-            final float falloff = 1f - (float) distance / FALLOFF_DISTANCE;
-            final float damage = destroyProgress * ticksBetweenSwings * falloff / 2f;
+            final float falloff = 1f - (float) distance / falloffDistance;
+            float damage = destroyProgress * ticksBetweenSwings * falloff / 2f;
+            if (damage < 1f && damage > 0.5f)
+                damage = Mth.map(damage, 0.5f, 1f, 0.5f, 0.7f);
             if (damage > 0f)
                 destruction.add(new BlockDestructionData(pos, damage));
         }

@@ -22,8 +22,11 @@ public final class SlashedDestructionActions {
     public static final Supplier<SingleBlockDestructionAction> SINGLE_BLOCK = DESTRUCTION_ACTIONS
             .define("single_block", () -> new SingleBlockDestructionAction());
 
-    public static final Supplier<CraterDestructionAction> CRATER = DESTRUCTION_ACTIONS
-            .define("crater", () -> new CraterDestructionAction());
+    public static final Supplier<CraterDestructionAction> CRATER_SMALL = DESTRUCTION_ACTIONS
+            .define("crater_small", () -> new CraterDestructionAction(1));
+
+    public static final Supplier<CraterDestructionAction> CRATER_LARGE = DESTRUCTION_ACTIONS
+            .define("crater_large", () -> new CraterDestructionAction(3));
 
     private SlashedDestructionActions() {
     }
