@@ -10,6 +10,7 @@ import dev.nekotune.persistent_destruction.common.core.content.IDestructionActio
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.content.SwingPose;
+import dev.nekotune.slashed.common.core.content.destruction.VanillaDestructionAction;
 import dev.nekotune.slashed.common.core.content.registry.SlashedDestructionActions;
 import dev.nekotune.slashed.common.core.content.registry.custom.SlashedRegistries;
 import io.netty.buffer.ByteBuf;
@@ -38,7 +39,7 @@ public record WeaponCapability(
                     .forGetter(WeaponCapability::pose),
             PersistentDestructionAPI.Registries.DESTRUCTION_ACTIONS.byNameCodec()
                     .optionalFieldOf("destruction_action")
-                    .xmap(o -> o.orElseGet(SlashedDestructionActions.SINGLE_BLOCK),
+                    .xmap(o -> o.orElseGet(SlashedDestructionActions.VANILLA),
                             a -> Optional.of(a))
                     .forGetter(WeaponCapability::destructionAction),
             Codec.BOOL.optionalFieldOf("can_block", false).forGetter(WeaponCapability::canBlock),
@@ -49,6 +50,10 @@ public record WeaponCapability(
 
     public static final StreamCodec<ByteBuf, ResourceKey<WeaponCapability>> KEY_STREAM_CODEC = ResourceKey
             .streamCodec(DYNAMIC_REGISTRY_KEY);
+
+    public boolean vanillaMining() {
+        return this.destructionAction() instanceof VanillaDestructionAction;
+    }
 
     public record AttackEffects(Optional<SwingEffect> swing, Optional<HitEffect> hit) {
 

@@ -5,6 +5,7 @@
         "hit": "slashed:small_cut"
     },
     "pose": "slash",
+    "destruction_action": "slashed:vanilla",
     "can_block": false,
     "can_offhand": true
 }

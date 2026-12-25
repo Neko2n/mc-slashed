@@ -27,12 +27,7 @@ public final class MiningLogic {
             final @Nullable WeaponCapability weapon = SlashedItem_.get(mainhand.getItemInHand().getItem()).asWeapon();
             if (weapon == null)
                 return true;
-            return switch (weapon.attackType()) {
-                case CHARGE -> false;
-                case COOLDOWN -> false;
-                case HOLD -> true;
-                case SPAM -> true;
-            };
+            return weapon.vanillaMining();
         }
 
         private UseVanillaMining() {

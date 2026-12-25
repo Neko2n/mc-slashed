@@ -5,6 +5,7 @@
         "hit": "slashed:spear_stab"
     },
     "pose": "thrust",
+    "destruction_action": "slashed:single_block",
     "can_block": false,
     "can_offhand": true
 }

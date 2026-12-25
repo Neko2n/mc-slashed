@@ -4,6 +4,7 @@
         "swing": "slashed:basic"
     },
     "pose": "whack",
+    "destruction_action": "slashed:single_block",
     "can_block": false,
     "can_offhand": false
 }

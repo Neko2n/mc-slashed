@@ -18,15 +18,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.nekotune.slashed.common.SlashedConfig;
 import dev.nekotune.slashed.common.Slashed;
-import dev.nekotune.slashed.common.core.content.data.SlashedWeaponCapabilities;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
-import dev.nekotune.slashed.common.core.definition.item.ChainsawItem;
-import dev.nekotune.slashed.common.core.definition.item.DaggerItem;
-import dev.nekotune.slashed.common.core.definition.item.DrillItem;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
+import dev.nekotune.slashed.common.server.logic.WeaponAssignmentLogic;
 import dev.nekotune.platform_api.api.Platform;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -34,19 +30,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.MaceItem;
-import net.minecraft.world.item.PickaxeItem;
-import net.minecraft.world.item.ProjectileItem;
-import net.minecraft.world.item.ShovelItem;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.TridentItem;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /**
  * Manages loading weapon data mappings for {@link Slashed}
@@ -63,68 +47,12 @@ public final class WeaponDataManager extends SimplePreparableReloadListener<Map<
             return Map.of();
         final HashMap<Item, ResourceKey<WeaponCapability>> mappings = new HashMap<>();
         for (final Item item : BuiltInRegistries.ITEM) {
-            final @Nullable ResourceKey<WeaponCapability> type = defaultType(item);
+            final @Nullable ResourceKey<WeaponCapability> type = WeaponAssignmentLogic.apply(item);
             if (type != null) {
                 mappings.put(item, type);
             }
         }
         return Map.copyOf(mappings);
-    }
-
-    private static @Nullable ResourceKey<WeaponCapability> defaultType(final Item item) {
-        // BLADE to weapons extending from SwordItem,
-        // POLEARM to weapons extending from SpearItem or TridentItem,
-        // LIGHT to weapons extending from KnifeItem,
-        // HEAVY to weapons extending from HammerItem or MaceItem,
-        // POLEARM to weapons extending from ProjectileItem,
-        // LIGHT to weapons with >= 2.0 attack speed,
-        // HEAVY to weapons with <= 0.6 attack speed,
-        // BASIC to all other items that deal increased damage
-
-        // Class-based mappings
-        if (item instanceof SwordItem)
-            return SlashedWeaponCapabilities.SWORD;
-        if (item instanceof TridentItem /* || item instanceof SpearItem */)
-            return SlashedWeaponCapabilities.TRIDENT;
-        if (item instanceof MaceItem /* || item instanceof HammerItem */)
-            return SlashedWeaponCapabilities.HEAVY;
-        if (item instanceof DaggerItem)
-            return SlashedWeaponCapabilities.KNIFE;
-        if (item instanceof DrillItem
-                || item instanceof ChainsawItem)
-            return SlashedWeaponCapabilities.DRILL;
-        if (item instanceof HoeItem
-                || item instanceof AxeItem
-                || item instanceof ShovelItem
-                || item instanceof PickaxeItem)
-            return SlashedWeaponCapabilities.BASIC;
-
-        // Attribute-based mappings
-        boolean isWeapon = false;
-        final AttributeInstance attackSpeed = new AttributeInstance(Attributes.ATTACK_SPEED, $ -> {
-        });
-        final ItemAttributeModifiers modifiers = item.components()
-                .getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        for (final ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
-            if (entry.slot() != EquipmentSlotGroup.MAINHAND)
-                continue;
-            if (entry.attribute().value() == Attributes.ATTACK_DAMAGE.value()) {
-                isWeapon = true;
-            } else if (entry.attribute().value() == attackSpeed.getAttribute().value()) {
-                attackSpeed.addOrUpdateTransientModifier(entry.modifier());
-            }
-        }
-        if (isWeapon) {
-            if (item instanceof ProjectileItem)
-                return SlashedWeaponCapabilities.SPEAR;
-            if (attackSpeed.getValue() >= 2.0f)
-                return SlashedWeaponCapabilities.KNIFE;
-            if (attackSpeed.getValue() <= 0.6f)
-                return SlashedWeaponCapabilities.HEAVY;
-            return SlashedWeaponCapabilities.BASIC;
-        }
-
-        return null;
     }
 
     private final HolderLookup.Provider registries;

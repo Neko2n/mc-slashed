@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class SmashDestructionAction extends PlayerDestructionAction {
+public class CraterDestructionAction extends PlayerDestructionAction {
 
     private static final int RADIUS = 1;
     private static final float FALLOFF_DISTANCE = RADIUS + 1f;

@@ -54,10 +54,24 @@ repositories {
         }
         filter { includeGroup('fuzs.forgeconfigapiport') }
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup('maven.modrinth') }
+    }
     maven {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
     }
+}
+
+dependencies {
+    compileOnly 'maven.modrinth:R2OftAxM:XTVZDOol' // Farmer's Delight
+    compileOnly files(rootProject.file('libs/spearfishing-neoforge-1.21.1-1.1.1.jar')) // Spear Fishing
 }
 
 // Declare capabilities on the outgoing configurations.

@@ -10,6 +10,7 @@ public final class SlashedWeaponCapabilities {
     public static final ResourceKey<WeaponCapability> BASIC = key("basic");
     public static final ResourceKey<WeaponCapability> SWORD = key("sword");
     public static final ResourceKey<WeaponCapability> KNIFE = key("knife");
+    public static final ResourceKey<WeaponCapability> DAGGER = key("dagger");
     public static final ResourceKey<WeaponCapability> HEAVY = key("heavy");
     public static final ResourceKey<WeaponCapability> SPEAR = key("spear");
     public static final ResourceKey<WeaponCapability> TRIDENT = key("trident");
