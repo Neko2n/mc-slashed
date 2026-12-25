@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import dev.nekotune.slashed.client.model.SlashedItemInHandRenderer_;
+import dev.nekotune.slashed.client.extension.model.hand.SlashedItemInHandRenderer_;
 import dev.nekotune.slashed.common.core.extension.player.SlashedPlayer_;
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import net.minecraft.client.Minecraft;

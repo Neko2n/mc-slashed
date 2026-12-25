@@ -1,6 +1,8 @@
-package dev.nekotune.slashed.client.gui;
+package dev.nekotune.slashed.client.extension.gui;
 
 import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 import org.joml.Matrix4fStack;
 
@@ -8,10 +10,16 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import dev.nekotune.slashed.mixin.minecraft.client.GuiAccessor;
+import dev.nekotune.slashed.client.definition.GuiSprite;
+import dev.nekotune.slashed.client.extension.gui.SlashedCrosshair.CrosshairSprites.AttackIndicatorSprites;
+import dev.nekotune.slashed.client.extension.gui.SlashedCrosshair.CrosshairSprites.BlockIndicatorSprites;
+import dev.nekotune.slashed.client.logic.player.MiningLogic;
 import dev.nekotune.slashed.common.Slashed;
 import dev.nekotune.slashed.common.core.content.AttackType;
+import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import dev.nekotune.slashed.common.core.extension.player.SlashedPlayer_;
+import dev.nekotune.slashed.common.core.extension.player.PlayerHand.Swing;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Camera;
@@ -20,12 +28,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /**
  * Custom crosshair override for {@link Slashed}
@@ -37,6 +52,7 @@ public class SlashedCrosshair {
     protected final Minecraft minecraft;
     protected final Gui gui;
     protected float flashIntensity = 0f;
+    private @Nullable Swing.Type lastSwingTypeBeforeCooldown = null;
 
     public SlashedCrosshair(final Minecraft minecraft, final Gui gui) {
         this.minecraft = minecraft;
@@ -149,16 +165,19 @@ public class SlashedCrosshair {
 
         final float deltaTime = deltaTracker.getRealtimeDeltaTicks() / SharedConstants.TICKS_PER_SECOND;
         final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(localPlayer);
-        final float attackStrengthScale = Math.min(
-                Math.min(
-                        slashedPlayer.mainhand.getEquipProgress(partialTicks),
-                        slashedPlayer.offhand.getEquipProgress(partialTicks)),
-                Math.min(
-                        slashedPlayer.mainhand.getAttackRecovery(partialTicks),
-                        slashedPlayer.offhand.getAttackRecovery(partialTicks)));
-        final Item mainhandItem = slashedPlayer.mainhand.getItemInHand().getItem();
-        final boolean spamMode = SlashedItem_.get(mainhandItem)
-                .isAttackType(AttackType.SPAM);
+        final float equipProgress = Math.min(
+                slashedPlayer.mainhand.getEquipProgress(partialTicks),
+                slashedPlayer.offhand.getEquipProgress(partialTicks));
+        final float attackRecovery = Math.min(
+                slashedPlayer.mainhand.getSwingRecovery(partialTicks),
+                slashedPlayer.offhand.getSwingRecovery(partialTicks));
+        final float attackStrengthScale = Math.min(equipProgress, attackRecovery);
+        final ItemStack mainhandStack = slashedPlayer.mainhand.getItemInHand();
+        final Item mainhandItem = mainhandStack.getItem();
+        final @Nullable WeaponCapability mainhandWeapon = SlashedItem_.get(mainhandItem).asWeapon();
+        final boolean spamMode = mainhandWeapon != null
+                && mainhandWeapon.attackType() == AttackType.SPAM;
+        final boolean chargeMode = slashedPlayer.attackCharge.canCharge();
 
         // Spam weapon "flash" feedback
         if (spamMode) {
@@ -167,24 +186,70 @@ public class SlashedCrosshair {
             flashIntensity = 0f;
         }
 
-        // Calculate whether the indicator should render the "+" symbol
-        boolean hasPickedEntity = false;
         final Entity picked = this.minecraft.crosshairPickEntity;
-        if (picked != null && picked instanceof LivingEntity
-                && attackStrengthScale >= 1.0F) {
-            hasPickedEntity = localPlayer.getCurrentItemAttackStrengthDelay() > 5.0F
-                    || spamMode;
-            hasPickedEntity &= picked.isAlive();
-            hasPickedEntity &= !slashedPlayer.attackCharge.canCharge()
-                    || slashedPlayer.attackCharge.shouldSwing();
+        final boolean hasPickedEntity = picked != null
+                && picked instanceof LivingEntity
+                && picked.isAlive();
+
+        // Mining indicator if you're looking at a block
+        final @Nullable HitResult hit = this.minecraft.hitResult;
+        final @Nullable Tool mainhandTool = mainhandStack.get(DataComponents.TOOL);
+        final boolean hasCorrectToolForDrops;
+        final boolean hasOptimalTool;
+        final boolean targetingBlock;
+        if (!hasPickedEntity && hit != null
+                && hit.getType() == HitResult.Type.BLOCK
+                && hit instanceof final BlockHitResult blockHit) {
+            final BlockPos blockPos = blockHit.getBlockPos();
+            final BlockState blockState = localPlayer.level().getBlockState(blockPos);
+            hasCorrectToolForDrops = localPlayer.hasCorrectToolForDrops(blockState);
+            hasOptimalTool = mainhandTool != null
+                    && mainhandTool.getMiningSpeed(blockState) > mainhandTool.defaultMiningSpeed();
+            targetingBlock = true;
+        } else {
+            hasCorrectToolForDrops = false;
+            hasOptimalTool = false;
+            targetingBlock = false;
+        }
+        final Swing.Type lastSwingType = slashedPlayer.lastSwingHand().lastSwingType();
+        if (attackRecovery >= 1f) {
+            this.lastSwingTypeBeforeCooldown = null;
+        } else {
+            if (this.lastSwingTypeBeforeCooldown == null)
+                this.lastSwingTypeBeforeCooldown = lastSwingType;
+        }
+        final boolean useMiningIndicator = switch (this.lastSwingTypeBeforeCooldown) {
+            case ATTACK -> false;
+            case DIG -> true;
+            case null -> !hasPickedEntity
+                    && (hasOptimalTool
+                            || (chargeMode && targetingBlock));
+        };
+        final AttackIndicatorSprites sprites = useMiningIndicator
+                ? this.sprites().mineIndicator()
+                : this.sprites().attackIndicator();
+
+        // Render a plus symbol when you should take an action
+        boolean renderThePlus = attackStrengthScale >= 1.0F
+                && (!chargeMode || slashedPlayer.attackCharge.shouldSwing());
+        if (useMiningIndicator) {
+            renderThePlus &= hasCorrectToolForDrops;
+        } else {
+            renderThePlus &= hasPickedEntity
+                    && (localPlayer.getCurrentItemAttackStrengthDelay() > 5.0F
+                            || spamMode);
         }
 
         // Actually render the attack indicator
-        final int x = guiGraphics.guiWidth() / 2 - 8;
-        final int y = guiGraphics.guiHeight() / 2 - 7 + 16;
         final float heavyAttackCharge = slashedPlayer.attackCharge.get(partialTicks);
-        final boolean isRendered = hasPickedEntity || attackStrengthScale < 1f
-                || (spamMode && flashIntensity > 0f) || heavyAttackCharge > 0f;
+        final boolean isRendered = hasPickedEntity
+                || (!chargeMode && hasOptimalTool)
+                || (attackRecovery < 1f
+                        && (lastSwingType == Swing.Type.ATTACK
+                                || !MiningLogic.UseVanillaMining.get()))
+                || equipProgress < 1f
+                || (spamMode && flashIntensity > 0f)
+                || heavyAttackCharge > 0f;
         if (isRendered) {
             final float fillAmount;
             if (spamMode) {
@@ -200,15 +265,16 @@ public class SlashedCrosshair {
                     fillAmount = attackStrengthScale;
                 }
             }
-            this.blitAttackIndicator(guiGraphics, x, y, Math.min(1f, fillAmount),
-                    fillAmount < 1f, hasPickedEntity);
+            this.blitAttackIndicator(guiGraphics, sprites,
+                    Math.min(1f, fillAmount),
+                    fillAmount < 1f, renderThePlus, useMiningIndicator);
 
             // Apply a color filter to the indicator as the player's heat increases
             if (spamMode) {
                 RenderSystem.defaultBlendFunc();
                 guiGraphics.setColor(1f, 0.2f, 0.2f, slashedPlayer.attackHeat.get() * 0.5f);
-                this.blitAttackIndicator(guiGraphics, x, y, fillAmount,
-                        false, false);
+                this.blitAttackIndicator(guiGraphics, sprites,
+                        fillAmount, false, false, useMiningIndicator);
             }
 
             // Render the overflow of a charged attack
@@ -224,8 +290,8 @@ public class SlashedCrosshair {
                     overflow = Math.max(0f, fillAmount - 1f);
                     guiGraphics.setColor(1f, 0.5f, 0.1f, 1f);
                 }
-                this.blitAttackIndicator(guiGraphics, x, y, overflow,
-                        false, false);
+                this.blitAttackIndicator(guiGraphics, sprites,
+                        overflow, false, false, useMiningIndicator);
             }
         }
 
@@ -235,21 +301,41 @@ public class SlashedCrosshair {
     }
 
     private void blitAttackIndicator(final GuiGraphics guiGraphics,
-            final int x, final int y, final float fillAmount,
-            final boolean renderBackground, final boolean renderThePlus) {
+            final AttackIndicatorSprites sprites,
+            final float fillAmount, final boolean renderBackground,
+            final boolean renderThePlus, final boolean fillVertically) {
+
+        final int y = guiGraphics.guiHeight() / 2 - 7 + 16;
+
+        final int bgWidth = sprites.background().width();
+        final int bgHeight = sprites.background().height();
+        final int bgX = (guiGraphics.guiWidth() - bgWidth) / 2;
+
+        final int fullWidth = sprites.full().width();
+        final int fullHeight = sprites.full().height();
+        final int fullX = (guiGraphics.guiWidth() - fullWidth) / 2;
 
         // Blit the "+" part of the indicator
+        final int plusWidth = sprites.plus().width();
+        final int plusHeight = sprites.plus().height();
+        final int plusX = (guiGraphics.guiWidth() - sprites.plus().width()) / 2;
         if (renderThePlus)
-            guiGraphics.blitSprite(this.sprites().attackIndicator().plus(), x, y, 16, 16);
+            guiGraphics.blitSprite(sprites.plus().location(), plusX, y, plusWidth, plusHeight);
 
         // Blit the unfilled indicator background
         if (renderBackground)
-            guiGraphics.blitSprite(this.sprites().attackIndicator().background(), x, y, 16, 4);
+            guiGraphics.blitSprite(sprites.background().location(), bgX, y, bgWidth, bgHeight);
 
         // Blit the indicator's fill/progress
-        final int uWidth = Math.clamp((int) (fillAmount * 17f), 0, 16);
-        guiGraphics.blitSprite(this.sprites().attackIndicator().progress(), 16, 4, 0, 0,
-                x, y, uWidth, 4);
+        final int uWidth = fillVertically
+                ? fullWidth
+                : Math.clamp((int) (fillAmount * (fullWidth + 1f)), 0, fullWidth);
+        final int vHeight = fillVertically
+                ? Math.clamp((int) (fillAmount * (fullHeight + 1f)), 0, fullHeight)
+                : fullHeight;
+        final int vOffset = fullHeight - vHeight;
+        guiGraphics.blitSprite(sprites.full().location(), fullWidth, fullHeight, 0, vOffset,
+                fullX, y + vOffset, uWidth, vHeight);
     }
 
     /**
@@ -272,15 +358,24 @@ public class SlashedCrosshair {
                 GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO);
 
-        final int x = (guiGraphics.guiWidth() - 15) / 2;
-        final int y = (guiGraphics.guiHeight() - 15) / 2;
-
         final float blockingStrength = slashedPlayer.blockingState.getBlockingStrength();
-        guiGraphics.blitSprite(this.sprites().blockIndicator().background(), x, y, 15, 15);
-        final int vHeight = Math.clamp(Mth.ceil(blockingStrength * 16f) + 1, 0, 15);
-        final int vOffset = 15 - vHeight;
-        guiGraphics.blitSprite(this.sprites().blockIndicator().full(), 15, 15, 0, vOffset,
-                x, y + vOffset, 15, vHeight);
+        final BlockIndicatorSprites sprites = this.sprites().blockIndicator();
+
+        final int bgWidth = sprites.background().width();
+        final int bgHeight = sprites.background().height();
+        final int bgX = (guiGraphics.guiWidth() - bgWidth) / 2;
+        final int bgY = (guiGraphics.guiHeight() - bgHeight) / 2;
+        guiGraphics.blitSprite(sprites.background().location(), bgX, bgY, bgWidth, bgHeight);
+
+        final int fullWidth = sprites.full().width();
+        final int fullHeight = sprites.full().height();
+        final int fullX = (guiGraphics.guiWidth() - fullWidth) / 2;
+        final int fullY = (guiGraphics.guiHeight() - fullHeight) / 2;
+        final int vHeight = Math.clamp(Mth.ceil(blockingStrength * (fullHeight + 1f)) + 1, 0, fullHeight);
+        final int vOffset = fullHeight - vHeight;
+        guiGraphics.blitSprite(sprites.full().location(),
+                fullWidth, fullHeight, 0, vOffset,
+                fullX, fullY + vOffset, fullWidth, vHeight);
 
         // Reset render state
         guiGraphics.setColor(1f, 1f, 1f, 1f);
@@ -290,31 +385,49 @@ public class SlashedCrosshair {
     public static record CrosshairSprites(
             ResourceLocation crosshair,
             AttackIndicatorSprites attackIndicator,
+            AttackIndicatorSprites mineIndicator,
             BlockIndicatorSprites blockIndicator) {
 
         /** Sprites derived from {@link Gui} */
         public static final CrosshairSprites DEFAULT = new CrosshairSprites(
                 ResourceLocation.withDefaultNamespace("hud/crosshair"),
                 new AttackIndicatorSprites(
-                        ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
+                        new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
                                 "hud/crosshair_attack_indicator_plus"),
-                        ResourceLocation.withDefaultNamespace("hud/crosshair_attack_indicator_background"),
-                        ResourceLocation.withDefaultNamespace("hud/crosshair_attack_indicator_progress")),
+                                16, 16),
+                        new GuiSprite(ResourceLocation
+                                .withDefaultNamespace("hud/crosshair_attack_indicator_background"),
+                                16, 4),
+                        new GuiSprite(ResourceLocation
+                                .withDefaultNamespace("hud/crosshair_attack_indicator_progress"),
+                                16, 4)),
+                new AttackIndicatorSprites(
+                        new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
+                                "hud/crosshair_mine_indicator_plus"),
+                                16, 16),
+                        new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
+                                "hud/crosshair_mine_indicator_background"),
+                                10, 10),
+                        new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
+                                "hud/crosshair_mine_indicator_full"),
+                                10, 10)),
                 new BlockIndicatorSprites(
-                        ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
+                        new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
                                 "hud/crosshair_block_indicator_full"),
-                        ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
-                                "hud/crosshair_block_indicator_background")));
+                                9, 12),
+                        new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
+                                "hud/crosshair_block_indicator_background"),
+                                9, 12)));
 
         public static record AttackIndicatorSprites(
-                ResourceLocation plus,
-                ResourceLocation background,
-                ResourceLocation progress) {
+                GuiSprite plus,
+                GuiSprite background,
+                GuiSprite full) {
         }
 
         public static record BlockIndicatorSprites(
-                ResourceLocation full,
-                ResourceLocation background) {
+                GuiSprite full,
+                GuiSprite background) {
         }
     }
 }

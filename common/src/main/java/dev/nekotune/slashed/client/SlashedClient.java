@@ -3,18 +3,11 @@ package dev.nekotune.slashed.client;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
-import javax.annotation.Nullable;
-
 import dev.nekotune.slashed.client.definition.SlashParticle;
 import dev.nekotune.slashed.client.network.SlashedClientNetworkHandler;
-import dev.nekotune.slashed.client.sounds.HeavyAttackChargeSounds;
-import dev.nekotune.slashed.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.platform_api.api.ClientPlatform;
 import dev.nekotune.platform_api.client.IClientPlatformEvents.RegisterParticleProvidersEvent$Payload;
-import dev.nekotune.slashed.common.SlashedConfig;
 import dev.nekotune.slashed.common.core.content.registry.SlashedParticleTypes;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 
 public final class SlashedClient {
 
@@ -32,17 +25,6 @@ public final class SlashedClient {
                 .subscribe(SlashedClient::registerParticleProviders);
 
         MOD_LOADED.complete(null);
-    }
-
-    /**
-     * @see MinecraftMixin#slashed$tickClient
-     */
-    public static void tick(final Minecraft minecraft) {
-        if (SlashedConfig.HEAVY_CHARGE_SOUNDS.get()) {
-            final @Nullable LocalPlayer player = minecraft.player;
-            if (player != null)
-                HeavyAttackChargeSounds.tick(player);
-        }
     }
 
     private static void registerParticleProviders(final RegisterParticleProvidersEvent$Payload payload) {

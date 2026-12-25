@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class SmashDestructionAction extends PlayerDestructionAction {
 
-    private static final int RADIUS = 2;
+    private static final int RADIUS = 1;
     private static final float FALLOFF_DISTANCE = RADIUS + 1f;
 
     @Override
@@ -32,7 +32,7 @@ public class SmashDestructionAction extends PlayerDestructionAction {
             final BlockState blockState = level.getBlockState(pos);
             final float destroyProgress = blockState.getDestroyProgress(player, level, pos);
             final float falloff = 1f - (float) distance / FALLOFF_DISTANCE;
-            final float damage = destroyProgress * ticksBetweenSwings * falloff;
+            final float damage = destroyProgress * ticksBetweenSwings * falloff / 2f;
             if (damage > 0f)
                 destruction.add(new BlockDestructionData(pos, damage));
         }

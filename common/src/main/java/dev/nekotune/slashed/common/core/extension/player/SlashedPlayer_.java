@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import dev.nekotune.slashed.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.slashed.mixin.minecraft.common.PlayerMixin;
-import dev.nekotune.slashed.client.extension.SlashedLocalPlayer_;
 import dev.nekotune.slashed.common.SlashedConfig;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItemStack_;
@@ -27,7 +26,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
@@ -69,7 +67,6 @@ public class SlashedPlayer_ {
     public final PlayerHand offhand = new PlayerHand(this, InteractionHand.OFF_HAND);
 
     private int dualWieldFlipTicks = 0;
-    private InteractionHand lastSwingHand = InteractionHand.MAIN_HAND;
     private @Nullable PlayerHand pendingAttackHand = null;
     private @Nullable PlayerHand attackingHand = null;
     private float attackStrength = 1f;
@@ -110,8 +107,10 @@ public class SlashedPlayer_ {
                 && offhandWeapon.canOffhand();
     }
 
-    public InteractionHand lastSwingHand() {
-        return this.lastSwingHand;
+    public PlayerHand lastSwingHand() {
+        return this.mainhand.ticksSinceLastSwing() <= this.offhand.ticksSinceLastSwing()
+                ? this.mainhand
+                : this.offhand;
     }
 
     public @Nullable PlayerHand attackingHand() {
@@ -226,23 +225,7 @@ public class SlashedPlayer_ {
                     ? 0
                     : Mth.ceil(this.mainhand.getCurrentItemAttackStrengthDelay()) + DUAL_WIELD_FLIP_WINDOW_TICKS;
         }
-        
-        // Spawn persistent block destruction when attacking a block
-        if (swingHand != null && swingAt instanceof final BlockHitResult blockHit) {
-            this.onSwingAtBlock(swingHand, blockHit);
-        }
-
         return true;
-    }
-
-    /**
-     * @see SlashedLocalPlayer_#onSwingAtBlock
-     */
-    protected void onSwingAtBlock(final PlayerHand swingHand, final BlockHitResult blockHit) {
-    }
-
-    public void setLastSwingHand(final InteractionHand hand) {
-        this.lastSwingHand = hand;
     }
 
     /**

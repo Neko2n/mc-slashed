@@ -1,4 +1,4 @@
-package dev.nekotune.slashed.client.model;
+package dev.nekotune.slashed.client.extension.model.hand;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -9,10 +9,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import dev.nekotune.slashed.client.model.poses.FirstPersonChargePoses;
-import dev.nekotune.slashed.client.model.poses.FirstPersonChargePoses.FirstPersonChargePose;
-import dev.nekotune.slashed.client.model.poses.FirstPersonSwingPoses;
-import dev.nekotune.slashed.client.model.poses.FirstPersonSwingPoses.FirstPersonSwingPose;
+import dev.nekotune.slashed.client.extension.model.hand.poses.FirstPersonChargePoses;
+import dev.nekotune.slashed.client.extension.model.hand.poses.FirstPersonChargePoses.FirstPersonChargePose;
+import dev.nekotune.slashed.client.extension.model.hand.poses.FirstPersonSwingPoses;
+import dev.nekotune.slashed.client.extension.model.hand.poses.FirstPersonSwingPoses.FirstPersonSwingPose;
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import dev.nekotune.slashed.mixin.minecraft.client.ItemInHandRendererMixin;
 import dev.nekotune.slashed.common.Slashed;
@@ -122,7 +122,7 @@ public final class SlashedItemInHandRenderer_ {
 
         Matrix4f actionTransform = new Matrix4f();
 
-        float attackRecovery = playerHand.getAttackRecovery(partialTicks);
+        float attackRecovery = playerHand.getSwingRecovery(partialTicks);
         attackRecovery *= attackRecovery * attackRecovery;
         final @Nullable PlayerHand.Swing swing = playerHand.getActiveSwing();
         if (swing != null) {

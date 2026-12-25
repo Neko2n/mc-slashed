@@ -1,4 +1,4 @@
-package dev.nekotune.slashed.client.gui;
+package dev.nekotune.slashed.client.extension.gui;
 
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import dev.nekotune.slashed.mixin.minecraft.client.GuiMixin;

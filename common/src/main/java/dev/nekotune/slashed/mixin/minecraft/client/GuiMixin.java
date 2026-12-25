@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import dev.nekotune.slashed.client.gui.SlashedGui_;
+import dev.nekotune.slashed.client.extension.gui.SlashedGui_;
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;

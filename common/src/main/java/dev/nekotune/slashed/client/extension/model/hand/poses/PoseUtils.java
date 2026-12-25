@@ -1,4 +1,4 @@
-package dev.nekotune.slashed.client.model.poses;
+package dev.nekotune.slashed.client.extension.model.hand.poses;
 
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;

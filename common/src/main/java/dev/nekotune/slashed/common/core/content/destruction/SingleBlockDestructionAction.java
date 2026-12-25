@@ -21,7 +21,9 @@ public class SingleBlockDestructionAction extends PlayerDestructionAction {
         final float destroyProgress = blockState.getDestroyProgress(player, level, blockPos);
         final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
         final int ticksBetweenSwings = Mth.ceil(slashedPlayer.mainhand.getCurrentItemAttackStrengthDelay());
-        final float damage = destroyProgress * ticksBetweenSwings;
+        float damage = destroyProgress * ticksBetweenSwings / 2f;
+        if (damage < 1f && damage > 0.5f)
+            damage = Mth.map(damage, 0.5f, 1f, 0.5f, 0.6f);
         if (damage > 0f)
             return Set.of(new BlockDestructionData(blockPos, damage));
         return Set.of();
