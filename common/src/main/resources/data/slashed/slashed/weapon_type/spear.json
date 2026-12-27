@@ -1,6 +1,6 @@
 {
     "cooldown_requirement": 0.75,
-    "charge_requirement": 0.5,
+    "charge_requirement": 0.75,
     "crit_condition": "slashed:sprinting",
     "effects": {
         "swing": "slashed:spear",

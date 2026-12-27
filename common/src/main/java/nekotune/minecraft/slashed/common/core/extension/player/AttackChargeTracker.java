@@ -86,7 +86,7 @@ public final class AttackChargeTracker {
         final float delta = partialTicks * Math.min(2f / SharedConstants.TICKS_PER_SECOND, 1f / attackStrengthDelay);
         final float unclamped;
         if (this.isCharging()) {
-            unclamped = this.specialCharge + delta;
+            unclamped = this.specialCharge + delta * 0.66f;
         } else {
             unclamped = this.specialCharge - delta / 2f - delta * 2f * Mth.sqrt(Mth.sqrt(this.specialCharge));
         }
