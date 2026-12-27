@@ -9,8 +9,8 @@ Weapon type files contain the following fields:
 - *effects.swing* - The particles/sounds played on swing. Values are formatted as "namespace:location".
 - *effects.hit* - The particles/sounds played on hit. Values are formatted as "namespace:location".
 - *destruction_action* - How the weapon destroys blocks when used to mine. Values are formatted as "namespace:location".
-- *can_block* - Whether you can block attacks with this weapon using RMB. Valid values: *true*, *false*.
-- *can_offhand* - Whether you can dual-wield this weapon. Valid values: *true*, *false*.
+- *has_block_capability* - Whether you can block attacks with this weapon using RMB. Valid values: *true*, *false*.
+- *dual_wield* - Whether you can dual-wield this weapon. Valid values: *true*, *false*.
 
 ### Weapon Overrides
 

@@ -30,14 +30,12 @@ public interface FirstPersonSwingPoses {
         final @Nullable WeaponCapability heldWeapon = slashedItem.asWeapon();
         if (heldWeapon != null) {
             return switch (heldWeapon.pose()) {
-                case SLASH -> switch (heldWeapon.attackType()) {
-                    case SPAM -> FirstPersonSwingPoses.SPAM_SLASH;
-                    default -> FirstPersonSwingPoses.SLASH;
-                };
-                case THRUST -> switch (heldWeapon.attackType()) {
-                    case CHARGE -> FirstPersonSwingPoses.CHARGE_THRUST;
-                    default -> FirstPersonSwingPoses.THRUST;
-                };
+                case SLASH -> heldWeapon.cooldownRequirement() > 0f
+                        ? FirstPersonSwingPoses.SLASH
+                        : FirstPersonSwingPoses.SPAM_SLASH;
+                case THRUST -> heldWeapon.chargeRequirement() > 0f
+                        ? FirstPersonSwingPoses.CHARGE_THRUST
+                        : FirstPersonSwingPoses.THRUST;
                 default -> scoops ? FirstPersonSwingPoses.SCOOP : FirstPersonSwingPoses.WHACK;
             };
         }
@@ -110,7 +108,7 @@ public interface FirstPersonSwingPoses {
             final float swingProgress, final float partialTicks) -> {
         final float windup = (float) Ease.inOutSine(PoseUtils.keyframe(swingProgress, 0f, 0.05f));
         final PoseStack chargePose = new PoseStack();
-        FirstPersonChargePoses.THRUST.applyTransform(chargePose, arm, 1f, partialTicks);
+        FirstPersonChargePoses.THRUST.applyTransform(chargePose, arm, 1f, 0f, partialTicks);
         final PoseStack thrustPose = new PoseStack();
         THRUST.applyTransform(thrustPose, arm, Math.max(swingProgress, 0.05f), partialTicks);
         PoseUtils.blend(poseStack, chargePose, thrustPose, windup);

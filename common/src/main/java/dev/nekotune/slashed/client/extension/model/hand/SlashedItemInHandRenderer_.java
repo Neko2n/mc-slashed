@@ -16,7 +16,6 @@ import dev.nekotune.slashed.client.extension.model.hand.poses.FirstPersonSwingPo
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import dev.nekotune.slashed.mixin.minecraft.client.ItemInHandRendererMixin;
 import dev.nekotune.slashed.common.Slashed;
-import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import dev.nekotune.slashed.common.core.extension.player.SlashedPlayer_;
@@ -120,23 +119,27 @@ public final class SlashedItemInHandRenderer_ {
         poseStack.mulPose(this.getItemArmTransform(stack, arm));
         poseStack.mulPose(this.getItemArmEquipTransform(stack, arm, equippedProgress));
 
-        Matrix4f actionTransform = new Matrix4f();
+        Matrix4f swingTransform = new Matrix4f();
+        Matrix4f chargeTransform = new Matrix4f();
 
         float attackRecovery = playerHand.getSwingRecovery(partialTicks);
         attackRecovery *= attackRecovery * attackRecovery;
         final @Nullable PlayerHand.Swing swing = playerHand.getActiveSwing();
+        final float swingCharge = slashedPlayer.attackCharge.getSwingCharge(partialTicks);
+        final float specialCharge = slashedPlayer.attackCharge.getSpecialCharge(partialTicks);
         if (swing != null) {
             final float swingProgress = swing.getAnimationProgress(partialTicks);
-            actionTransform = this.getItemArmSwingTransform(stack, arm, swingProgress, partialTicks);
+            swingTransform = this.getItemArmSwingTransform(stack, arm, swingProgress, partialTicks);
             attackRecovery = Mth.map(swingProgress, 0f, 1f, 1f, attackRecovery);
-        } else if (slashedPlayer.attackCharge.canCharge()) {
-            final float charge = slashedPlayer.attackCharge.get(partialTicks);
-            actionTransform = getItemArmChargeTransform(stack, arm, charge, partialTicks);
+        }
+        if (swingCharge > 0f || specialCharge > 0f) {
+            chargeTransform = getItemArmChargeTransform(stack, arm, swingCharge, specialCharge, partialTicks);
         }
 
         attackRecovery = Mth.map(equippedProgress, 0f, 1f, attackRecovery, 1f);
         poseStack.mulPose(this.getItemArmRecoverTransform(stack, arm, attackRecovery));
-        poseStack.mulPose(actionTransform);
+        poseStack.mulPose(swingTransform);
+        poseStack.mulPose(chargeTransform);
 
         final boolean isRightArm = arm == HumanoidArm.RIGHT;
         final ItemDisplayContext displayContext = isRightArm
@@ -187,7 +190,7 @@ public final class SlashedItemInHandRenderer_ {
         final SlashedItem_ slashedItem = SlashedItem_.get(stack.getItem());
         final @Nullable WeaponCapability weapon = slashedItem.asWeapon();
         if (weapon == null
-                || weapon.attackType() == AttackType.CHARGE
+                || weapon.chargeRequirement() > 0f
                 || weapon.pose().isDurationScaled)
             return new Matrix4f();
         if (stack.is(SlashedItemTags.UPWARDS_KNOCKBACK)) {
@@ -256,20 +259,22 @@ public final class SlashedItemInHandRenderer_ {
      * Returns the transform to apply to the player's arm for charging with the
      * given item.
      * 
-     * @param stack        The item being held in the given arm
-     * @param arm          The arm being posed
-     * @param attackCharge The progress [0-2] of the player's charge
-     * @param partialTicks Partial ticks
+     * @param stack         The item being held in the given arm
+     * @param arm           The arm being posed
+     * @param swingCharge   The progress [0-1] of the player's charge to swing
+     * @param specialCharge The progress [0-1] of the player's charge to special
+     *                      attack
+     * @param partialTicks  Partial ticks
      * @return The transform to apply to the player's arm.
      */
     protected Matrix4f getItemArmChargeTransform(final ItemStack stack, final HumanoidArm arm,
-            final float attackCharge, final float partialTicks) {
+            final float swingCharge, final float specialCharge, final float partialTicks) {
         final @Nullable FirstPersonChargePose chargeAnimation = FirstPersonChargePoses.get(stack.getItem());
         if (chargeAnimation == null)
             return new Matrix4f();
         final PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
-        chargeAnimation.applyTransform(poseStack, arm, attackCharge, partialTicks);
+        chargeAnimation.applyTransform(poseStack, arm, swingCharge, specialCharge, partialTicks);
         return poseStack.last().pose();
     }
 }

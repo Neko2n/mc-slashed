@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import dev.nekotune.slashed.mixin.minecraft.common.LivingEntityMixin;
 import dev.nekotune.slashed.common.SlashedConfig;
-import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.player.SlashedPlayer_;
 import dev.nekotune.slashed.common.core.content.registry.SlashedSoundEvents;
@@ -65,22 +64,19 @@ public final class SlashedLivingEntity_ {
             final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
 
             // Scale the knockback of LIGHT-type weapons with the player's heat
-            if (heldWeapon.attackType() == AttackType.SPAM) {
-                final float maxKbModifier = heldWeapon.attackType().shouldCrit(player, this.entity) ? 1.5f : 1f;
+            if (heldWeapon.cooldownRequirement() == 0f) {
+                final float maxKbModifier = heldWeapon.critCondition().shouldCrit(player, this.entity) ? 1.5f : 1f;
                 final float kbModifier = Mth.map(slashedPlayer.attackHeat.get(), 0f, 1f, 0.5f, maxKbModifier);
                 cir.setReturnValue(cir.getReturnValue() * kbModifier);
                 return;
             }
 
-            // Scale the knockback of HEAVY-type weapons with your attack charge
-            if (heldWeapon.attackType() == AttackType.CHARGE) {
-                final float attackCharge = slashedPlayer.attackCharge.get(0f);
-                final float maxKbModifier = SlashedConfig.HEAVY_KNOCKBACK_SCALE.get().floatValue();
-                float kbModifier = Mth.map(Math.max(1f, attackCharge), 1f, 2f, 1f, maxKbModifier);
-                kbModifier *= heldWeapon.attackType().shouldCrit(player, target) ? 2f : 1f;
-                cir.setReturnValue(cir.getReturnValue() * kbModifier);
-                return;
-            }
+            // Scale knockback with your special attack charge
+            final float specialCharge = slashedPlayer.attackCharge.getSpecialCharge(0f);
+            final float maxKbModifier = SlashedConfig.HEAVY_KNOCKBACK_SCALE.get().floatValue();
+            float kbModifier = Mth.map(specialCharge, 0f, 1f, 1f, maxKbModifier);
+            kbModifier *= heldWeapon.critCondition().shouldCrit(player, target) ? 2f : 1f;
+            cir.setReturnValue(cir.getReturnValue() * kbModifier);
         }
     }
 
@@ -93,8 +89,8 @@ public final class SlashedLivingEntity_ {
         if (source.getEntity() instanceof final Player player) {
             final @Nullable ItemStack weaponItem = source.getWeaponItem();
             if (weaponItem != null) {
-                final SlashedItem_ slashedItem = SlashedItem_.get(weaponItem.getItem());
-                if (slashedItem.isAttackType(AttackType.SPAM)) {
+                final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(weaponItem);
+                if (weapon != null && weapon.cooldownRequirement() == 0f) {
                     final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
                     final float minDmgScale = SlashedConfig.HEAT_DAMAGE_SCALE.get().floatValue();
                     return amount * Mth.map(slashedPlayer.attackHeat.get(), 0f, 1f, minDmgScale, 1f);
@@ -114,8 +110,8 @@ public final class SlashedLivingEntity_ {
         if (cir.getReturnValue() && this.entity.invulnerableTime == 20) {
             final @Nullable ItemStack usedWeaponItem = source.getWeaponItem();
             if (usedWeaponItem != null) {
-                final SlashedItem_ slashedItem = SlashedItem_.get(usedWeaponItem.getItem());
-                if (slashedItem.isAttackType(AttackType.SPAM)) {
+                final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(usedWeaponItem);
+                if (weapon != null && weapon.cooldownRequirement() == 0f) {
                     final double attackSpeed;
                     if (source.getEntity() instanceof final LivingEntity attacker) {
                         attackSpeed = Math.max(2D, attacker.getAttributeValue(Attributes.ATTACK_SPEED));
@@ -239,18 +235,19 @@ public final class SlashedLivingEntity_ {
             return true;
 
         if (source.getDirectEntity() instanceof final LivingEntity attacker) {
-            final ItemStack weapon = attacker.getWeaponItem();
+            final ItemStack weaponItem = attacker.getWeaponItem();
 
             // Axes disable blocking
-            if (weapon.getItem() instanceof AxeItem
+            if (weaponItem.getItem() instanceof AxeItem
                     && SlashedConfig.AXES_DISABLE_BLOCKING.get())
                 return true;
 
             // Heavy weapons disable blocking
-            if (SlashedItem_.get(weapon.getItem()).isAttackType(AttackType.CHARGE)) {
+            final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(weaponItem);
+            if (weapon != null && weapon.chargeRequirement() > 0f) {
                 if (attacker instanceof final Player player) {
                     if (SlashedConfig.HEAVY_ALWAYS_DISABLES_BLOCK.get()
-                            || AttackType.CHARGE.shouldCrit(player, attacker))
+                            || weapon.critCondition().shouldCrit(player, attacker))
                         return true;
                 } else {
                     return true;

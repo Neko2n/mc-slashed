@@ -1,11 +1,13 @@
 {
-    "attack_type": "cooldown",
+    "cooldown_requirement": 1.0,
+    "charge_requirement": 0.0,
+    "crit_condition": "slashed:falling",
     "effects": {
         "swing": "slashed:slash",
         "hit": "slashed:cut"
     },
     "pose": "slash",
     "destruction_action": "slashed:single_block",
-    "can_block": true,
-    "can_offhand": true
+    "has_block_capability": true,
+    "dual_wield": true
 }

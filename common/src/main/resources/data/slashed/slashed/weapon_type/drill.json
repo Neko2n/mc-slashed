@@ -1,11 +1,13 @@
 {
-    "attack_type": "hold",
+    "cooldown_requirement": 0.0,
+    "charge_requirement": 0.0,
+    "crit_condition": "slashed:proximity",
     "effects": {
         "swing": "slashed:drill",
         "hit": "slashed:small_cut"
     },
     "pose": "hold",
     "destruction_action": "slashed:vanilla",
-    "can_block": false,
-    "can_offhand": false
+    "has_block_capability": false,
+    "dual_wield": false
 }

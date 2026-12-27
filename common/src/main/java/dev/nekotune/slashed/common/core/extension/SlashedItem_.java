@@ -9,7 +9,6 @@ import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import dev.nekotune.slashed.mixin.minecraft.common.ItemMixin;
 import dev.nekotune.platform_api.api.Platform;
 import dev.nekotune.slashed.common.Slashed;
-import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.network.payload.MappingsBroadcastPayload;
 import dev.nekotune.slashed.common.server.SlashedServer;
@@ -19,6 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 /**
@@ -40,6 +40,18 @@ public final class SlashedItem_ {
     @SuppressWarnings("unchecked")
     public static SlashedItem_ get(final ItemLike item) {
         return ((ClassExtensionMixin<SlashedItem_>) item).slashed$getExtension();
+    }
+
+    public static SlashedItem_ get(final ItemStack item) {
+        return get(item.getItem());
+    }
+
+    public static @Nullable WeaponCapability asWeapon(final ItemLike item) {
+        return get(item).asWeapon();
+    }
+
+    public static @Nullable WeaponCapability asWeapon(final ItemStack item) {
+        return asWeapon(item.getItem());
     }
 
     /**
@@ -83,16 +95,9 @@ public final class SlashedItem_ {
      * @return The item's weapon capability, or null if it is not a weapon.
      */
     public @Nullable WeaponCapability asWeapon() {
-        return this.weaponCapability;
-    }
-
-    /**
-     * @return True if the item is a weapon with the given attack type, false
-     *         otherwise.
-     */
-    public boolean isAttackType(final AttackType attackType) {
-        final @Nullable WeaponCapability weapon = this.asWeapon();
-        return weapon != null && weapon.attackType() == attackType;
+        return this.weaponCapability == null
+                ? null // TODO defaultWeaponType config option
+                : this.weaponCapability;
     }
 
     /**
@@ -100,6 +105,6 @@ public final class SlashedItem_ {
      */
     public boolean canBlock() {
         final @Nullable WeaponCapability weapon = this.asWeapon();
-        return weapon != null && weapon.canBlock();
+        return weapon != null && weapon.hasBlockingCapability();
     }
 }

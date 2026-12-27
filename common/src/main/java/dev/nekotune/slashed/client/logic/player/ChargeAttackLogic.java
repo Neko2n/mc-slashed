@@ -2,29 +2,49 @@ package dev.nekotune.slashed.client.logic.player;
 
 import java.util.Objects;
 
+import javax.annotation.Nullable;
+
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import dev.nekotune.slashed.common.core.definition.WeaponCapability;
+import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import dev.nekotune.slashed.common.core.extension.player.SlashedPlayer_;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.HitResult;
 
 public final class ChargeAttackLogic {
 
-    public static void apply(final boolean isHeld, final CallbackInfo swing,
+    public static void accept(final boolean isHeld, final CallbackInfo swing,
             final Runnable attack) {
         final Minecraft minecraft = Minecraft.getInstance();
         final LocalPlayer player = Objects.requireNonNull(minecraft.player);
         final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
         final boolean isCharging = slashedPlayer.attackCharge.isCharging();
+        final @Nullable WeaponCapability heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
+        final boolean holdingChargeReqWeapon = heldWeapon != null
+                && heldWeapon.chargeRequirement() > 0f;
         if (!slashedPlayer.attackCharge.canCharge()) {
             if (isCharging)
                 slashedPlayer.attackCharge.stop(false);
+            if (holdingChargeReqWeapon)
+                swing.cancel();
             return;
         }
         if (isHeld) {
-            if (!isCharging && slashedPlayer.mainhand.isSwingRecovered())
-                slashedPlayer.attackCharge.start();
-            swing.cancel(); // Disable mining while charging up a heavy attack
+            final @Nullable HitResult lookingAt = minecraft.hitResult;
+
+            // Prioritize mining when possible
+            if (lookingAt == null
+                    || lookingAt.getType() != HitResult.Type.BLOCK
+                    || holdingChargeReqWeapon
+                    || slashedPlayer.attackCharge.shouldSpecialAttack()) {
+                if (!isCharging)
+                    slashedPlayer.attackCharge.start();
+
+                // Disable mining while charging up a heavy attack
+                swing.cancel();
+            }
         } else if (isCharging) {
             final boolean consume = slashedPlayer.attackCharge.shouldSwing();
             if (consume) {

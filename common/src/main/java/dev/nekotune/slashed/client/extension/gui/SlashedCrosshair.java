@@ -15,7 +15,6 @@ import dev.nekotune.slashed.client.extension.gui.SlashedCrosshair.CrosshairSprit
 import dev.nekotune.slashed.client.extension.gui.SlashedCrosshair.CrosshairSprites.BlockIndicatorSprites;
 import dev.nekotune.slashed.client.logic.player.MiningLogic;
 import dev.nekotune.slashed.common.Slashed;
-import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import dev.nekotune.slashed.common.core.extension.player.SlashedPlayer_;
@@ -172,12 +171,20 @@ public class SlashedCrosshair {
                 slashedPlayer.mainhand.getSwingRecovery(partialTicks),
                 slashedPlayer.offhand.getSwingRecovery(partialTicks));
         final float attackStrengthScale = Math.min(equipProgress, attackRecovery);
+        final float swingCharge = slashedPlayer.attackCharge.getSwingCharge(partialTicks);
+        final float specialCharge = slashedPlayer.attackCharge.getSpecialCharge(partialTicks);
         final ItemStack mainhandStack = slashedPlayer.mainhand.getItemInHand();
         final Item mainhandItem = mainhandStack.getItem();
         final @Nullable WeaponCapability mainhandWeapon = SlashedItem_.get(mainhandItem).asWeapon();
-        final boolean spamMode = mainhandWeapon != null
-                && mainhandWeapon.attackType() == AttackType.SPAM;
-        final boolean chargeMode = slashedPlayer.attackCharge.canCharge();
+        final boolean spamMode;
+        final boolean chargeRequired;
+        if (mainhandWeapon != null) {
+            spamMode = mainhandWeapon.cooldownRequirement() == 0f;
+            chargeRequired = mainhandWeapon.chargeRequirement() > 0f;
+        } else {
+            spamMode = false;
+            chargeRequired = false;
+        }
 
         // Spam weapon "flash" feedback
         if (spamMode) {
@@ -223,7 +230,11 @@ public class SlashedCrosshair {
             case DIG -> true;
             case null -> !hasPickedEntity
                     && (hasOptimalTool
-                            || (chargeMode && targetingBlock));
+                            || (targetingBlock
+                                    && (slashedPlayer.attackCharge.isCharging()
+                                            || (mainhandWeapon != null
+                                                    && mainhandWeapon.chargeRequirement() > 0f
+                                                    && swingCharge > 0f))));
         };
         final AttackIndicatorSprites sprites = useMiningIndicator
                 ? this.sprites().mineIndicator()
@@ -231,7 +242,7 @@ public class SlashedCrosshair {
 
         // Render a plus symbol when you should take an action
         boolean renderThePlus = attackStrengthScale >= 1.0F
-                && (!chargeMode || slashedPlayer.attackCharge.shouldSwing());
+                && (!chargeRequired || slashedPlayer.attackCharge.shouldSwing());
         if (useMiningIndicator) {
             renderThePlus &= hasCorrectToolForDrops;
         } else {
@@ -241,61 +252,61 @@ public class SlashedCrosshair {
         }
 
         // Actually render the attack indicator
-        final float heavyAttackCharge = slashedPlayer.attackCharge.get(partialTicks);
         final boolean isRendered = hasPickedEntity
-                || (!chargeMode && hasOptimalTool)
+                || (!chargeRequired && hasOptimalTool)
                 || (attackRecovery < 1f
                         && (lastSwingType == Swing.Type.ATTACK
                                 || !MiningLogic.UseVanillaMining.get()))
                 || equipProgress < 1f
                 || (spamMode && flashIntensity > 0f)
-                || heavyAttackCharge > 0f;
+                || (chargeRequired && swingCharge > 0f)
+                || specialCharge > 0f;
         if (isRendered) {
             final float fillAmount;
             if (spamMode) {
                 fillAmount = flashIntensity;
             } else {
-                if (slashedPlayer.attackCharge.isCharging() || heavyAttackCharge > 0f) {
-                    final float overflow = Math.max(0f, heavyAttackCharge - 1f);
-                    final float curved = slashedPlayer.attackCharge.shouldSwing()
-                            ? 1f + overflow * overflow
-                            : heavyAttackCharge * heavyAttackCharge;
-                    fillAmount = curved;
+                if (slashedPlayer.attackCharge.isCharging()
+                        || (chargeRequired && swingCharge > 0f)) {
+                    fillAmount = Math.min(attackStrengthScale, swingCharge * swingCharge);
                 } else {
                     fillAmount = attackStrengthScale;
                 }
             }
-            this.blitAttackIndicator(guiGraphics, sprites,
-                    Math.min(1f, fillAmount),
+            this.blitAttackIndicator(guiGraphics, sprites, fillAmount,
                     fillAmount < 1f, renderThePlus, useMiningIndicator);
+
+            // Reset render state
+            guiGraphics.flush();
+            RenderSystem.defaultBlendFunc();
 
             // Apply a color filter to the indicator as the player's heat increases
             if (spamMode) {
-                RenderSystem.defaultBlendFunc();
                 guiGraphics.setColor(1f, 0.2f, 0.2f, slashedPlayer.attackHeat.get() * 0.5f);
-                this.blitAttackIndicator(guiGraphics, sprites,
-                        fillAmount, false, false, useMiningIndicator);
+                this.blitAttackIndicator(guiGraphics, sprites, fillAmount,
+                        false, false, useMiningIndicator);
             }
 
+            // Reset render state
+            guiGraphics.flush();
+            guiGraphics.setColor(1f, 1f, 1f, 1f);
+
             // Render the overflow of a charged attack
-            else if (slashedPlayer.attackCharge.shouldSwing()) {
-                RenderSystem.defaultBlendFunc();
-                final float overflow;
-                if (slashedPlayer.attackCharge.shouldCrit()) {
-                    // Red if crit is fully charged
-                    overflow = 1f;
-                    guiGraphics.setColor(1f, 0.2f, 0.2f, 1f);
+            if (slashedPlayer.attackCharge.shouldSwing()) {
+                if (slashedPlayer.attackCharge.shouldSpecialAttack()) {
+                    // Red if charge attack is fully charged
+                    guiGraphics.setColor(1f, 0.4f, 0.3f, 1f);
                 } else {
-                    // Orange if charging for a crit
-                    overflow = Math.max(0f, fillAmount - 1f);
-                    guiGraphics.setColor(1f, 0.5f, 0.1f, 1f);
+                    // Orange if charging for a charge attack
+                    guiGraphics.setColor(1f, 0.5f, 0.2f, 1f);
                 }
-                this.blitAttackIndicator(guiGraphics, sprites,
-                        overflow, false, false, useMiningIndicator);
+                this.blitAttackIndicator(guiGraphics, sprites, specialCharge * specialCharge,
+                        false, false, useMiningIndicator);
             }
         }
 
         // Reset render state
+        guiGraphics.flush();
         guiGraphics.setColor(1f, 1f, 1f, 1f);
         RenderSystem.defaultBlendFunc();
     }

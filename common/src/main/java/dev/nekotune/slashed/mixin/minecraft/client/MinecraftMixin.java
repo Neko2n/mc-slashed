@@ -20,6 +20,7 @@ import dev.nekotune.slashed.client.logic.SlashedClientTickLogic;
 import dev.nekotune.slashed.client.logic.player.ChargeAttackLogic;
 import dev.nekotune.slashed.client.logic.player.SwingLogic;
 import dev.nekotune.slashed.common.SlashedConfig;
+import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import dev.nekotune.slashed.common.core.extension.player.SlashedPlayer_;
 import dev.nekotune.slashed.common.core.extension.player.PlayerHand.Swing;
@@ -92,7 +93,8 @@ public abstract class MinecraftMixin {
             return;
         }
 
-        if (slashedPlayer.attackCharge.canCharge()) {
+        final @Nullable WeaponCapability heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
+        if (heldWeapon != null && heldWeapon.chargeRequirement() > 0f) {
             if (!this.slashed$releasingChargeAttack)
                 cir.setReturnValue(false);
             return;
@@ -133,7 +135,7 @@ public abstract class MinecraftMixin {
      */
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void slashed$chargeHeavyAttack(final boolean isHeld, final CallbackInfo ci) {
-        ChargeAttackLogic.apply(isHeld, ci, () -> {
+        ChargeAttackLogic.accept(isHeld, ci, () -> {
             this.slashed$releasingChargeAttack = true;
             this.startAttack();
             this.slashed$releasingChargeAttack = false;

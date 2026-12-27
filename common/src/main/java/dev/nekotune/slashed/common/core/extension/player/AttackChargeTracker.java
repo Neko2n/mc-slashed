@@ -1,11 +1,15 @@
 package dev.nekotune.slashed.common.core.extension.player;
 
 import dev.nekotune.slashed.common.SlashedConfig;
-import dev.nekotune.slashed.common.core.content.AttackType;
+import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import dev.nekotune.slashed.common.core.network.payload.StartChargingPayload;
 import dev.nekotune.slashed.common.core.network.payload.StopChargingPayload;
+
+import javax.annotation.Nullable;
+
 import dev.nekotune.platform_api.api.Platform;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -18,7 +22,8 @@ public final class AttackChargeTracker {
     private final SlashedPlayer_ slashedPlayer;
     private final EntityDataAccessor<Boolean> isChargingAccessor;
     private boolean isChargingClientTracker = false;
-    private float charge = 0f;
+    private float swingCharge = 0f;
+    private float specialCharge = 0f;
 
     public AttackChargeTracker(final SlashedPlayer_ slashedPlayer,
             final EntityDataAccessor<Boolean> isChargingAccessor) {
@@ -37,26 +42,55 @@ public final class AttackChargeTracker {
     }
 
     /**
-     * Gets the player's current attack charge progress.
+     * Gets the player's current charge progress for swinging.
      * 
      * @param partialTicks Offset in ticks to check the player's charge progress at.
-     * @return Charge value between [0, 2]. 0 = no charge, 1 = full charge,
-     *         2 = full overcharge.
+     * @return Charge value between [0, 1]. 0 = no charge, 1 = full charge.
      */
-    public float get(final float partialTicks) {
+    public float getSwingCharge(final float partialTicks) {
+        final Player player = this.slashedPlayer.player;
+        final SlashedItem_ slashedItem = SlashedItem_.get(player.getMainHandItem().getItem());
+        final @Nullable WeaponCapability weapon = slashedItem.asWeapon();
+        final float chargeRequirement = weapon != null ? weapon.chargeRequirement() : 0f;
+        if (chargeRequirement == 0f)
+            return 1f;
         if (partialTicks == 0f)
-            return this.charge;
-        final float attackStrengthDelay = this.slashedPlayer.player.getCurrentItemAttackStrengthDelay();
-        final float delta = 2f * partialTicks / attackStrengthDelay;
+            return this.swingCharge;
+        final float attackStrengthDelay = player.getCurrentItemAttackStrengthDelay();
+        final float delta = partialTicks * Math.min(2f / SharedConstants.TICKS_PER_SECOND, 1f / attackStrengthDelay);
         final float unclamped;
         if (this.isCharging()) {
-            final float addedCharge = Math.max(0f, Math.min(1f, this.charge + delta) - this.charge);
-            final float addedOvercharge = 0.5f * (delta - addedCharge);
-            unclamped = this.charge + addedCharge + addedOvercharge;
+            final float divisor = Math.max(Float.MIN_VALUE, chargeRequirement);
+            final float added = Math.max(0f, Math.min(1f, this.swingCharge + delta / divisor) - this.swingCharge);
+            unclamped = this.swingCharge + added;
         } else {
-            unclamped = this.charge - delta / 2f - delta * 2f * Mth.sqrt(Mth.sqrt(this.charge));
+            unclamped = this.swingCharge - delta / 2f - delta * 2f * Mth.sqrt(Mth.sqrt(this.swingCharge));
         }
-        return Mth.clamp(unclamped, 0f, 2f);
+        return Mth.clamp(unclamped, 0f, 1f);
+    }
+
+    /**
+     * Gets the player's current charge progress for a special attack.
+     * 
+     * @param partialTicks Offset in ticks to check the player's charge progress at.
+     * @return Charge value between [0, 1]. 0 = no charge, 1 = full charge.
+     */
+    public float getSpecialCharge(final float partialTicks) {
+        // TODO config toggle for special attacks
+        if (this.getSwingCharge(partialTicks) < 1f)
+            return 0f;
+        if (partialTicks == 0f)
+            return this.specialCharge;
+        final Player player = this.slashedPlayer.player;
+        final float attackStrengthDelay = player.getCurrentItemAttackStrengthDelay();
+        final float delta = partialTicks * Math.min(2f / SharedConstants.TICKS_PER_SECOND, 1f / attackStrengthDelay);
+        final float unclamped;
+        if (this.isCharging()) {
+            unclamped = this.specialCharge + delta;
+        } else {
+            unclamped = this.specialCharge - delta / 2f - delta * 2f * Mth.sqrt(Mth.sqrt(this.specialCharge));
+        }
+        return Mth.clamp(unclamped, 0f, 1f);
     }
 
     /**
@@ -65,16 +99,16 @@ public final class AttackChargeTracker {
      *           network jitter.
      */
     public boolean shouldSwing() {
-        return this.get(0f) >= 0.95f;
+        return this.getSwingCharge(0f) >= 0.95f;
     }
 
     /**
-     * @return Whether releasing charge would result in a critical hit.
+     * @return Whether releasing charge would result in a charged attack.
      * @implNote Gives a slight buffer around full overcharge to account for
      *           network jitter.
      */
-    public boolean shouldCrit() {
-        return this.get(0f) >= 1.95f;
+    public boolean shouldSpecialAttack() {
+        return this.getSpecialCharge(0f) >= 0.95f;
     }
 
     /**
@@ -102,8 +136,10 @@ public final class AttackChargeTracker {
     public void stop(final boolean consume) {
         if (!slashedPlayer.attackCharge.isCharging())
             return;
-        if (consume)
-            this.charge = 0f;
+        if (consume) {
+            this.swingCharge = 0f;
+            this.specialCharge = 0f;
+        }
         final Player player = this.slashedPlayer.player;
         if (player.isLocalPlayer()) {
             Platform.get().network().sendToServer(new StopChargingPayload(consume));
@@ -117,16 +153,23 @@ public final class AttackChargeTracker {
      * @return True if the player is able to charge up their attack.
      */
     public boolean canCharge() {
+        // TODO disable charging for weapons without a charge requirement when special
+        // attacks are disabled
         final Player player = this.slashedPlayer.player;
+        if (player.isUsingItem() || !player.isAlive())
+            return false;
         final SlashedItem_ slashedItem = SlashedItem_.get(player.getMainHandItem().getItem());
+        final @Nullable WeaponCapability weapon = slashedItem.asWeapon();
+        if (weapon == null)
+            return false;
         final float leniency = player.level().isClientSide()
                 ? 0f
                 : SlashedConfig.NETWORK_LENIENCY.get().floatValue();
-        return slashedItem.isAttackType(AttackType.CHARGE)
-                && !player.isUsingItem()
-                && player.isAlive()
-                && (this.slashedPlayer.mainhand.getEquipProgress(leniency) >= 0.8f
-                        || SlashedConfig.CHARGE_DURING_EQUIP.get());
+        final float swingRecovery = this.slashedPlayer.mainhand.getSwingRecovery(leniency);
+        final float equipProgress = this.slashedPlayer.mainhand.getEquipProgress(leniency);
+        return swingRecovery >= 0.5f
+                && (weapon.chargeRequirement() == 0f || swingRecovery >= 0.8f)
+                && (equipProgress >= 0.8f || SlashedConfig.CHARGE_DURING_EQUIP.get());
     }
 
     /**
@@ -136,6 +179,7 @@ public final class AttackChargeTracker {
         final boolean canCharge = this.canCharge();
         if (!canCharge && this.isCharging())
             this.stop(false);
-        this.charge = canCharge ? this.get(1f) : 0f;
+        this.swingCharge = canCharge ? this.getSwingCharge(1f) : 0f;
+        this.specialCharge = canCharge ? this.getSpecialCharge(1f) : 0f;
     }
 }

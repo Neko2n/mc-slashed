@@ -12,13 +12,11 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import dev.nekotune.slashed.mixin.ClassExtensionMixin;
 import dev.nekotune.slashed.common.SlashedConfig;
-import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import dev.nekotune.slashed.common.core.extension.player.SlashedPlayer_;
@@ -91,11 +89,13 @@ public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_>
                 : original.call(player, attribute);
     }
 
-    @Inject(method = "getCurrentItemAttackStrengthDelay", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getCurrentItemAttackStrengthDelay", at = @At("RETURN"), cancellable = true)
     public void slashed$removeAttackCDForLightWeapons(final CallbackInfoReturnable<Float> cir) {
         final Player player = (Player) (Object) this;
-        if (player.isHolding(stack -> SlashedItem_.get(stack.getItem()).isAttackType(AttackType.SPAM))) {
-            cir.setReturnValue(Float.MIN_NORMAL);
+        final float original = cir.getReturnValue();
+        final @Nullable WeaponCapability heldWeapon = SlashedItem_.asWeapon(player.getWeaponItem());
+        if (heldWeapon != null) {
+            cir.setReturnValue(Math.max(Float.MIN_NORMAL, original * heldWeapon.cooldownRequirement()));
         }
     }
 
@@ -105,8 +105,8 @@ public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_>
         final SlashedItem_ slashedItem = SlashedItem_.get(player.getWeaponItem().getItem());
         final @Nullable WeaponCapability heldWeapon = slashedItem.asWeapon();
         if (heldWeapon == null)
-            return false; // Non-weapons can no longer crit
-        return heldWeapon.attackType().shouldCrit(player, target);
+            return true ? defaultCriteria : false; // TODO canNonWeaponsCrit config option
+        return heldWeapon.critCondition().shouldCrit(player, target);
     }
 
     @ModifyConstant(method = "disableShield", constant = @Constant(intValue = 100))
@@ -126,13 +126,10 @@ public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_>
         this.slashed$playerExtension.getItemBySlot(slot, cir);
     }
 
-    @ModifyExpressionValue(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttackStrengthScale(F)F"))
-    private float slashed$overrideAttackStrength(final float original) {
-        return this.slashed$playerExtension.attackCharge.canCharge()
-                ? 1f
-                : this.slashed$playerExtension.attackingHand() != null
-                        ? this.slashed$playerExtension.attackStrength()
-                        : original;
+    @Inject(method = "getAttackStrengthScale", at = @At("HEAD"), cancellable = true)
+    private void slashed$overrideAttackStrengthScale(final CallbackInfoReturnable<Float> cir) {
+        if (this.slashed$playerExtension.attackingHand() != null)
+            cir.setReturnValue(this.slashed$playerExtension.attackStrength());
     }
 
     @Inject(method = "attack", at = @At("RETURN"))

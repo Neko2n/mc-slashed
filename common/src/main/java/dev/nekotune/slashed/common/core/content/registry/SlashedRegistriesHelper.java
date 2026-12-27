@@ -1,5 +1,6 @@
 package dev.nekotune.slashed.common.core.content.registry;
 
+import dev.nekotune.slashed.common.core.content.registry.custom.SlashedCritConditions;
 import dev.nekotune.slashed.common.core.content.registry.custom.SlashedHitEffects;
 import dev.nekotune.slashed.common.core.content.registry.custom.SlashedSwingEffects;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
@@ -19,5 +20,6 @@ public interface SlashedRegistriesHelper {
         SlashedDestructionActions.DESTRUCTION_ACTIONS.register();
         SlashedHitEffects.HIT_EFFECTS.register();
         SlashedSwingEffects.SWING_EFFECTS.register();
+        SlashedCritConditions.CRIT_CONDITIONS.register();
     }
 }

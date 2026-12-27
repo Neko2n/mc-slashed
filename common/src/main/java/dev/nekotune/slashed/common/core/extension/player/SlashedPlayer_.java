@@ -28,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
 
+// TODO bonus damage and FX for charged/special attacks
 /**
  * Extended logic appended to Player entities.
  * 
@@ -104,7 +105,7 @@ public class SlashedPlayer_ {
         final @Nullable WeaponCapability offhandWeapon = SlashedItem_.get(offhandItem).asWeapon();
         return this.isOffhandEnabled()
                 && offhandWeapon != null
-                && offhandWeapon.canOffhand();
+                && offhandWeapon.dualWield();
     }
 
     public PlayerHand lastSwingHand() {

@@ -1,10 +1,12 @@
 {
-    "attack_type": "charge",
+    "cooldown_requirement": 0.75,
+    "charge_requirement": 0.75,
+    "crit_condition": "slashed:falling",
     "effects": {
         "swing": "slashed:heavy"
     },
     "pose": "heavy",
     "destruction_action": "slashed:crater_small",
-    "can_block": false,
-    "can_offhand": false
+    "has_block_capability": false,
+    "dual_wield": false
 }

@@ -1,5 +1,7 @@
 package dev.nekotune.slashed.mixin.minecraft.common;
 
+import javax.annotation.Nullable;
+
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -8,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import dev.nekotune.slashed.common.core.content.AttackType;
+import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -19,7 +21,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 @Mixin(MeleeAttackGoal.class)
 public abstract class MeleeAttackGoalMixin {
 
-    private static final float LIGHT_WEAPON_COOLDOWN_DIVISOR = 2f;
+    private static final float LIGHT_WEAPON_COOLDOWN_DIVISOR = 1f;
 
     @Shadow
     @Final
@@ -34,9 +36,9 @@ public abstract class MeleeAttackGoalMixin {
      */
     @Inject(method = "resetAttackCooldown", at = @At("TAIL"))
     private void slashed$fasterLightWeaponAttacks(final CallbackInfo ci) {
-        if (SlashedItem_.get(this.mob.getWeaponItem().getItem())
-                .isAttackType(AttackType.SPAM)) {
-            this.ticksUntilNextAttack /= LIGHT_WEAPON_COOLDOWN_DIVISOR;
+        final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(this.mob.getWeaponItem());
+        if (weapon != null) {
+            this.ticksUntilNextAttack /= attackIntervalDivisor(weapon);
         }
     }
 
@@ -45,11 +47,15 @@ public abstract class MeleeAttackGoalMixin {
      * 
      * @see MeleeAttackGoalMixin#slashed$fasterLightWeaponAttacks(CallbackInfo)
      */
-    @Inject(method = "getAttackInterval", at = @At("RETURN"))
+    @Inject(method = "getAttackInterval", at = @At("RETURN"), cancellable = true)
     private void slashed$fasterLightWeaponAttacks(final CallbackInfoReturnable<Integer> cir) {
-        if (SlashedItem_.get(this.mob.getWeaponItem().getItem())
-                .isAttackType(AttackType.SPAM)) {
-            cir.setReturnValue(Math.round(cir.getReturnValue() / LIGHT_WEAPON_COOLDOWN_DIVISOR));
+        final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(this.mob.getWeaponItem());
+        if (weapon != null) {
+            cir.setReturnValue(Math.round(cir.getReturnValue() / attackIntervalDivisor(weapon)));
         }
+    }
+
+    private static float attackIntervalDivisor(final WeaponCapability weapon) {
+        return (2f - weapon.cooldownRequirement()) * LIGHT_WEAPON_COOLDOWN_DIVISOR;
     }
 }

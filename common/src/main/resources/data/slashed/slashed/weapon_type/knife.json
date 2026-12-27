@@ -1,11 +1,13 @@
 {
-    "attack_type": "spam",
+    "cooldown_requirement": 0.0,
+    "charge_requirement": 0.0,
+    "crit_condition": "slashed:proximity",
     "effects": {
         "swing": "slashed:small_slash",
         "hit": "slashed:small_cut"
     },
     "pose": "slash",
     "destruction_action": "slashed:vanilla",
-    "can_block": false,
-    "can_offhand": true
+    "has_block_capability": false,
+    "dual_wield": true
 }

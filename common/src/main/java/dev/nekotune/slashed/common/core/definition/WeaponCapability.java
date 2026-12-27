@@ -8,7 +8,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.nekotune.persistent_destruction.api.PersistentDestructionAPI;
 import dev.nekotune.persistent_destruction.common.core.content.IDestructionAction;
 import dev.nekotune.slashed.common.Slashed;
-import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.content.SwingPose;
 import dev.nekotune.slashed.common.core.content.destruction.VanillaDestructionAction;
 import dev.nekotune.slashed.common.core.content.registry.SlashedDestructionActions;
@@ -20,19 +19,26 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 public record WeaponCapability(
-        AttackType attackType,
+        CritCondition critCondition,
+        float chargeRequirement,
+        float cooldownRequirement,
         AttackEffects effects,
         SwingPose pose,
         IDestructionAction destructionAction,
-        boolean canBlock,
-        boolean canOffhand) {
+        boolean hasBlockingCapability,
+        boolean dualWield) {
 
     public static final ResourceKey<Registry<WeaponCapability>> DYNAMIC_REGISTRY_KEY = ResourceKey
             .createRegistryKey(
                     ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "weapon_type"));
 
     public static final Codec<WeaponCapability> DIRECT_CODEC = RecordCodecBuilder.create(i -> i.group(
-            AttackType.CODEC.fieldOf("attack_type").forGetter(WeaponCapability::attackType),
+            SlashedRegistries.CRIT_CONDITIONS.byNameCodec().fieldOf("crit_condition")
+                    .forGetter(WeaponCapability::critCondition),
+            Codec.FLOAT.optionalFieldOf("charge_requirement", 0f)
+                    .forGetter(WeaponCapability::chargeRequirement),
+            Codec.FLOAT.optionalFieldOf("cooldown_requirement", 1f)
+                    .forGetter(WeaponCapability::cooldownRequirement),
             AttackEffects.CODEC.optionalFieldOf("effects", AttackEffects.NONE)
                     .forGetter(WeaponCapability::effects),
             SwingPose.CODEC.optionalFieldOf("pose", SwingPose.WHACK)
@@ -42,8 +48,10 @@ public record WeaponCapability(
                     .xmap(o -> o.orElseGet(SlashedDestructionActions.VANILLA),
                             a -> Optional.of(a))
                     .forGetter(WeaponCapability::destructionAction),
-            Codec.BOOL.optionalFieldOf("can_block", false).forGetter(WeaponCapability::canBlock),
-            Codec.BOOL.optionalFieldOf("can_offhand", false).forGetter(WeaponCapability::canOffhand))
+            Codec.BOOL.optionalFieldOf("has_block_capability", false)
+                    .forGetter(WeaponCapability::hasBlockingCapability),
+            Codec.BOOL.optionalFieldOf("dual_wield", false)
+                    .forGetter(WeaponCapability::dualWield))
             .apply(i, WeaponCapability::new));
 
     public static final Codec<ResourceKey<WeaponCapability>> KEY_CODEC = ResourceKey.codec(DYNAMIC_REGISTRY_KEY);

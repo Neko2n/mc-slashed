@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 
 import dev.nekotune.slashed.client.extension.model.hand.SlashedItemInHandRenderer_;
 import dev.nekotune.slashed.common.SlashedConfig;
-import dev.nekotune.slashed.common.core.content.AttackType;
 import dev.nekotune.slashed.common.core.definition.WeaponCapability;
 import dev.nekotune.slashed.common.core.extension.SlashedItemStack_;
 import dev.nekotune.slashed.common.core.extension.SlashedItem_;
@@ -98,7 +97,8 @@ public final class PlayerHand {
      */
     public float getCurrentItemAttackStrengthDelay() {
         final ItemStack heldItem = this.slashedPlayer.player.getItemInHand(this.interactionHand);
-        if (SlashedItem_.get(heldItem.getItem()).isAttackType(AttackType.SPAM))
+        final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(heldItem);
+        if (weapon != null && weapon.cooldownRequirement() == 0f)
             return Float.MIN_NORMAL;
         return (float) (1f / this.getAttributeValue(Attributes.ATTACK_SPEED) * 20f);
     }
@@ -174,9 +174,9 @@ public final class PlayerHand {
             if (heldWeapon != null) {
 
                 // Accrue heat when attacking mobs with LIGHT-weapons
-                if (heldWeapon.attackType() == AttackType.SPAM) {
+                if (heldWeapon.cooldownRequirement() == 0f) {
                     float heatGain = SlashedConfig.HEAT_PER_HIT.get().floatValue();
-                    if (heldWeapon.attackType().shouldCrit(player, target))
+                    if (heldWeapon.critCondition().shouldCrit(player, target))
                         heatGain *= 2f;
                     this.slashedPlayer.attackHeat.add(heatGain);
                 }
@@ -209,9 +209,11 @@ public final class PlayerHand {
             return false;
 
         if (swingType == Swing.Type.ATTACK) {
+            final @Nullable WeaponCapability heldWeapon = SlashedItem_.asWeapon(this.getItemInHand());
             if (!this.isOffhand()
-                    && this.slashedPlayer.attackCharge.canCharge()
-                    && this.slashedPlayer.attackCharge.get(0f) < 0.8f)
+                    && heldWeapon != null
+                    && heldWeapon.chargeRequirement() > 0f
+                    && this.slashedPlayer.attackCharge.getSwingCharge(0f) < 0.8f)
                 return false;
             final float leniency = this.slashedPlayer.player.level().isClientSide()
                     ? 0f
@@ -225,7 +227,7 @@ public final class PlayerHand {
         final @Nullable WeaponCapability heldWeapon = slashedItem.asWeapon();
 
         final boolean isSpamAttack = heldWeapon != null
-                && heldWeapon.attackType() == AttackType.SPAM
+                && heldWeapon.cooldownRequirement() == 0f
                 && swingType == Swing.Type.ATTACK;
 
         final @Nullable Swing active = this.getActiveSwing();
@@ -238,7 +240,7 @@ public final class PlayerHand {
         if (this.isOffhand()) {
             if (!this.slashedPlayer.isOffhandEnabled())
                 return false;
-            if (heldWeapon == null || !heldWeapon.canOffhand())
+            if (heldWeapon == null || !heldWeapon.dualWield())
                 return false;
             if (swingType != Swing.Type.ATTACK)
                 return false;
@@ -299,8 +301,9 @@ public final class PlayerHand {
             final boolean isSameItem = SlashedItemStack_
                     .sameItemIgnoreDurability(this.lastSwingItem, swingItem);
             final boolean isSameHand = this.slashedPlayer.lastSwingHand() == this;
-            final boolean isSpamWeapon = SlashedItem_.get(swingItem.getItem())
-                    .isAttackType(AttackType.SPAM);
+            final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(swingItem);
+            final boolean isSpamWeapon = weapon != null
+                    && weapon.cooldownRequirement() == 0f;
             isFlippedDirection = this.ticksSinceLastSwing <= 5
                     && isSpamWeapon
                     && !this.lastSwingWasFlipped

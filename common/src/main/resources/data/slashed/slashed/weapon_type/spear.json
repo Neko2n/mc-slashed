@@ -1,11 +1,13 @@
 {
-    "attack_type": "charge",
+    "cooldown_requirement": 0.75,
+    "charge_requirement": 0.5,
+    "crit_condition": "slashed:sprinting",
     "effects": {
         "swing": "slashed:spear",
         "hit": "slashed:spear_stab"
     },
     "pose": "thrust",
     "destruction_action": "slashed:single_block",
-    "can_block": false,
-    "can_offhand": false
+    "has_block_capability": false,
+    "dual_wield": false
 }
