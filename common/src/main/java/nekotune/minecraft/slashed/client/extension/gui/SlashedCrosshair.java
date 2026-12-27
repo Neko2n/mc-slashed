@@ -87,7 +87,8 @@ public class SlashedCrosshair {
         if (this.minecraft.options.getCameraType().isFirstPerson()) {
             if (Objects.requireNonNull(this.minecraft.gameMode).getPlayerMode() != GameType.SPECTATOR
                     || ((GuiAccessor) this.gui)
-                            .slashed$invokeCanRenderCrosshairForSpectator(this.minecraft.hitResult)) {
+                            .slashed$invokeCanRenderCrosshairForSpectator(
+                                    this.minecraft.hitResult)) {
                 RenderSystem.enableBlend();
                 if (this.gui.getDebugOverlay().showDebugScreen()
                         && !localPlayer.isReducedDebugInfo()
@@ -96,7 +97,8 @@ public class SlashedCrosshair {
                     final Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
                     matrix4fStack.pushMatrix();
                     matrix4fStack.mul(guiGraphics.pose().last().pose());
-                    matrix4fStack.translate((float) (guiGraphics.guiWidth() / 2), (float) (guiGraphics.guiHeight() / 2),
+                    matrix4fStack.translate((float) (guiGraphics.guiWidth() / 2),
+                            (float) (guiGraphics.guiHeight() / 2),
                             0.0F);
                     matrix4fStack.rotateX(-camera.getXRot() * (float) (Math.PI / 180.0));
                     matrix4fStack.rotateY(camera.getYRot() * (float) (Math.PI / 180.0));
@@ -107,7 +109,8 @@ public class SlashedCrosshair {
                     RenderSystem.applyModelViewMatrix();
                 } else {
                     renderCrosshair(guiGraphics, deltaTracker);
-                    if (this.minecraft.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR) {
+                    if (this.minecraft.options.attackIndicator()
+                            .get() == AttackIndicatorStatus.CROSSHAIR) {
                         renderAttackIndicator(guiGraphics, deltaTracker);
                     }
                     renderBlockIndicator(guiGraphics, deltaTracker);
@@ -233,7 +236,8 @@ public class SlashedCrosshair {
                             || (targetingBlock
                                     && (slashedPlayer.attackCharge.isCharging()
                                             || (mainhandWeapon != null
-                                                    && mainhandWeapon.chargeRequirement() > 0f
+                                                    && mainhandWeapon
+                                                            .chargeRequirement() > 0f
                                                     && swingCharge > 0f))));
         };
         final AttackIndicatorSprites sprites = useMiningIndicator
@@ -273,7 +277,16 @@ public class SlashedCrosshair {
                     fillAmount = attackStrengthScale;
                 }
             }
-            this.blitAttackIndicator(guiGraphics, sprites, fillAmount,
+
+            // Attack charge
+            final float outlineAmount;
+            if (slashedPlayer.attackCharge.shouldSwing()) {
+                outlineAmount = specialCharge * specialCharge * specialCharge;
+            } else {
+                outlineAmount = 0f;
+            }
+
+            this.blitAttackIndicator(guiGraphics, sprites, fillAmount, outlineAmount,
                     fillAmount < 1f, renderThePlus, useMiningIndicator);
 
             // Reset render state
@@ -283,24 +296,7 @@ public class SlashedCrosshair {
             // Apply a color filter to the indicator as the player's heat increases
             if (spamMode) {
                 guiGraphics.setColor(1f, 0.2f, 0.2f, slashedPlayer.attackHeat.get() * 0.5f);
-                this.blitAttackIndicator(guiGraphics, sprites, fillAmount,
-                        false, false, useMiningIndicator);
-            }
-
-            // Reset render state
-            guiGraphics.flush();
-            guiGraphics.setColor(1f, 1f, 1f, 1f);
-
-            // Render the overflow of a charged attack
-            if (slashedPlayer.attackCharge.shouldSwing()) {
-                if (slashedPlayer.attackCharge.shouldSpecialAttack()) {
-                    // Red if charge attack is fully charged
-                    guiGraphics.setColor(1f, 0.4f, 0.3f, 1f);
-                } else {
-                    // Orange if charging for a charge attack
-                    guiGraphics.setColor(1f, 0.5f, 0.2f, 1f);
-                }
-                this.blitAttackIndicator(guiGraphics, sprites, specialCharge * specialCharge,
+                this.blitAttackIndicator(guiGraphics, sprites, fillAmount, outlineAmount,
                         false, false, useMiningIndicator);
             }
         }
@@ -313,8 +309,9 @@ public class SlashedCrosshair {
 
     private void blitAttackIndicator(final GuiGraphics guiGraphics,
             final AttackIndicatorSprites sprites,
-            final float fillAmount, final boolean renderBackground,
-            final boolean renderThePlus, final boolean fillVertically) {
+            final float fillAmount, final float outlineAmount,
+            final boolean renderBackground, final boolean renderThePlus,
+            final boolean fillVertically) {
 
         final int y = guiGraphics.guiHeight() / 2 - 7 + 16;
 
@@ -325,6 +322,10 @@ public class SlashedCrosshair {
         final int fullWidth = sprites.full().width();
         final int fullHeight = sprites.full().height();
         final int fullX = (guiGraphics.guiWidth() - fullWidth) / 2;
+
+        final int outlineWidth = sprites.outline().width();
+        final int outlineHeight = sprites.outline().height();
+        final int outlineX = (guiGraphics.guiWidth() - outlineWidth) / 2;
 
         // Blit the "+" part of the indicator
         final int plusWidth = sprites.plus().width();
@@ -338,15 +339,30 @@ public class SlashedCrosshair {
             guiGraphics.blitSprite(sprites.background().location(), bgX, y, bgWidth, bgHeight);
 
         // Blit the indicator's fill/progress
-        final int uWidth = fillVertically
-                ? fullWidth
-                : Math.clamp((int) (fillAmount * (fullWidth + 1f)), 0, fullWidth);
-        final int vHeight = fillVertically
-                ? Math.clamp((int) (fillAmount * (fullHeight + 1f)), 0, fullHeight)
-                : fullHeight;
-        final int vOffset = fullHeight - vHeight;
-        guiGraphics.blitSprite(sprites.full().location(), fullWidth, fullHeight, 0, vOffset,
-                fullX, y + vOffset, uWidth, vHeight);
+        {
+            final int uWidth = fillVertically
+                    ? fullWidth
+                    : Math.clamp((int) (fillAmount * (fullWidth + 1f)), 0, fullWidth);
+            final int vHeight = fillVertically
+                    ? Math.clamp((int) (fillAmount * (fullHeight + 1f)), 0, fullHeight)
+                    : fullHeight;
+            final int vOffset = fullHeight - vHeight;
+            guiGraphics.blitSprite(sprites.full().location(), fullWidth, fullHeight, 0, vOffset,
+                    fullX, y + vOffset, uWidth, vHeight);
+        }
+
+        // Blit the indicator's outline
+        {
+            final int uWidth = fillVertically
+                    ? outlineWidth
+                    : Math.clamp((int) (outlineAmount * (outlineWidth + 1f)), 0, outlineWidth);
+            final int vHeight = fillVertically
+                    ? Math.clamp((int) (outlineAmount * (outlineHeight + 1f)), 0, outlineHeight)
+                    : outlineHeight;
+            final int vOffset = outlineHeight - vHeight;
+            guiGraphics.blitSprite(sprites.outline().location(), outlineWidth, outlineHeight, 0, vOffset,
+                    outlineX, y + vOffset - 1, uWidth, vHeight);
+        }
     }
 
     /**
@@ -407,11 +423,16 @@ public class SlashedCrosshair {
                                 "hud/crosshair_attack_indicator_plus"),
                                 16, 16),
                         new GuiSprite(ResourceLocation
-                                .withDefaultNamespace("hud/crosshair_attack_indicator_background"),
+                                .withDefaultNamespace(
+                                        "hud/crosshair_attack_indicator_background"),
                                 16, 4),
                         new GuiSprite(ResourceLocation
-                                .withDefaultNamespace("hud/crosshair_attack_indicator_progress"),
-                                16, 4)),
+                                .withDefaultNamespace(
+                                        "hud/crosshair_attack_indicator_progress"),
+                                16, 4),
+                        new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
+                                "hud/crosshair_attack_indicator_outline"),
+                                18, 6)),
                 new AttackIndicatorSprites(
                         new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
                                 "hud/crosshair_mine_indicator_plus"),
@@ -421,7 +442,10 @@ public class SlashedCrosshair {
                                 10, 10),
                         new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
                                 "hud/crosshair_mine_indicator_full"),
-                                10, 10)),
+                                10, 10),
+                        new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
+                                "hud/crosshair_mine_indicator_outline"),
+                                12, 12)),
                 new BlockIndicatorSprites(
                         new GuiSprite(ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID,
                                 "hud/crosshair_block_indicator_full"),
@@ -433,7 +457,8 @@ public class SlashedCrosshair {
         public static record AttackIndicatorSprites(
                 GuiSprite plus,
                 GuiSprite background,
-                GuiSprite full) {
+                GuiSprite full,
+                GuiSprite outline) {
         }
 
         public static record BlockIndicatorSprites(
