@@ -1,0 +1,252 @@
+package nekotune.minecraft.slashed.mixin.minecraft.client;
+
+import java.util.Objects;
+
+import javax.annotation.Nullable;
+
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
+import nekotune.minecraft.slashed.client.logic.SlashedClientTickLogic;
+import nekotune.minecraft.slashed.client.logic.player.ChargeAttackLogic;
+import nekotune.minecraft.slashed.client.logic.player.SwingLogic;
+import nekotune.minecraft.slashed.common.SlashedConfig;
+import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
+import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
+import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand.Swing;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+
+@Mixin(value = Minecraft.class)
+public abstract class MinecraftMixin {
+
+    @Shadow
+    protected abstract boolean startAttack();
+
+    @Shadow
+    protected int missTime;
+
+    @Shadow
+    @Nullable
+    protected LocalPlayer player;
+
+    @Shadow
+    @Nullable
+    protected HitResult hitResult;
+
+    @Shadow
+    @Nullable
+    protected ClientLevel level;
+
+    @Shadow
+    @Nullable
+    protected MultiPlayerGameMode gameMode;
+
+    @Shadow
+    @Final
+    protected GameRenderer gameRenderer;
+
+    @Unique
+    private boolean slashed$releasingChargeAttack = false;
+
+    @Unique
+    private boolean slashed$swing() {
+        final @Nullable HitResult hitResult = this.hitResult;
+        if (hitResult == null)
+            return false;
+        if (SlashedPlayer_.get(Objects.requireNonNull(this.player)).trySwing(hitResult)) {
+            SwingLogic.run();
+            return true;
+        }
+        return false;
+    }
+
+    @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
+    private void slashed$preventAttacksDuringCooldown(final CallbackInfoReturnable<Boolean> cir) {
+        final LocalPlayer player = Objects.requireNonNull(this.player);
+        final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
+        final @Nullable HitResult hitResult = this.hitResult;
+        if (hitResult == null) {
+            // Should never be null
+            cir.setReturnValue(false);
+            return;
+        }
+
+        final @Nullable WeaponCapability heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
+        if (heldWeapon != null && heldWeapon.chargeRequirement() > 0f) {
+            if (!this.slashed$releasingChargeAttack)
+                cir.setReturnValue(false);
+            return;
+        }
+
+        if (!slashedPlayer.canSwing(Swing.Type.fromHitResult(hitResult.getType()))) {
+            cir.setReturnValue(false);
+            return;
+        }
+    }
+
+    @WrapOperation(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V"))
+    private void slashed$swingBeforeAttack(final MultiPlayerGameMode gameMode,
+            final Player player, final Entity target, final Operation<Void> original) {
+        if (this.slashed$swing()) {
+            original.call(gameMode, player, target);
+        }
+    }
+
+    /**
+     * Hook up {@link SlashedPlayer_#trySwing}
+     */
+    @WrapOperation(method = { "startAttack",
+            "continueAttack" }, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;)V"))
+    private void slashed$hookSwing(final LocalPlayer player, final InteractionHand hand,
+            final Operation<Void> original) {
+        final @Nullable HitResult target = this.hitResult;
+        if (target != null
+                // Swings at entities are handled in swingBeforeAttack
+                && target.getType() != HitResult.Type.ENTITY) {
+            this.slashed$swing();
+        }
+        original.call(player, hand);
+    }
+
+    /**
+     * Handle charging & releasing heavy attacks
+     */
+    @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
+    private void slashed$chargeHeavyAttack(final boolean isHeld, final CallbackInfo ci) {
+        ChargeAttackLogic.accept(isHeld, ci, () -> {
+            this.slashed$releasingChargeAttack = true;
+            this.startAttack();
+            this.slashed$releasingChargeAttack = false;
+        });
+    }
+
+    /**
+     * Continue swinging at blocks even if vanilla mining is cancelled
+     */
+    @Inject(method = "continueAttack", at = @At("RETURN"))
+    private void slashed$hookContinueAttack(final boolean isHeld, final CallbackInfo ci) {
+        if (Objects.requireNonNull(this.gameMode).isDestroying())
+            return;
+        final LocalPlayer player = Objects.requireNonNull(this.player);
+        final @Nullable HitResult hitResult = this.hitResult;
+        if (this.missTime <= 0
+                && !player.isUsingItem()
+                && isHeld
+                && hitResult != null
+                && hitResult.getType() == HitResult.Type.BLOCK
+                && hitResult instanceof final BlockHitResult blockHitResult) {
+            final BlockPos blockPos = blockHitResult.getBlockPos();
+            final ClientLevel level = Objects.requireNonNull(this.level);
+            if (!level.getBlockState(blockPos).isAir()
+                    && SlashedPlayer_.get(player).mainhand.getSwingRecovery(0f) >= 1f) {
+                this.slashed$swing();
+            }
+        }
+    }
+
+    /**
+     * Cancel charge attacks when opening GUI screens.
+     */
+    @Inject(method = "setScreen", at = @At("HEAD"))
+    private void slashed$cancelChargeOnScreen(final @Nullable Screen screen, final CallbackInfo ci) {
+        final @Nullable LocalPlayer player = this.player;
+        if (screen != null && player != null)
+            SlashedPlayer_.get(player).attackCharge.stop(false);
+    }
+
+    /**
+     * Hook up client-sided ticking logic.
+     */
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void slashed$tickClient(final CallbackInfo ci) {
+        SlashedClientTickLogic.run();
+    }
+
+    /**
+     * Delays using the mainhand until after the offhand has been tried.
+     */
+    @Unique
+    private boolean slashed$delayedMainhandUse = false;
+
+    @Inject(method = "startUseItem", at = @At("HEAD"))
+    private void slashed$resetDelayedMainhandUse(final CallbackInfo ci) {
+        this.slashed$delayedMainhandUse = false;
+    }
+
+    /**
+     * Prioritize using the offhand over blocking with blades.
+     */
+    @WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItem(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"))
+    private InteractionResult slashed$delayBladeUse(final MultiPlayerGameMode gameMode,
+            final Player player, final InteractionHand hand,
+            final Operation<InteractionResult> original) {
+        if (hand == InteractionHand.MAIN_HAND
+                && SlashedConfig.WEAPON_BLOCK_PRIORITIZE_OFFHAND.get()
+                && SlashedItem_.get(player.getMainHandItem().getItem()).canBlock()
+                && !player.getOffhandItem().isEmpty()
+                && !SlashedItem_.get(player.getOffhandItem().getItem()).canBlock()) {
+            this.slashed$delayedMainhandUse = true;
+            return InteractionResult.PASS;
+        }
+        return original.call(gameMode, player, hand);
+    }
+
+    @Unique
+    private void slashed$useDelayedMainhand() {
+        if (!this.slashed$delayedMainhandUse)
+            return;
+        final LocalPlayer player = Objects.requireNonNull(this.player);
+        final InteractionResult result = Objects.requireNonNull(this.gameMode)
+                .useItem(player, InteractionHand.MAIN_HAND);
+        if (result.consumesAction()) {
+            if (result.shouldSwing())
+                player.swing(InteractionHand.MAIN_HAND);
+            this.gameRenderer.itemInHandRenderer.itemUsed(InteractionHand.MAIN_HAND);
+        }
+    }
+
+    /**
+     * Failed offhand actions don't block the mainhand.
+     */
+    @WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItemOn(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;"))
+    private InteractionResult slashed$ignoreFailedOffhandPlacement(final MultiPlayerGameMode gameMode,
+            final LocalPlayer player, final InteractionHand hand, final BlockHitResult hitResult,
+            final Operation<InteractionResult> original) {
+        final InteractionResult result = original.call(gameMode, player, hand, hitResult);
+        if (hand == InteractionHand.OFF_HAND
+                && this.slashed$delayedMainhandUse
+                && result == InteractionResult.FAIL)
+            this.slashed$useDelayedMainhand();
+        return result;
+    }
+
+    /**
+     * Use the delayed mainhand if nothing was used in the offhand.
+     */
+    @Inject(method = "startUseItem", at = @At("TAIL"))
+    private void slashed$hookUseDelayedMainhand(final CallbackInfo ci) {
+        this.slashed$useDelayedMainhand();
+    }
+}
