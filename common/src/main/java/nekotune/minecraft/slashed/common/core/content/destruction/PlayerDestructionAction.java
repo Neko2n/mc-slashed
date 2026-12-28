@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,15 +22,15 @@ public abstract class PlayerDestructionAction implements IDestructionAction {
     
     @Override
     public boolean validate(final BlockPos blockPos, final Direction blockFace,
-            final @Nullable Entity actor) {
+            final @Nullable Entity actor, final Level level) {
         if (!(actor instanceof final Player player))
             return false;
-        final Level level = player.level();
         final BlockState state = level.getBlockState(blockPos);
         if (state.isAir() || state.getDestroySpeed(level, blockPos) < 0)
             return false;
         if (player instanceof final ServerPlayer serverPlayer
-                && player.blockActionRestricted(level, blockPos, serverPlayer.gameMode.getGameModeForPlayer()))
+                && player.blockActionRestricted(level, blockPos,
+                        serverPlayer.gameMode.getGameModeForPlayer()))
             return false;
         if (!level.mayInteract(player, blockPos))
             return false;
@@ -43,22 +44,25 @@ public abstract class PlayerDestructionAction implements IDestructionAction {
 
     @Override
     public final Collection<BlockDestructionData> simulate(final BlockPos blockPos,
-            final Direction blockFace, final @Nullable Entity actor) {
+            final Direction blockFace, final @Nullable Entity actor,
+            final BlockGetter blockData) {
         if (actor instanceof final Player player)
-            return this.simulate(blockPos, blockFace, player);
+            return this.simulate(blockPos, blockFace, player, blockData);
         return List.of();
     }
 
     protected abstract Collection<BlockDestructionData> simulate(final BlockPos blockPos,
-            final Direction blockFace, final Player player);
+            final Direction blockFace, final Player player, final BlockGetter blockData);
 
     @Override
     public void post(final BlockPos blockPos, final Direction blockFace,
-            final @Nullable Entity actor, final Collection<BlockDestructionData> destruction) {
+            final @Nullable Entity actor, final Level level,
+            final Collection<BlockDestructionData> destruction) {
         if (actor instanceof final Player player)
-            this.post(blockPos, blockFace, player, destruction);
+            this.post(blockPos, blockFace, player, level, destruction);
     }
 
     protected abstract void post(final BlockPos blockPos, final Direction blockFace,
-            final Player player, final Collection<BlockDestructionData> destruction);
+            final Player player, final Level level,
+            final Collection<BlockDestructionData> destruction);
 }

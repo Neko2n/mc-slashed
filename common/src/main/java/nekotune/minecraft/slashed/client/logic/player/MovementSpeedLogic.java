@@ -67,9 +67,10 @@ public final class MovementSpeedLogic {
             final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(hand.getItemInHand());
             if (heldWeapon == null)
                 continue;
-            // TODO discern between an attack and a heavy attack
             final float modifier = switch (activeSwing.swingType) {
-                case ATTACK -> heldWeapon.moveSpeedModifiers().attack();
+                case ATTACK -> activeSwing.isHeavy
+                        ? heldWeapon.moveSpeedModifiers().heavyAttack()
+                        : heldWeapon.moveSpeedModifiers().attack();
                 case DIG -> heldWeapon.moveSpeedModifiers().dig();
             };
             final float swingProgress = activeSwing.getProgress(0f);

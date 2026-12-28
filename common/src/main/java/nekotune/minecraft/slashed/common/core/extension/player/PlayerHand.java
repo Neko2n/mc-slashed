@@ -316,7 +316,10 @@ public final class PlayerHand {
         final @Nullable WeaponType weapon = SlashedItem_.get(swingItem.getItem()).asWeapon();
         if (weapon != null && weapon.pose().isDurationScaled)
             duration = this.getCurrentItemAttackStrengthDelay();
-        this.activeSwing = new Swing(swingItem, this.interactionHand, swingType, duration, this.activeSwing);
+        final boolean isHeavy = this.slashedPlayer.attackCharge.shouldHeavyAttack();
+        this.activeSwing = new Swing(swingItem, this.interactionHand, swingType, duration,
+                isHeavy, this.activeSwing);
+        this.slashedPlayer.attackCharge.consume();
 
         if (swingType == Swing.Type.ATTACK) {
             this.slashedPlayer.startAttack(this, this.getSwingRecovery(0.5f));
@@ -363,16 +366,18 @@ public final class PlayerHand {
         final InteractionHand hand;
         public final Swing.Type swingType;
         public final float duration;
+        public final boolean isHeavy;
         private final @Nullable Swing interrupted;
         private int ticks = -2;
 
         protected Swing(final ItemStack swingItem, final InteractionHand hand,
                 final Swing.Type swingType, final float duration,
-                final @Nullable Swing interrupted) {
+                final boolean isHeavy, final @Nullable Swing interrupted) {
             this.swingItem = swingItem;
             this.hand = hand;
             this.swingType = swingType;
             this.duration = duration;
+            this.isHeavy = isHeavy;
             this.interrupted = interrupted;
         }
 

@@ -19,14 +19,17 @@ public final class SlashedDestructionActions {
     public static final Supplier<VanillaDestructionAction> VANILLA = DESTRUCTION_ACTIONS
             .define("vanilla", () -> VanillaDestructionAction.INSTANCE);
 
-    public static final Supplier<SingleBlockDestructionAction> SINGLE_BLOCK = DESTRUCTION_ACTIONS
-            .define("single_block", () -> new SingleBlockDestructionAction());
+    public static final Supplier<SingleBlockDestructionAction> BLOCK = DESTRUCTION_ACTIONS
+            .define("block", () -> new SingleBlockDestructionAction(1f));
 
-    public static final Supplier<CraterDestructionAction> CRATER_SMALL = DESTRUCTION_ACTIONS
-            .define("crater_small", () -> new CraterDestructionAction(1));
+    public static final Supplier<SingleBlockDestructionAction> BLOCK_HEAVY = DESTRUCTION_ACTIONS
+            .define("block_heavy", () -> new SingleBlockDestructionAction(2f));
 
-    public static final Supplier<CraterDestructionAction> CRATER_LARGE = DESTRUCTION_ACTIONS
-            .define("crater_large", () -> new CraterDestructionAction(3));
+    public static final Supplier<CraterDestructionAction> CRATER = DESTRUCTION_ACTIONS
+            .define("crater", () -> new CraterDestructionAction(1f, 2));
+
+    public static final Supplier<CraterDestructionAction> CRATER_HEAVY = DESTRUCTION_ACTIONS
+            .define("crater_heavy", () -> new CraterDestructionAction(1.5f, 3));
 
     private SlashedDestructionActions() {
     }

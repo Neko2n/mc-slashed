@@ -5,7 +5,7 @@ import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.network.payload.StartChargingPayload;
-import nekotune.minecraft.slashed.common.core.network.payload.StopChargingPayload;
+import nekotune.minecraft.slashed.common.core.network.payload.InterruptChargingPayload;
 
 import javax.annotation.Nullable;
 
@@ -140,16 +140,31 @@ public final class AttackChargeTracker {
      * 
      * @implNote Does nothing if the player isn't charging an attack.
      */
-    public void stop(final boolean consume) {
-        if (!slashedPlayer.attackCharge.isCharging())
+    public void interrupt() {
+        if (!this.slashedPlayer.attackCharge.isCharging())
             return;
-        if (consume) {
-            this.swingCharge = 0f;
-            this.heavyCharge = 0f;
-        }
+        if (this.slashedPlayer.player.isLocalPlayer())
+            Platform.get().network().sendToServer(new InterruptChargingPayload());
+        this.stop();
+    }
+
+    /**
+     * Sets the player's charging state to false and resets their charge.
+     * 
+     * @implNote Does nothing if the player isn't charging an attack.
+     * @see PlayerHand#swing
+     */
+    protected void consume() {
+        if (!this.slashedPlayer.attackCharge.isCharging())
+            return;
+        this.swingCharge = 0f;
+        this.heavyCharge = 0f;
+        this.stop();
+    }
+
+    private void stop() {
         final Player player = this.slashedPlayer.player;
         if (player.isLocalPlayer()) {
-            Platform.get().network().sendToServer(new StopChargingPayload(consume));
             this.isChargingClientTracker = false;
         } else if (!player.level().isClientSide()) {
             player.getEntityData().set(this.isChargingAccessor, false);
@@ -183,7 +198,7 @@ public final class AttackChargeTracker {
     public void tick() {
         final boolean canCharge = this.canCharge();
         if (!canCharge && this.isCharging())
-            this.stop(false);
+            this.interrupt();
         this.swingCharge = canCharge ? this.getSwingCharge(1f) : 0f;
         this.heavyCharge = canCharge ? this.getHeavyCharge(1f) : 0f;
     }

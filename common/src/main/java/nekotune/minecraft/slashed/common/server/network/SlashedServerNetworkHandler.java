@@ -4,7 +4,7 @@ import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
 
 import nekotune.minecraft.slashed.common.core.network.payload.StartChargingPayload;
-import nekotune.minecraft.slashed.common.core.network.payload.StopChargingPayload;
+import nekotune.minecraft.slashed.common.core.network.payload.InterruptChargingPayload;
 import nekotune.minecraft.slashed.common.core.network.payload.SwingPayload;
 import nekotune.minecraft.platform_api.api.Platform;
 import nekotune.minecraft.platform_api.common.core.IPlatformNetwork;
@@ -18,7 +18,7 @@ public final class SlashedServerNetworkHandler {
 
         network.handle$C2S(SwingPayload.TYPE, new SwingPayloadHandler());
         network.handle$C2S(StartChargingPayload.TYPE, new StartChargingPayloadHandler());
-        network.handle$C2S(StopChargingPayload.TYPE, new StopChargingPayloadHandler());
+        network.handle$C2S(InterruptChargingPayload.TYPE, new InterruptChargingPayloadHandler());
     }
 
     private SlashedServerNetworkHandler() {

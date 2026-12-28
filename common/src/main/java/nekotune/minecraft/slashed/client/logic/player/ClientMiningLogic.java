@@ -9,7 +9,7 @@ import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 
-public final class MiningLogic {
+public final class ClientMiningLogic {
 
     public static final class UseVanillaMining {
 
@@ -34,6 +34,6 @@ public final class MiningLogic {
         }
     }
 
-    private MiningLogic() {
+    private ClientMiningLogic() {
     }
 }

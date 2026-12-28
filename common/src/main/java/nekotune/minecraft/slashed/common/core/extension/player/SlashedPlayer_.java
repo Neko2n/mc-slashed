@@ -142,8 +142,10 @@ public class SlashedPlayer_ {
         this.attackStrength = strength;
     }
 
+    /**
+     * @see PlayerMixin#slashed$endAttack
+     */
     public void endAttack() {
-        this.attackCharge.stop(this.attackCharge.shouldSwing());
         this.attackingHand = null;
     }
 

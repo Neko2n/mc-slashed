@@ -10,6 +10,8 @@ import nekotune.minecraft.cracked_api.common.core.content.IDestructionAction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 
 /**
  * Placeholder destruction action representing vanilla mining
@@ -22,19 +24,21 @@ public final class VanillaDestructionAction implements IDestructionAction {
 
     @Override
     public Collection<BlockDestructionData> simulate(final BlockPos blockPos,
-            final Direction blockFace, final @Nullable Entity actor) {
+            final Direction blockFace, final @Nullable Entity actor,
+            final BlockGetter blockData) {
         return EMPTY;
     }
 
     @Override
     public boolean validate(final BlockPos blockPos, final Direction blockFace,
-            final @Nullable Entity actor) {
+            final @Nullable Entity actor, final Level level) {
         return false;
     }
 
     @Override
     public void post(final BlockPos blockPos, final Direction blockFace,
-            final @Nullable Entity actor, final Collection<BlockDestructionData> destruction) {
+            final @Nullable Entity actor, final Level level,
+            final Collection<BlockDestructionData> destruction) {
     }
 
     @Override

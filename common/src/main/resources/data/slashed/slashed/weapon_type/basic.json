@@ -12,6 +12,9 @@
         "swing": "slashed:basic"
     },
     "pose": "whack",
-    "destruction_action": "slashed:single_block",
+    "destruction_actions": {
+        "attack": "slashed:block",
+        "heavy_attack": "slashed:block_heavy"
+    },
     "capabilities": ["heavy_attack"]
 }

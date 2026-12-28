@@ -17,8 +17,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import nekotune.minecraft.slashed.client.logic.SlashedClientTickLogic;
-import nekotune.minecraft.slashed.client.logic.player.ChargeAttackLogic;
-import nekotune.minecraft.slashed.client.logic.player.SwingLogic;
+import nekotune.minecraft.slashed.client.logic.player.ClientChargeAttackLogic;
+import nekotune.minecraft.slashed.client.logic.player.ClientSwingLogic;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
@@ -76,7 +76,7 @@ public abstract class MinecraftMixin {
         if (hitResult == null)
             return false;
         if (SlashedPlayer_.get(Objects.requireNonNull(this.player)).trySwing(hitResult)) {
-            SwingLogic.run();
+            ClientSwingLogic.run();
             return true;
         }
         return false;
@@ -135,7 +135,7 @@ public abstract class MinecraftMixin {
      */
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void slashed$chargeHeavyAttack(final boolean isHeld, final CallbackInfo ci) {
-        ChargeAttackLogic.accept(isHeld, ci, () -> {
+        ClientChargeAttackLogic.accept(isHeld, ci, () -> {
             this.slashed$releasingChargeAttack = true;
             this.startAttack();
             this.slashed$releasingChargeAttack = false;
@@ -173,7 +173,7 @@ public abstract class MinecraftMixin {
     private void slashed$cancelChargeOnScreen(final @Nullable Screen screen, final CallbackInfo ci) {
         final @Nullable LocalPlayer player = this.player;
         if (screen != null && player != null)
-            SlashedPlayer_.get(player).attackCharge.stop(false);
+            SlashedPlayer_.get(player).attackCharge.interrupt();
     }
 
     /**

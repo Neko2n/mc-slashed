@@ -11,6 +11,8 @@
         "hit": "slashed:small_cut"
     },
     "pose": "hold",
-    "destruction_action": "slashed:vanilla",
+    "destruction_actions": {
+        "attack": "slashed:vanilla"
+    },
     "capabilities": ["heat"]
 }

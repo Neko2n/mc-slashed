@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.HitResult;
 
-public final class ChargeAttackLogic {
+public final class ClientChargeAttackLogic {
 
     public static void accept(final boolean isHeld, final CallbackInfo swing,
             final Runnable attack) {
@@ -26,7 +26,7 @@ public final class ChargeAttackLogic {
                 && heldWeapon.chargeRequirement() > 0f;
         if (!slashedPlayer.attackCharge.canCharge()) {
             if (isCharging)
-                slashedPlayer.attackCharge.stop(false);
+                slashedPlayer.attackCharge.interrupt();
             if (holdingChargeReqWeapon)
                 swing.cancel();
             return;
@@ -46,14 +46,17 @@ public final class ChargeAttackLogic {
                 swing.cancel();
             }
         } else if (isCharging) {
-            final boolean consume = slashedPlayer.attackCharge.shouldSwing();
-            if (consume) {
+            final boolean shouldAttack = slashedPlayer.attackCharge.shouldSwing();
+            if (shouldAttack) {
                 attack.run();
+            } else {
+                slashedPlayer.attackCharge.interrupt();
+                if (holdingChargeReqWeapon)
+                    swing.cancel();
             }
-            slashedPlayer.attackCharge.stop(consume);
         }
     }
 
-    private ChargeAttackLogic() {
+    private ClientChargeAttackLogic() {
     }
 }

@@ -2,7 +2,9 @@ package nekotune.minecraft.slashed.common.core.definition;
 
 import java.util.HashSet;
 import java.util.Optional;
+import java.util.function.Supplier;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
@@ -28,7 +30,7 @@ public record WeaponType(
         MoveSpeedModifiers moveSpeedModifiers,
         AttackEffects effects,
         SwingPose pose,
-        IDestructionAction destructionAction,
+        DestructionActions destructionActions,
         ImmutableSet<WeaponCapability> capabilities) {
 
     public static final ResourceKey<Registry<WeaponType>> DYNAMIC_REGISTRY_KEY = ResourceKey
@@ -51,11 +53,10 @@ public record WeaponType(
                     .forGetter(WeaponType::effects),
             SwingPose.CODEC.optionalFieldOf("pose", SwingPose.WHACK)
                     .forGetter(WeaponType::pose),
-            CrackedAPI.Registries.DESTRUCTION_ACTIONS.byNameCodec()
-                    .optionalFieldOf("destruction_action")
-                    .xmap(o -> o.orElseGet(SlashedDestructionActions.VANILLA),
+            DestructionActions.CODEC.optionalFieldOf("destruction_actions")
+                    .xmap(o -> o.orElseGet(DestructionActions.VANILLA),
                             a -> Optional.of(a))
-                    .forGetter(WeaponType::destructionAction),
+                    .forGetter(WeaponType::destructionActions),
             WeaponCapability.SET_CODEC.optionalFieldOf("capabilities", NO_CAPABILITIES)
                     .forGetter(WeaponType::capabilities))
             .apply(i, WeaponType::new));
@@ -66,7 +67,7 @@ public record WeaponType(
             .streamCodec(DYNAMIC_REGISTRY_KEY);
 
     public boolean vanillaMining() {
-        return this.destructionAction() instanceof VanillaDestructionAction;
+        return this.destructionActions().attack() instanceof VanillaDestructionAction;
     }
 
     public record AttackEffects(Optional<SwingEffect> swing, Optional<HitEffect> hit) {
@@ -102,5 +103,25 @@ public record WeaponType(
                 Codec.FLOAT.optionalFieldOf("dig", NONE.dig())
                         .forGetter(MoveSpeedModifiers::dig))
                 .apply(i, MoveSpeedModifiers::new));
+    }
+
+    public record DestructionActions(
+            IDestructionAction attack,
+            IDestructionAction heavyAttack) {
+
+        public static final Supplier<DestructionActions> VANILLA = Suppliers.memoize(() -> new DestructionActions(
+                SlashedDestructionActions.VANILLA.get(),
+                SlashedDestructionActions.VANILLA.get()));
+
+        public static final Codec<DestructionActions> CODEC = RecordCodecBuilder.create(i -> i.group(
+                CrackedAPI.Registries.DESTRUCTION_ACTIONS.byNameCodec()
+                        .optionalFieldOf("attack")
+                        .xmap(o -> o.orElseGet(SlashedDestructionActions.VANILLA),
+                                a -> Optional.of(a))
+                        .forGetter(DestructionActions::attack),
+                CrackedAPI.Registries.DESTRUCTION_ACTIONS.byNameCodec()
+                        .optionalFieldOf("heavy_attack")
+                        .forGetter(d -> Optional.of(d.heavyAttack())))
+                .apply(i, (attack, heavyAttack) -> new DestructionActions(attack, heavyAttack.orElse(attack))));
     }
 }

@@ -4,7 +4,9 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import nekotune.minecraft.cracked_api.api.CrackedClientAPI;
+import nekotune.minecraft.cracked_api.common.core.content.IDestructionAction;
 import nekotune.minecraft.cracked_api.mixin.minecraft.client.MinecraftMixin;
+import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
@@ -19,7 +21,7 @@ import net.minecraft.world.phys.HitResult;
  * @see MinecraftMixin
  */
 @ParametersAreNonnullByDefault
-public final class SwingLogic {
+public final class ClientSwingLogic {
 
     public static void run() {
         final Minecraft minecraft = Minecraft.getInstance();
@@ -31,15 +33,25 @@ public final class SwingLogic {
         // Mining blocks
         final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
         final PlayerHand swingHand = slashedPlayer.lastSwingHand();
+        final @Nullable PlayerHand.Swing activeSwing = swingHand.getActiveSwing();
+        if (activeSwing == null) {
+            Slashed.LOG.error("ClientSwingLogic: Active swing for player hand {} is null; this should never happen.",
+                    swingHand.interactionHand.name());
+            return;
+        }
         final Item itemInHand = swingHand.getItemInHand().getItem();
         final @Nullable WeaponType weapon = SlashedItem_.get(itemInHand).asWeapon();
         if (weapon != null && hit instanceof final BlockHitResult blockHit
-                && !MiningLogic.UseVanillaMining.get()) {
+                && !ClientMiningLogic.UseVanillaMining.get()) {
+            final IDestructionAction destructionAction = activeSwing.isHeavy
+                    ? weapon.destructionActions().heavyAttack()
+                    : weapon.destructionActions().attack();
             CrackedClientAPI.localPlayerUseDestructionAction(
-                    weapon.destructionAction(), blockHit.getBlockPos());
+                    destructionAction, blockHit.getBlockPos(),
+                    blockHit.getDirection());
         }
     }
 
-    private SwingLogic() {
+    private ClientSwingLogic() {
     }
 }

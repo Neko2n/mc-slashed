@@ -12,6 +12,9 @@
         "swing": "slashed:heavy"
     },
     "pose": "heavy",
-    "destruction_action": "slashed:crater_small",
+    "destruction_actions": {
+        "attack": "slashed:crater",
+        "heavy_attack": "slashed:crater_heavy"
+    },
     "capabilities": ["heavy_attack", "disable_shield"]
 }

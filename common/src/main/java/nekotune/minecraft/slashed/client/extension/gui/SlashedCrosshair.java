@@ -13,7 +13,7 @@ import nekotune.minecraft.slashed.mixin.minecraft.client.GuiAccessor;
 import nekotune.minecraft.slashed.client.definition.GuiSprite;
 import nekotune.minecraft.slashed.client.extension.gui.SlashedCrosshair.CrosshairSprites.AttackIndicatorSprites;
 import nekotune.minecraft.slashed.client.extension.gui.SlashedCrosshair.CrosshairSprites.BlockIndicatorSprites;
-import nekotune.minecraft.slashed.client.logic.player.MiningLogic;
+import nekotune.minecraft.slashed.client.logic.player.ClientMiningLogic;
 import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
@@ -264,7 +264,7 @@ public class SlashedCrosshair {
                 || (!chargeRequired && hasOptimalTool)
                 || (attackRecovery < 1f
                         && (lastSwingType == Swing.Type.ATTACK
-                                || !MiningLogic.UseVanillaMining.get()))
+                                || !ClientMiningLogic.UseVanillaMining.get()))
                 || equipProgress < 1f
                 || (spamMode && flashIntensity > 0f)
                 || (chargeRequired && swingCharge > 0f)
