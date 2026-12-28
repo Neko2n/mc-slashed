@@ -10,6 +10,7 @@ import nekotune.minecraft.slashed.datagen.assets.SlashedItemModelProvider;
 import nekotune.minecraft.slashed.datagen.assets.lang.SlashedLanguageProvider$en_us;
 import nekotune.minecraft.slashed.datagen.data.SlashedRecipeProviders;
 import nekotune.minecraft.slashed.datagen.data.SlashedTagProviders;
+import nekotune.minecraft.slashed.datagen.data.SlashedWeaponTypeProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -23,6 +24,7 @@ public record DataGenerator(PackOutput packOutput,
         final List<DataProvider> providers = new ArrayList<>();
         providers.addAll(SlashedTagProviders.generate(this));
         providers.addAll(SlashedRecipeProviders.generate(this));
+        providers.add(new SlashedWeaponTypeProvider(this));
         return providers;
     }
 
