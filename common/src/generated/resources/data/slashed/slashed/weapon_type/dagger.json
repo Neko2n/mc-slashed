@@ -1,0 +1,17 @@
+{
+  "capabilities": [
+    "dual_wield",
+    "heat"
+  ],
+  "cooldown_requirement": 0.0,
+  "crit_condition": "slashed:proximity",
+  "destruction_actions": {
+    "attack": "slashed:vanilla",
+    "heavy_attack": "slashed:vanilla"
+  },
+  "effects": {
+    "hit": "slashed:small_cut",
+    "swing": "slashed:small_slash"
+  },
+  "pose": "slash"
+}

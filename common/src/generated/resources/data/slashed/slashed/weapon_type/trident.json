@@ -1,0 +1,22 @@
+{
+  "capabilities": [
+    "heavy_attack",
+    "dual_wield"
+  ],
+  "crit_condition": "slashed:sprinting",
+  "destruction_actions": {
+    "attack": "slashed:block",
+    "heavy_attack": "slashed:block_heavy"
+  },
+  "effects": {
+    "hit": "slashed:spear_stab",
+    "swing": "slashed:spear"
+  },
+  "move_speed_modifiers": {
+    "attack": 0.5,
+    "charge": 0.5,
+    "dig": 0.5,
+    "heavy_attack": 0.25
+  },
+  "pose": "thrust"
+}

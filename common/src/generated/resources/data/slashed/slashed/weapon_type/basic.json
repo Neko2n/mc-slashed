@@ -1,0 +1,19 @@
+{
+  "capabilities": [
+    "heavy_attack"
+  ],
+  "crit_condition": "slashed:falling",
+  "destruction_actions": {
+    "attack": "slashed:block",
+    "heavy_attack": "slashed:block_heavy"
+  },
+  "effects": {
+    "swing": "slashed:basic"
+  },
+  "move_speed_modifiers": {
+    "attack": 0.5,
+    "charge": 0.5,
+    "dig": 0.5,
+    "heavy_attack": 0.25
+  }
+}

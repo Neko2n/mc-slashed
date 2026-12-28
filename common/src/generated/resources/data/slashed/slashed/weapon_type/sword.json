@@ -1,0 +1,24 @@
+{
+  "capabilities": [
+    "heavy_attack",
+    "block",
+    "dual_wield"
+  ],
+  "crit_condition": "slashed:falling",
+  "destruction_actions": {
+    "attack": "slashed:block",
+    "heavy_attack": "slashed:block_heavy"
+  },
+  "effects": {
+    "hit": "slashed:cut",
+    "swing": "slashed:slash"
+  },
+  "move_speed_modifiers": {
+    "attack": 0.5,
+    "block": 0.5,
+    "charge": 0.5,
+    "dig": 0.5,
+    "heavy_attack": 0.25
+  },
+  "pose": "slash"
+}

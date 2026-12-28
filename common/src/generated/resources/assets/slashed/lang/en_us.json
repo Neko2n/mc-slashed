@@ -21,8 +21,6 @@
   "config.slashed.heat_resets_on_hurt.tooltip": "Should heat (% of total damage dealt with spam-type weapons) reset when you take damage.",
   "config.slashed.heavy_attacks_disable_block": "Heavy Attacks Always Disable Block",
   "config.slashed.heavy_attacks_disable_block.tooltip": "Whether heavy attacks should always break past shields/blades.",
-  "config.slashed.heavy_attacks_enabled": "Heavy Attacks Enabled",
-  "config.slashed.heavy_attacks_enabled.tooltip": "Whether continuing to hold a fully charged attack should build it up into a heavy attack.",
   "config.slashed.heavy_charge_fov_strength": "Attack Charging FOV Modifier",
   "config.slashed.heavy_charge_fov_strength.tooltip": "How much your FOV should zoom in while charging an attack. 0 = no zoom, 1 = full zoom.",
   "config.slashed.heavy_charge_sounds": "Attack Charging Sound Cues Enabled",

@@ -1,0 +1,23 @@
+{
+  "capabilities": [
+    "heavy_attack"
+  ],
+  "charge_requirement": 0.75,
+  "cooldown_requirement": 0.75,
+  "crit_condition": "slashed:sprinting",
+  "destruction_actions": {
+    "attack": "slashed:block",
+    "heavy_attack": "slashed:block_heavy"
+  },
+  "effects": {
+    "hit": "slashed:spear_stab",
+    "swing": "slashed:spear"
+  },
+  "move_speed_modifiers": {
+    "attack": 0.25,
+    "charge": 0.5,
+    "dig": 0.25,
+    "heavy_attack": 0.1
+  },
+  "pose": "thrust"
+}

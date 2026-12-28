@@ -1,0 +1,20 @@
+{
+  "capabilities": [
+    "heat"
+  ],
+  "cooldown_requirement": 0.0,
+  "crit_condition": "slashed:proximity",
+  "destruction_actions": {
+    "attack": "slashed:vanilla",
+    "heavy_attack": "slashed:vanilla"
+  },
+  "effects": {
+    "hit": "slashed:small_cut",
+    "swing": "slashed:drill"
+  },
+  "move_speed_modifiers": {
+    "attack": 0.8,
+    "dig": 0.4
+  },
+  "pose": "hold"
+}

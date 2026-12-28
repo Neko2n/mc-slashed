@@ -1,0 +1,23 @@
+{
+  "capabilities": [
+    "heavy_attack",
+    "disable_shield"
+  ],
+  "charge_requirement": 0.75,
+  "cooldown_requirement": 0.75,
+  "crit_condition": "slashed:falling",
+  "destruction_actions": {
+    "attack": "slashed:crater",
+    "heavy_attack": "slashed:crater_heavy"
+  },
+  "effects": {
+    "swing": "slashed:heavy"
+  },
+  "move_speed_modifiers": {
+    "attack": 0.25,
+    "charge": 0.5,
+    "dig": 0.25,
+    "heavy_attack": 0.1
+  },
+  "pose": "heavy"
+}
