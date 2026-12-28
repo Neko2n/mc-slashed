@@ -11,7 +11,7 @@ import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.common.ItemStackMixin;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.content.registry.tags.SlashedItemTags;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -118,7 +118,7 @@ public final class SlashedItemStack_ {
             if (now >= this.combatWearCooldownEnd) {
                 final double baseCooldownSecs = SlashedConfig.COMBAT_WEAR_COOLDOWN.get();
                 int cooldownTicks = (int) Math.round(SharedConstants.TICKS_PER_SECOND * baseCooldownSecs);
-                final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(this.stack);
+                final @Nullable WeaponType weapon = SlashedItem_.asWeapon(this.stack);
                 if (weapon == null || weapon.cooldownRequirement() > 0f)
                     cooldownTicks /= 4;
                 this.combatWearCooldownEnd = now + cooldownTicks;

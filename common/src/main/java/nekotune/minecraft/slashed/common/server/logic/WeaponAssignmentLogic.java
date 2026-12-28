@@ -1,8 +1,8 @@
 package nekotune.minecraft.slashed.common.server.logic;
 
 import nekotune.minecraft.slashed.common.SlashedDependencies;
-import nekotune.minecraft.slashed.common.core.content.data.SlashedWeaponCapabilities;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.content.data.SlashedWeaponTypes;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.definition.item.ChainsawItem;
 import nekotune.minecraft.slashed.common.core.definition.item.DaggerItem;
 import nekotune.minecraft.slashed.common.core.definition.item.DrillItem;
@@ -24,31 +24,31 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 public final class WeaponAssignmentLogic {
 
-    public static ResourceKey<WeaponCapability> apply(final Item item) {
+    public static ResourceKey<WeaponType> apply(final Item item) {
         
         final boolean isFDKnife = SlashedDependencies.FARMERS_DELIGHT.isLoaded()
                 && SlashedFarmersDelightIntegration.isKnife(item);
         if (isFDKnife)
-            return SlashedWeaponCapabilities.KNIFE;
+            return SlashedWeaponTypes.KNIFE;
 
         final boolean isSFSpear = SlashedDependencies.SPEAR_FISHING.isLoaded()
                 && SlashedSpearFishingIntegration.isSpear(item);
         if (isSFSpear)
-            return SlashedWeaponCapabilities.SPEAR;
+            return SlashedWeaponTypes.SPEAR;
 
         if (item instanceof SwordItem)
-            return SlashedWeaponCapabilities.SWORD;
+            return SlashedWeaponTypes.SWORD;
         if (item instanceof TridentItem)
-            return SlashedWeaponCapabilities.TRIDENT;
+            return SlashedWeaponTypes.TRIDENT;
         if (item instanceof MaceItem /* || item instanceof HammerItem */)
-            return SlashedWeaponCapabilities.HEAVY;
+            return SlashedWeaponTypes.HEAVY;
         if (item instanceof DaggerItem)
-            return SlashedWeaponCapabilities.DAGGER;
+            return SlashedWeaponTypes.DAGGER;
         if (item instanceof DrillItem
                 || item instanceof ChainsawItem)
-            return SlashedWeaponCapabilities.DRILL;
+            return SlashedWeaponTypes.DRILL;
         if (item instanceof DiggerItem)
-            return SlashedWeaponCapabilities.BASIC;
+            return SlashedWeaponTypes.BASIC;
 
         // Attribute-based mappings
         boolean isWeapon = false;
@@ -67,17 +67,17 @@ public final class WeaponAssignmentLogic {
         }
         if (isWeapon) {
             if (attackSpeed.getValue() >= 2.0f)
-                return SlashedWeaponCapabilities.KNIFE;
+                return SlashedWeaponTypes.KNIFE;
             if (attackSpeed.getValue() <= 0.6f)
-                return SlashedWeaponCapabilities.HEAVY;
+                return SlashedWeaponTypes.HEAVY;
             if (attackSpeed.getValue() <= 1f && item instanceof ProjectileItem)
-                return SlashedWeaponCapabilities.SPEAR;
-            return SlashedWeaponCapabilities.BASIC;
+                return SlashedWeaponTypes.SPEAR;
+            return SlashedWeaponTypes.BASIC;
         }
 
         // Final fallback mappings
         if (item instanceof TieredItem)
-            return SlashedWeaponCapabilities.BASIC;
+            return SlashedWeaponTypes.BASIC;
 
         return null;
     }

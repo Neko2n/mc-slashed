@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.util.Ease;
 import net.minecraft.world.entity.HumanoidArm;
@@ -22,7 +22,7 @@ public class FirstPersonChargePoses {
      */
     public static @Nullable FirstPersonChargePose get(final ItemLike item) {
         final SlashedItem_ slashedItem = SlashedItem_.get(item);
-        final @Nullable WeaponCapability heldWeapon = slashedItem.asWeapon();
+        final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
         if (heldWeapon != null && heldWeapon.chargeRequirement() > 0f) {
             return switch (heldWeapon.pose()) {
                 case THRUST -> FirstPersonChargePoses.THRUST;
@@ -33,28 +33,28 @@ public class FirstPersonChargePoses {
     }
 
     public static final FirstPersonChargePose BASIC = (final PoseStack poseStack, final HumanoidArm arm,
-            final float swingCharge, final float specialCharge, final float partialTicks) -> {
+            final float swingCharge, final float heavyCharge, final float partialTicks) -> {
         poseStack.translate(0f, swingCharge * swingCharge * 0.1f, swingCharge * swingCharge * 0.1f);
-        poseStack.translate(0f, specialCharge * specialCharge * 0.05f, specialCharge * specialCharge * 0.05f);
+        poseStack.translate(0f, heavyCharge * heavyCharge * 0.05f, heavyCharge * heavyCharge * 0.05f);
         poseStack.mulPose(Axis.XP.rotationDegrees(swingCharge * swingCharge * 5f));
-        poseStack.mulPose(Axis.XP.rotationDegrees(specialCharge * specialCharge * 2f));
+        poseStack.mulPose(Axis.XP.rotationDegrees(heavyCharge * heavyCharge * 2f));
     };
 
     public static final FirstPersonChargePose THRUST = (final PoseStack poseStack, final HumanoidArm arm,
-            final float swingCharge, final float specialCharge, final float partialTicks) -> {
+            final float swingCharge, final float heavyCharge, final float partialTicks) -> {
         final float f = arm == HumanoidArm.RIGHT ? 1f : -1f;
         final float windup = (float) Ease.inOutSine(swingCharge);
         poseStack.translate(windup * 0.1f * f, windup * -0.075f, windup * 0.25f);
         poseStack.translate(0f, swingCharge * swingCharge * 0.2f, swingCharge * swingCharge * 0.1f);
-        poseStack.translate(0f, specialCharge * specialCharge * 0.05f, specialCharge * specialCharge * 0.05f);
+        poseStack.translate(0f, heavyCharge * heavyCharge * 0.05f, heavyCharge * heavyCharge * 0.05f);
         poseStack.mulPose(Axis.XP.rotationDegrees(windup * -70f));
         poseStack.mulPose(Axis.XP.rotationDegrees(swingCharge * swingCharge * 5f));
-        poseStack.mulPose(Axis.XP.rotationDegrees(specialCharge * specialCharge * 2f));
+        poseStack.mulPose(Axis.XP.rotationDegrees(heavyCharge * heavyCharge * 2f));
     };
 
     @FunctionalInterface
     public static interface FirstPersonChargePose {
         public void applyTransform(final PoseStack poseStack, final HumanoidArm arm,
-                final float swingCharge, final float specialCharge, final float partialTicks);
+                final float swingCharge, final float heavyCharge, final float partialTicks);
     }
 }

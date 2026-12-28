@@ -10,6 +10,7 @@ import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.common.LivingEntityMixin;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedSoundEvents;
 import net.minecraft.SharedConstants;
@@ -58,7 +59,7 @@ public final class SlashedLivingEntity_ {
         final Entity attacker = damageSource.getEntity();
         if (attacker instanceof final Player player) {
             final SlashedItem_ slashedItem = SlashedItem_.get(player.getWeaponItem().getItem());
-            final @Nullable WeaponCapability heldWeapon = slashedItem.asWeapon();
+            final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
             if (heldWeapon == null)
                 return;
             final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
@@ -71,10 +72,10 @@ public final class SlashedLivingEntity_ {
                 return;
             }
 
-            // Scale knockback with your special attack charge
-            final float specialCharge = slashedPlayer.attackCharge.getSpecialCharge(0f);
+            // Scale knockback with your heavy attack charge
+            final float heavyCharge = slashedPlayer.attackCharge.getHeavyCharge(0f);
             final float maxKbModifier = SlashedConfig.HEAVY_KNOCKBACK_SCALE.get().floatValue();
-            float kbModifier = Mth.map(specialCharge, 0f, 1f, 1f, maxKbModifier);
+            float kbModifier = Mth.map(heavyCharge, 0f, 1f, 1f, maxKbModifier);
             kbModifier *= heldWeapon.critCondition().shouldCrit(player, target) ? 2f : 1f;
             cir.setReturnValue(cir.getReturnValue() * kbModifier);
         }
@@ -89,7 +90,7 @@ public final class SlashedLivingEntity_ {
         if (source.getEntity() instanceof final Player player) {
             final @Nullable ItemStack weaponItem = source.getWeaponItem();
             if (weaponItem != null) {
-                final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(weaponItem);
+                final @Nullable WeaponType weapon = SlashedItem_.asWeapon(weaponItem);
                 if (weapon != null && weapon.cooldownRequirement() == 0f) {
                     final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
                     final float minDmgScale = SlashedConfig.HEAT_DAMAGE_SCALE.get().floatValue();
@@ -110,7 +111,7 @@ public final class SlashedLivingEntity_ {
         if (cir.getReturnValue() && this.entity.invulnerableTime == 20) {
             final @Nullable ItemStack usedWeaponItem = source.getWeaponItem();
             if (usedWeaponItem != null) {
-                final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(usedWeaponItem);
+                final @Nullable WeaponType weapon = SlashedItem_.asWeapon(usedWeaponItem);
                 if (weapon != null && weapon.cooldownRequirement() == 0f) {
                     final double attackSpeed;
                     if (source.getEntity() instanceof final LivingEntity attacker) {
@@ -166,7 +167,7 @@ public final class SlashedLivingEntity_ {
         // their attack speed
         if (this.entity instanceof final Player player) {
             final int scaled = Math.max(1, Math.round(player.getCurrentItemAttackStrengthDelay()));
-            final @Nullable WeaponCapability heldWeapon = SlashedItem_.get(stack.getItem())
+            final @Nullable WeaponType heldWeapon = SlashedItem_.get(stack.getItem())
                     .asWeapon();
             if (heldWeapon != null && heldWeapon.pose().isDurationScaled) {
                 return scaled;
@@ -242,16 +243,10 @@ public final class SlashedLivingEntity_ {
                     && SlashedConfig.AXES_DISABLE_BLOCKING.get())
                 return true;
 
-            // Heavy weapons disable blocking
-            final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(weaponItem);
-            if (weapon != null && weapon.chargeRequirement() > 0f) {
-                if (attacker instanceof final Player player) {
-                    if (SlashedConfig.HEAVY_ALWAYS_DISABLES_BLOCK.get()
-                            || weapon.critCondition().shouldCrit(player, attacker))
-                        return true;
-                } else {
-                    return true;
-                }
+            // Weapons with the DISABLE_SHIELD capability disable blocking
+            final @Nullable WeaponType weapon = SlashedItem_.asWeapon(weaponItem);
+            if (weapon != null && weapon.capabilities().contains(WeaponCapability.DISABLE_SHIELD)) {
+                return true;
             }
         }
 

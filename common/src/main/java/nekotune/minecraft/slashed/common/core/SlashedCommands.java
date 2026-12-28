@@ -6,7 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -22,7 +22,7 @@ public final class SlashedCommands {
             final CommandSourceStack source = context.getSource();
             final ServerPlayer player = source.getPlayerOrException();
             final SlashedItem_ slashedItem = SlashedItem_.get(player.getMainHandItem().getItem());
-            final WeaponCapability capability = slashedItem.asWeapon();
+            final WeaponType capability = slashedItem.asWeapon();
             source.sendSuccess(() -> Component.literal("Held weapon type: " + capability), false);
             return Command.SINGLE_SUCCESS;
         }

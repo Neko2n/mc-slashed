@@ -8,7 +8,7 @@ import com.mojang.math.Axis;
 import nekotune.minecraft.slashed.common.util.Ease;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.content.registry.tags.SlashedItemTags;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -27,7 +27,7 @@ public interface FirstPersonSwingPoses {
         final boolean scoops = SlashedConfig.TOGGLE_SCOOP_ANIMATION.get()
                 && item.asItem().getDefaultInstance().is(SlashedItemTags.UPWARDS_KNOCKBACK);
         final SlashedItem_ slashedItem = SlashedItem_.get(item);
-        final @Nullable WeaponCapability heldWeapon = slashedItem.asWeapon();
+        final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
         if (heldWeapon != null) {
             return switch (heldWeapon.pose()) {
                 case SLASH -> heldWeapon.cooldownRequirement() > 0f

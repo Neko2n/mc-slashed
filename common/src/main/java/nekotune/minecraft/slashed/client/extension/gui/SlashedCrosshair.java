@@ -15,7 +15,7 @@ import nekotune.minecraft.slashed.client.extension.gui.SlashedCrosshair.Crosshai
 import nekotune.minecraft.slashed.client.extension.gui.SlashedCrosshair.CrosshairSprites.BlockIndicatorSprites;
 import nekotune.minecraft.slashed.client.logic.player.MiningLogic;
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand.Swing;
@@ -175,10 +175,10 @@ public class SlashedCrosshair {
                 slashedPlayer.offhand.getSwingRecovery(partialTicks));
         final float attackStrengthScale = Math.min(equipProgress, attackRecovery);
         final float swingCharge = slashedPlayer.attackCharge.getSwingCharge(partialTicks);
-        final float specialCharge = slashedPlayer.attackCharge.getSpecialCharge(partialTicks);
+        final float heavyCharge = slashedPlayer.attackCharge.getHeavyCharge(partialTicks);
         final ItemStack mainhandStack = slashedPlayer.mainhand.getItemInHand();
         final Item mainhandItem = mainhandStack.getItem();
-        final @Nullable WeaponCapability mainhandWeapon = SlashedItem_.get(mainhandItem).asWeapon();
+        final @Nullable WeaponType mainhandWeapon = SlashedItem_.get(mainhandItem).asWeapon();
         final boolean spamMode;
         final boolean chargeRequired;
         if (mainhandWeapon != null) {
@@ -264,7 +264,7 @@ public class SlashedCrosshair {
                 || equipProgress < 1f
                 || (spamMode && flashIntensity > 0f)
                 || (chargeRequired && swingCharge > 0f)
-                || specialCharge > 0f;
+                || heavyCharge > 0f;
         if (isRendered) {
             final float fillAmount;
             if (spamMode) {
@@ -281,7 +281,7 @@ public class SlashedCrosshair {
             // Attack charge
             final float outlineAmount;
             if (slashedPlayer.attackCharge.shouldSwing()) {
-                outlineAmount = specialCharge * specialCharge * specialCharge;
+                outlineAmount = heavyCharge * heavyCharge * heavyCharge;
             } else {
                 outlineAmount = 0f;
             }

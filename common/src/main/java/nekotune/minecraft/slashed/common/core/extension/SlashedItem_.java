@@ -10,6 +10,7 @@ import nekotune.minecraft.slashed.mixin.minecraft.common.ItemMixin;
 import nekotune.minecraft.platform_api.api.Platform;
 import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.network.payload.MappingsBroadcastPayload;
 import nekotune.minecraft.slashed.common.server.SlashedServer;
 import net.minecraft.core.Holder;
@@ -29,7 +30,7 @@ import net.minecraft.world.level.ItemLike;
 @ParametersAreNonnullByDefault
 public final class SlashedItem_ {
 
-    private static IdentityHashMap<Item, ResourceKey<WeaponCapability>> weaponCapabilityMappings = new IdentityHashMap<>();
+    private static IdentityHashMap<Item, ResourceKey<WeaponType>> weaponTypeMappings = new IdentityHashMap<>();
 
     /**
      * Returns the extension associated with the given item.
@@ -46,31 +47,31 @@ public final class SlashedItem_ {
         return get(item.getItem());
     }
 
-    public static @Nullable WeaponCapability asWeapon(final ItemLike item) {
+    public static @Nullable WeaponType asWeapon(final ItemLike item) {
         return get(item).asWeapon();
     }
 
-    public static @Nullable WeaponCapability asWeapon(final ItemStack item) {
+    public static @Nullable WeaponType asWeapon(final ItemStack item) {
         return asWeapon(item.getItem());
     }
 
     /**
-     * Adds mappings of items to their weapon capabilities.
+     * Adds mappings of items to their weapon types.
      * 
-     * @param mappings Map of items to WeaponCapability objects
+     * @param mappings Map of items to {@link WeaponType} objects
      */
-    public static void setMappings(final Map<Item, ResourceKey<WeaponCapability>> mappings,
+    public static void setMappings(final Map<Item, ResourceKey<WeaponType>> mappings,
             final HolderLookup.Provider registries) {
-        final var lookup = registries.lookupOrThrow(WeaponCapability.DYNAMIC_REGISTRY_KEY);
+        final var lookup = registries.lookupOrThrow(WeaponType.DYNAMIC_REGISTRY_KEY);
         for (final Item item : BuiltInRegistries.ITEM) {
-            final @Nullable ResourceKey<WeaponCapability> key = mappings.get(item);
-            final @Nullable WeaponCapability capability = key == null ? null
+            final @Nullable ResourceKey<WeaponType> key = mappings.get(item);
+            final @Nullable WeaponType capability = key == null ? null
                     : lookup.get(key).map(Holder::value).orElse(null);
             if (key != null && capability == null)
                 Slashed.LOG.warn("Unknown weapon type \"{}\" for item {}", key.location(), item);
-            SlashedItem_.get(item).weaponCapability = capability;
+            SlashedItem_.get(item).weaponType = capability;
         }
-        weaponCapabilityMappings = new IdentityHashMap<>(mappings);
+        weaponTypeMappings = new IdentityHashMap<>(mappings);
     }
 
     /**
@@ -80,31 +81,31 @@ public final class SlashedItem_ {
      * @see SlashedServer#init()
      */
     public static void syncToClient(final ServerPlayer player) {
-        final MappingsBroadcastPayload payload = new MappingsBroadcastPayload(weaponCapabilityMappings);
+        final MappingsBroadcastPayload payload = new MappingsBroadcastPayload(weaponTypeMappings);
         Platform.get().network().sendToClient(player, payload);
     }
 
     public final Item item;
-    private @Nullable WeaponCapability weaponCapability = null;
+    private @Nullable WeaponType weaponType = null;
 
     public SlashedItem_(final Item item) {
         this.item = item;
     }
 
     /**
-     * @return The item's weapon capability, or null if it is not a weapon.
+     * @return The item's weapon type, or null if it is not a weapon.
      */
-    public @Nullable WeaponCapability asWeapon() {
-        return this.weaponCapability == null
+    public @Nullable WeaponType asWeapon() {
+        return this.weaponType == null
                 ? null // TODO defaultWeaponType config option
-                : this.weaponCapability;
+                : this.weaponType;
     }
 
     /**
      * @return True if the item is a weapon that can block, false otherwise.
      */
     public boolean canBlock() {
-        final @Nullable WeaponCapability weapon = this.asWeapon();
-        return weapon != null && weapon.hasBlockingCapability();
+        final @Nullable WeaponType weapon = this.asWeapon();
+        return weapon != null && weapon.capabilities().contains(WeaponCapability.BLOCK);
     }
 }

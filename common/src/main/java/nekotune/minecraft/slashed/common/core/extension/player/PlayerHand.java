@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import nekotune.minecraft.slashed.client.extension.model.hand.SlashedItemInHandRenderer_;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItemStack_;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.network.payload.SwingBroadcastPayload;
@@ -97,7 +98,7 @@ public final class PlayerHand {
      */
     public float getCurrentItemAttackStrengthDelay() {
         final ItemStack heldItem = this.slashedPlayer.player.getItemInHand(this.interactionHand);
-        final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(heldItem);
+        final @Nullable WeaponType weapon = SlashedItem_.asWeapon(heldItem);
         if (weapon != null && weapon.cooldownRequirement() == 0f)
             return Float.MIN_NORMAL;
         return (float) (1f / this.getAttributeValue(Attributes.ATTACK_SPEED) * 20f);
@@ -169,7 +170,7 @@ public final class PlayerHand {
 
         if (target instanceof LivingEntity) {
             final SlashedItem_ slashedItem = SlashedItem_.get(player.getWeaponItem().getItem());
-            final @Nullable WeaponCapability heldWeapon = slashedItem
+            final @Nullable WeaponType heldWeapon = slashedItem
                     .asWeapon();
             if (heldWeapon != null) {
 
@@ -209,7 +210,7 @@ public final class PlayerHand {
             return false;
 
         if (swingType == Swing.Type.ATTACK) {
-            final @Nullable WeaponCapability heldWeapon = SlashedItem_.asWeapon(this.getItemInHand());
+            final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(this.getItemInHand());
             if (!this.isOffhand()
                     && heldWeapon != null
                     && heldWeapon.chargeRequirement() > 0f
@@ -224,7 +225,7 @@ public final class PlayerHand {
 
         final ItemStack heldItem = this.getItemInHand();
         final SlashedItem_ slashedItem = SlashedItem_.get(heldItem.getItem());
-        final @Nullable WeaponCapability heldWeapon = slashedItem.asWeapon();
+        final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
 
         final boolean isSpamAttack = heldWeapon != null
                 && heldWeapon.cooldownRequirement() == 0f
@@ -240,7 +241,7 @@ public final class PlayerHand {
         if (this.isOffhand()) {
             if (!this.slashedPlayer.isOffhandEnabled())
                 return false;
-            if (heldWeapon == null || !heldWeapon.dualWield())
+            if (heldWeapon == null || !heldWeapon.capabilities().contains(WeaponCapability.DUAL_WIELD))
                 return false;
             if (swingType != Swing.Type.ATTACK)
                 return false;
@@ -301,7 +302,7 @@ public final class PlayerHand {
             final boolean isSameItem = SlashedItemStack_
                     .sameItemIgnoreDurability(this.lastSwingItem, swingItem);
             final boolean isSameHand = this.slashedPlayer.lastSwingHand() == this;
-            final @Nullable WeaponCapability weapon = SlashedItem_.asWeapon(swingItem);
+            final @Nullable WeaponType weapon = SlashedItem_.asWeapon(swingItem);
             final boolean isSpamWeapon = weapon != null
                     && weapon.cooldownRequirement() == 0f;
             isFlippedDirection = this.ticksSinceLastSwing <= 5
@@ -312,7 +313,7 @@ public final class PlayerHand {
         }
 
         float duration = 6f;
-        final @Nullable WeaponCapability weapon = SlashedItem_.get(swingItem.getItem()).asWeapon();
+        final @Nullable WeaponType weapon = SlashedItem_.get(swingItem.getItem()).asWeapon();
         if (weapon != null && weapon.pose().isDurationScaled)
             duration = this.getCurrentItemAttackStrengthDelay();
         this.activeSwing = new Swing(swingItem, this.interactionHand, swingType, duration, this.activeSwing);
@@ -332,7 +333,7 @@ public final class PlayerHand {
 
         final ItemStack heldItem = player.getItemInHand(this.interactionHand);
         final SlashedItem_ slashedItem = SlashedItem_.get(heldItem.getItem());
-        final @Nullable WeaponCapability heldWeapon = slashedItem.asWeapon();
+        final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
         if (heldWeapon != null
                 && this.swingFXCooldownTicks == 0) {
             heldWeapon.effects().swing()

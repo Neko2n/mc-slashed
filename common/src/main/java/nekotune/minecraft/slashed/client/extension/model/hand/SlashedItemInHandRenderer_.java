@@ -16,7 +16,7 @@ import nekotune.minecraft.slashed.client.extension.model.hand.poses.FirstPersonS
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.client.ItemInHandRendererMixin;
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
@@ -98,7 +98,7 @@ public final class SlashedItemInHandRenderer_ {
 
         // Only apply the custom renderer to weapons
         final SlashedItem_ slashedItem = SlashedItem_.get(stack.getItem());
-        final @Nullable WeaponCapability weapon = slashedItem.asWeapon();
+        final @Nullable WeaponType weapon = slashedItem.asWeapon();
         if (weapon == null)
             return;
 
@@ -126,14 +126,14 @@ public final class SlashedItemInHandRenderer_ {
         attackRecovery *= attackRecovery * attackRecovery;
         final @Nullable PlayerHand.Swing swing = playerHand.getActiveSwing();
         final float swingCharge = slashedPlayer.attackCharge.getSwingCharge(partialTicks);
-        final float specialCharge = slashedPlayer.attackCharge.getSpecialCharge(partialTicks);
+        final float heavyCharge = slashedPlayer.attackCharge.getHeavyCharge(partialTicks);
         if (swing != null) {
             final float swingProgress = swing.getAnimationProgress(partialTicks);
             swingTransform = this.getItemArmSwingTransform(stack, arm, swingProgress, partialTicks);
             attackRecovery = Mth.map(swingProgress, 0f, 1f, 1f, attackRecovery);
         }
-        if (swingCharge > 0f || specialCharge > 0f) {
-            chargeTransform = getItemArmChargeTransform(stack, arm, swingCharge, specialCharge, partialTicks);
+        if (swingCharge > 0f || heavyCharge > 0f) {
+            chargeTransform = getItemArmChargeTransform(stack, arm, swingCharge, heavyCharge, partialTicks);
         }
 
         attackRecovery = Mth.map(equippedProgress, 0f, 1f, attackRecovery, 1f);
@@ -188,7 +188,7 @@ public final class SlashedItemInHandRenderer_ {
     protected Matrix4f getItemArmRecoverTransform(final ItemStack stack,
             final HumanoidArm arm, final float attackStrength) {
         final SlashedItem_ slashedItem = SlashedItem_.get(stack.getItem());
-        final @Nullable WeaponCapability weapon = slashedItem.asWeapon();
+        final @Nullable WeaponType weapon = slashedItem.asWeapon();
         if (weapon == null
                 || weapon.chargeRequirement() > 0f
                 || weapon.pose().isDurationScaled)
@@ -262,19 +262,19 @@ public final class SlashedItemInHandRenderer_ {
      * @param stack         The item being held in the given arm
      * @param arm           The arm being posed
      * @param swingCharge   The progress [0-1] of the player's charge to swing
-     * @param specialCharge The progress [0-1] of the player's charge to special
+     * @param heavyCharge The progress [0-1] of the player's charge to special
      *                      attack
      * @param partialTicks  Partial ticks
      * @return The transform to apply to the player's arm.
      */
     protected Matrix4f getItemArmChargeTransform(final ItemStack stack, final HumanoidArm arm,
-            final float swingCharge, final float specialCharge, final float partialTicks) {
+            final float swingCharge, final float heavyCharge, final float partialTicks) {
         final @Nullable FirstPersonChargePose chargeAnimation = FirstPersonChargePoses.get(stack.getItem());
         if (chargeAnimation == null)
             return new Matrix4f();
         final PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
-        chargeAnimation.applyTransform(poseStack, arm, swingCharge, specialCharge, partialTicks);
+        chargeAnimation.applyTransform(poseStack, arm, swingCharge, heavyCharge, partialTicks);
         return poseStack.last().pose();
     }
 }

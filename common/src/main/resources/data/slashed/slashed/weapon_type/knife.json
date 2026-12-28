@@ -8,6 +8,5 @@
     },
     "pose": "slash",
     "destruction_action": "slashed:vanilla",
-    "has_block_capability": false,
-    "dual_wield": true
+    "capabilities": ["dual_wield"]
 }

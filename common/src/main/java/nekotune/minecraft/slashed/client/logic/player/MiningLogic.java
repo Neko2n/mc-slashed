@@ -2,7 +2,7 @@ package nekotune.minecraft.slashed.client.logic.player;
 
 import javax.annotation.Nullable;
 
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
@@ -24,7 +24,7 @@ public final class MiningLogic {
             if (player.isCreative())
                 return true;
             final PlayerHand mainhand = SlashedPlayer_.get(player).mainhand;
-            final @Nullable WeaponCapability weapon = SlashedItem_.get(mainhand.getItemInHand().getItem()).asWeapon();
+            final @Nullable WeaponType weapon = SlashedItem_.get(mainhand.getItemInHand().getItem()).asWeapon();
             if (weapon == null)
                 return true;
             return weapon.vanillaMining();

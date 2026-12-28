@@ -1,0 +1,11 @@
+{
+    "cooldown_requirement": 0.75,
+    "charge_requirement": 0.75,
+    "crit_condition": "slashed:falling",
+    "effects": {
+        "swing": "slashed:heavy"
+    },
+    "pose": "heavy",
+    "destruction_action": "slashed:crater_small",
+    "capabilities": ["block", "heavy_attack", "disable_shield"]
+}

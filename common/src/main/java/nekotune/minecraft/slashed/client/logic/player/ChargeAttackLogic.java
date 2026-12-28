@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import net.minecraft.client.Minecraft;
@@ -21,7 +21,7 @@ public final class ChargeAttackLogic {
         final LocalPlayer player = Objects.requireNonNull(minecraft.player);
         final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
         final boolean isCharging = slashedPlayer.attackCharge.isCharging();
-        final @Nullable WeaponCapability heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
+        final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
         final boolean holdingChargeReqWeapon = heldWeapon != null
                 && heldWeapon.chargeRequirement() > 0f;
         if (!slashedPlayer.attackCharge.canCharge()) {
@@ -38,7 +38,7 @@ public final class ChargeAttackLogic {
             if (lookingAt == null
                     || lookingAt.getType() != HitResult.Type.BLOCK
                     || holdingChargeReqWeapon
-                    || slashedPlayer.attackCharge.shouldSpecialAttack()) {
+                    || slashedPlayer.attackCharge.shouldHeavyAttack()) {
                 if (!isCharging)
                     slashedPlayer.attackCharge.start();
 

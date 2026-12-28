@@ -18,7 +18,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.server.logic.WeaponAssignmentLogic;
 import nekotune.minecraft.platform_api.api.Platform;
@@ -36,18 +36,18 @@ import net.minecraft.world.item.Item;
  * Manages loading weapon data mappings for {@link Slashed}
  */
 @ParametersAreNonnullByDefault
-public final class WeaponDataManager extends SimplePreparableReloadListener<Map<Item, ResourceKey<WeaponCapability>>> {
+public final class WeaponDataManager extends SimplePreparableReloadListener<Map<Item, ResourceKey<WeaponType>>> {
 
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "weapon_data");
     private static final ResourceLocation FILE = ResourceLocation
             .fromNamespaceAndPath(Slashed.MOD_ID, "weapon_overrides.json");
 
-    private static Map<Item, ResourceKey<WeaponCapability>> defaultMappings() {
+    private static Map<Item, ResourceKey<WeaponType>> defaultMappings() {
         if (!SlashedConfig.PROCEDURAL_WEAPON_TYPES.get())
             return Map.of();
-        final HashMap<Item, ResourceKey<WeaponCapability>> mappings = new HashMap<>();
+        final HashMap<Item, ResourceKey<WeaponType>> mappings = new HashMap<>();
         for (final Item item : BuiltInRegistries.ITEM) {
-            final @Nullable ResourceKey<WeaponCapability> type = WeaponAssignmentLogic.apply(item);
+            final @Nullable ResourceKey<WeaponType> type = WeaponAssignmentLogic.apply(item);
             if (type != null) {
                 mappings.put(item, type);
             }
@@ -71,10 +71,10 @@ public final class WeaponDataManager extends SimplePreparableReloadListener<Map<
     }
 
     @Override
-    protected Map<Item, ResourceKey<WeaponCapability>> prepare(final ResourceManager manager,
+    protected Map<Item, ResourceKey<WeaponType>> prepare(final ResourceManager manager,
             final ProfilerFiller profiler) {
         this.hasErrors = false;
-        final Map<Item, ResourceKey<WeaponCapability>> result = new IdentityHashMap<>();
+        final Map<Item, ResourceKey<WeaponType>> result = new IdentityHashMap<>();
         for (final Resource resource : manager.getResourceStack(FILE)) {
             try (BufferedReader reader = resource.openAsReader()) {
                 final JsonElement json = JsonParser.parseReader(reader);
@@ -92,9 +92,9 @@ public final class WeaponDataManager extends SimplePreparableReloadListener<Map<
     }
 
     @Override
-    protected void apply(final Map<Item, ResourceKey<WeaponCapability>> prepared, final ResourceManager manager,
+    protected void apply(final Map<Item, ResourceKey<WeaponType>> prepared, final ResourceManager manager,
             final ProfilerFiller profiler) {
-        final HashMap<Item, ResourceKey<WeaponCapability>> mappings = new HashMap<>(defaultMappings());
+        final HashMap<Item, ResourceKey<WeaponType>> mappings = new HashMap<>(defaultMappings());
         mappings.putAll(prepared);
         SlashedItem_.setMappings(mappings, this.registries);
     }
@@ -103,10 +103,10 @@ public final class WeaponDataManager extends SimplePreparableReloadListener<Map<
      * Data structure for the {@link WeaponDataManager#FILE WeaponCapability
      * overrides JSON file}
      */
-    private static record WeaponTypesData(boolean replace, Map<Item, ResourceKey<WeaponCapability>> values) {
+    private static record WeaponTypesData(boolean replace, Map<Item, ResourceKey<WeaponType>> values) {
 
-        private static final Codec<Map<Item, ResourceKey<WeaponCapability>>> VALUES_CODEC = Codec
-                .unboundedMap(ResourceLocation.CODEC, WeaponCapability.KEY_CODEC)
+        private static final Codec<Map<Item, ResourceKey<WeaponType>>> VALUES_CODEC = Codec
+                .unboundedMap(ResourceLocation.CODEC, WeaponType.KEY_CODEC)
                 .xmap(WeaponTypesData::resolve, WeaponTypesData::unresolve);
 
         public static final Codec<WeaponTypesData> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -114,9 +114,9 @@ public final class WeaponDataManager extends SimplePreparableReloadListener<Map<
                 VALUES_CODEC.fieldOf("values").forGetter(WeaponTypesData::values))
                 .apply(i, WeaponTypesData::new));
 
-        private static Map<Item, ResourceKey<WeaponCapability>> resolve(
-                final Map<ResourceLocation, ResourceKey<WeaponCapability>> raw) {
-            final Map<Item, ResourceKey<WeaponCapability>> resolved = new IdentityHashMap<>();
+        private static Map<Item, ResourceKey<WeaponType>> resolve(
+                final Map<ResourceLocation, ResourceKey<WeaponType>> raw) {
+            final Map<Item, ResourceKey<WeaponType>> resolved = new IdentityHashMap<>();
             raw.forEach((id, type) -> BuiltInRegistries.ITEM.getOptional(id).ifPresentOrElse(
                     item -> resolved.put(item, type),
                     () -> {
@@ -127,9 +127,9 @@ public final class WeaponDataManager extends SimplePreparableReloadListener<Map<
             return resolved;
         }
 
-        private static Map<ResourceLocation, ResourceKey<WeaponCapability>> unresolve(
-                final Map<Item, ResourceKey<WeaponCapability>> values) {
-            final Map<ResourceLocation, ResourceKey<WeaponCapability>> raw = new LinkedHashMap<>();
+        private static Map<ResourceLocation, ResourceKey<WeaponType>> unresolve(
+                final Map<Item, ResourceKey<WeaponType>> values) {
+            final Map<ResourceLocation, ResourceKey<WeaponType>> raw = new LinkedHashMap<>();
             values.forEach((item, type) -> raw.put(BuiltInRegistries.ITEM.getKey(item), type));
             return raw;
         }

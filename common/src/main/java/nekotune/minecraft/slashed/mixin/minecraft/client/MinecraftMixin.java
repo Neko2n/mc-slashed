@@ -20,7 +20,7 @@ import nekotune.minecraft.slashed.client.logic.SlashedClientTickLogic;
 import nekotune.minecraft.slashed.client.logic.player.ChargeAttackLogic;
 import nekotune.minecraft.slashed.client.logic.player.SwingLogic;
 import nekotune.minecraft.slashed.common.SlashedConfig;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand.Swing;
@@ -93,7 +93,7 @@ public abstract class MinecraftMixin {
             return;
         }
 
-        final @Nullable WeaponCapability heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
+        final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
         if (heldWeapon != null && heldWeapon.chargeRequirement() > 0f) {
             if (!this.slashed$releasingChargeAttack)
                 cir.setReturnValue(false);

@@ -11,6 +11,7 @@ import nekotune.minecraft.slashed.mixin.minecraft.client.MinecraftMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.common.PlayerMixin;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItemStack_;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import net.minecraft.SharedConstants;
@@ -28,7 +29,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
 
-// TODO bonus damage and FX for charged/special attacks
+// TODO bonus damage and FX for charged/heavy attacks
 /**
  * Extended logic appended to Player entities.
  * 
@@ -102,10 +103,10 @@ public class SlashedPlayer_ {
 
     public boolean isDualWielding() {
         final Item offhandItem = this.player.getOffhandItem().getItem();
-        final @Nullable WeaponCapability offhandWeapon = SlashedItem_.get(offhandItem).asWeapon();
+        final @Nullable WeaponType offhandWeapon = SlashedItem_.get(offhandItem).asWeapon();
         return this.isOffhandEnabled()
                 && offhandWeapon != null
-                && offhandWeapon.dualWield();
+                && offhandWeapon.capabilities().contains(WeaponCapability.DUAL_WIELD);
     }
 
     public PlayerHand lastSwingHand() {
@@ -202,8 +203,8 @@ public class SlashedPlayer_ {
         final boolean isDualWielding = this.isDualWielding();
         final Item mainhandItem = this.mainhand.getItemInHand().getItem();
         final Item offhandItem = this.offhand.getItemInHand().getItem();
-        final @Nullable WeaponCapability mainhandWeapon = SlashedItem_.get(mainhandItem).asWeapon();
-        final @Nullable WeaponCapability offhandWeapon = SlashedItem_.get(offhandItem).asWeapon();
+        final @Nullable WeaponType mainhandWeapon = SlashedItem_.get(mainhandItem).asWeapon();
+        final @Nullable WeaponType offhandWeapon = SlashedItem_.get(offhandItem).asWeapon();
         final boolean offhandFirst = isDualWielding
                 && mainhandWeapon == offhandWeapon
                 && this.dualWieldFlipTicks > 0;

@@ -7,6 +7,5 @@
     },
     "pose": "whack",
     "destruction_action": "slashed:single_block",
-    "has_block_capability": false,
-    "dual_wield": false
+    "capabilities": ["heavy_attack"]
 }

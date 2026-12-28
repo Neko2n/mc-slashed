@@ -7,6 +7,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 
 import nekotune.minecraft.slashed.datagen.assets.SlashedItemModelProvider;
+import nekotune.minecraft.slashed.datagen.assets.lang.SlashedLanguageProvider$en_us;
 import nekotune.minecraft.slashed.datagen.data.SlashedRecipeProviders;
 import nekotune.minecraft.slashed.datagen.data.SlashedTagProviders;
 import net.minecraft.core.HolderLookup;
@@ -28,6 +29,7 @@ public record DataGenerator(PackOutput packOutput,
     public List<DataProvider> generateClientResources() {
         final List<DataProvider> providers = new ArrayList<>();
         providers.add(new SlashedItemModelProvider(this));
+        providers.add(new SlashedLanguageProvider$en_us(this));
         return providers;
     }
 }

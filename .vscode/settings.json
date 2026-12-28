@@ -1,4 +1,9 @@
 {
+    "[java]": {
+        "editor.detectIndentation": false,
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+    },
     "java.configuration.updateBuildConfiguration": "automatic",
     "java.compile.nullAnalysis.mode": "automatic",
     "java.compile.nullAnalysis.nullable": [
@@ -18,6 +23,7 @@
     ],
     "java.settings.url": ".vscode/jdt.prefs",
     "java.jdt.ls.vmargs": "-Xmx4G -XX:+UseG1GC",
+    "java.import.gradle.java.home": "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.11.10-hotspot",
     "files.watcherExclude": {
         "**/.git/objects/**": true,
         "**/target/**": true,
@@ -277,6 +283,5 @@
             "keyword:java": "#e06c75",
             "modifier:java": "#e06c75"
         }
-    },
-    "java.import.gradle.java.home": "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.11.10-hotspot"
+    }
 }

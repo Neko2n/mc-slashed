@@ -17,7 +17,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.common.SlashedConfig;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
@@ -93,7 +93,7 @@ public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_>
     public void slashed$removeAttackCDForLightWeapons(final CallbackInfoReturnable<Float> cir) {
         final Player player = (Player) (Object) this;
         final float original = cir.getReturnValue();
-        final @Nullable WeaponCapability heldWeapon = SlashedItem_.asWeapon(player.getWeaponItem());
+        final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getWeaponItem());
         if (heldWeapon != null) {
             cir.setReturnValue(Math.max(Float.MIN_NORMAL, original * heldWeapon.cooldownRequirement()));
         }
@@ -103,9 +103,9 @@ public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_>
     private boolean slashed$changeCritCriteria(final boolean defaultCriteria, final Entity target) {
         final Player player = (Player) (Object) this;
         final SlashedItem_ slashedItem = SlashedItem_.get(player.getWeaponItem().getItem());
-        final @Nullable WeaponCapability heldWeapon = slashedItem.asWeapon();
+        final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
         if (heldWeapon == null)
-            return true ? defaultCriteria : false; // TODO canNonWeaponsCrit config option
+            return SlashedConfig.ONLY_WEAPONS_CRIT.get() ? false : defaultCriteria;
         return heldWeapon.critCondition().shouldCrit(player, target);
     }
 

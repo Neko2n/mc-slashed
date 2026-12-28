@@ -8,6 +8,5 @@
     },
     "pose": "slash",
     "destruction_action": "slashed:single_block",
-    "has_block_capability": true,
-    "dual_wield": true
+    "capabilities": ["dual_wield", "block", "heavy_attack"]
 }

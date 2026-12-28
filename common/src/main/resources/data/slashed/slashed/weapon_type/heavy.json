@@ -7,6 +7,5 @@
     },
     "pose": "heavy",
     "destruction_action": "slashed:crater_small",
-    "has_block_capability": false,
-    "dual_wield": false
+    "capabilities": ["heavy_attack", "disable_shield"]
 }

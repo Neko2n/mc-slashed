@@ -4,7 +4,7 @@ import java.util.IdentityHashMap;
 
 import nekotune.minecraft.slashed.client.network.MappingsBroadcastPayloadHandler;
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -22,15 +22,15 @@ import net.minecraft.world.item.Item;
  * @param mappings Map of item registry IDs to their assigned WeaponCapabilities
  * @see MappingsBroadcastPayloadHandler
  */
-public record MappingsBroadcastPayload(IdentityHashMap<Item, ResourceKey<WeaponCapability>> mappings)
+public record MappingsBroadcastPayload(IdentityHashMap<Item, ResourceKey<WeaponType>> mappings)
         implements CustomPacketPayload {
 
     public static final Type<MappingsBroadcastPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "weapon_types"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, MappingsBroadcastPayload> STREAM_CODEC = ByteBufCodecs
-            .map(IdentityHashMap<Item, ResourceKey<WeaponCapability>>::new, ByteBufCodecs.registry(Registries.ITEM),
-                    WeaponCapability.KEY_STREAM_CODEC)
+            .map(IdentityHashMap<Item, ResourceKey<WeaponType>>::new, ByteBufCodecs.registry(Registries.ITEM),
+                    WeaponType.KEY_STREAM_CODEC)
             .map(MappingsBroadcastPayload::new, MappingsBroadcastPayload::mappings);
 
     @Override

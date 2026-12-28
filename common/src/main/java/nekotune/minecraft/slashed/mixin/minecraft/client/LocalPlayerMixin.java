@@ -1,5 +1,7 @@
 package nekotune.minecraft.slashed.mixin.minecraft.client;
 
+import javax.annotation.Nullable;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -7,6 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import nekotune.minecraft.slashed.common.SlashedConfig;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
+import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import net.minecraft.client.player.LocalPlayer;
 
@@ -24,10 +28,13 @@ public abstract class LocalPlayerMixin {
         final LocalPlayer player = (LocalPlayer) (Object) this;
         final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
         if (slashedPlayer.attackCharge.isCharging() && !player.isPassenger()) {
-            final float speed = SlashedConfig.HEAVY_CHARGE_SLOWDOWN.get().floatValue();
+            final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
+            final float speed = heldWeapon != null
+                    ? heldWeapon.chargeSlowdown()
+                    : WeaponType.DEFAULT_CHARGE_SLOWDOWN;
             player.input.leftImpulse *= speed;
             player.input.forwardImpulse *= speed;
-            if (!SlashedConfig.HEAVY_CHARGE_SPRINT.get()) {
+            if (!SlashedConfig.CAN_SPRINT_DURING_CHARGE.get()) {
                 this.sprintTriggerTime = 0;
             }
         }

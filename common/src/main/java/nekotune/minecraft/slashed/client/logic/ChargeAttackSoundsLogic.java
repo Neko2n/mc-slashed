@@ -3,7 +3,7 @@ package nekotune.minecraft.slashed.client.logic;
 import javax.annotation.Nullable;
 
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedSoundEvents;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import net.minecraft.client.Minecraft;
@@ -28,7 +28,7 @@ public final class ChargeAttackSoundsLogic {
             ChargeAttackSoundsLogic.overchargeSoundPlayed = false;
             return;
         }
-        final @Nullable WeaponCapability heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
+        final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
         if (!ChargeAttackSoundsLogic.chargeSoundPlayed
                 && heldWeapon != null
                 && heldWeapon.chargeRequirement() > 0f
@@ -37,8 +37,7 @@ public final class ChargeAttackSoundsLogic {
             ChargeAttackSoundsLogic.chargeSoundPlayed = true;
         }
         if (!ChargeAttackSoundsLogic.overchargeSoundPlayed
-                // TODO config toggle for special attacks
-                && slashedPlayer.attackCharge.shouldSpecialAttack()) {
+                && slashedPlayer.attackCharge.shouldHeavyAttack()) {
             player.playSound(SlashedSoundEvents.HEAVY_CHARGE_CRIT.get(), 1f, 1f);
             ChargeAttackSoundsLogic.overchargeSoundPlayed = true;
         }
