@@ -1,5 +1,6 @@
 plugins {
     id 'multiloader-common'
+    id 'eclipse'
 }
 
 configurations {
@@ -41,4 +42,14 @@ tasks.named('sourcesJar', Jar) {
     from(configurations.commonJava)
     dependsOn(configurations.commonResources)
     from(configurations.commonResources) { exclude '.cache', '.cache/**' }
+}
+
+// Gradle's Eclipse model omits the dependency on :common, so the VS Code Java extension
+// can't resolve common classes. Add it explicitly. This has no effect on actual builds.
+eclipse.classpath.file.whenMerged { classpath ->
+    if (!classpath.entries.any { it.kind == 'src' && it.path == '/common' }) {
+        def common = new org.gradle.plugins.ide.eclipse.model.ProjectDependency('/common')
+        common.entryAttributes['gradle_used_by_scope'] = 'main,test'
+        classpath.entries << common
+    }
 }
