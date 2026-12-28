@@ -13,6 +13,9 @@ public final class SlashedDependencies {
     public static final ModDependency SPEAR_FISHING = new ModDependency(
             "spearfishing", Set.of(Loader.FABRIC, Loader.NEOFORGE));
 
+    public static final ModDependency RELIABLE_GLIDERS = new ModDependency(
+            "reliable_gliders", Set.of(Loader.FABRIC, Loader.NEOFORGE));
+
     private SlashedDependencies() {
     }
 }

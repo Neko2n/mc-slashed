@@ -4,12 +4,14 @@ import javax.annotation.Nullable;
 
 import nekotune.minecraft.slashed.client.extension.model.hand.SlashedItemInHandRenderer_;
 import nekotune.minecraft.slashed.common.SlashedConfig;
+import nekotune.minecraft.slashed.common.SlashedDependencies;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItemStack_;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.network.payload.SwingBroadcastPayload;
 import nekotune.minecraft.slashed.common.core.network.payload.SwingPayload;
+import nekotune.minecraft.slashed.common.integration.reliablegliders.SlashedReliableGlidersIntegration;
 import nekotune.minecraft.platform_api.api.Platform;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Holder;
@@ -189,12 +191,25 @@ public final class PlayerHand {
     }
 
     /**
+     * @return Whether this hand can be used
+     */
+    public boolean canUseHand() {
+        if (SlashedDependencies.RELIABLE_GLIDERS.isLoaded()) {
+            if (!SlashedReliableGlidersIntegration
+                    .canUseHand(this.slashedPlayer.player, this.interactionHand))
+                return false;
+        }
+        return true;
+    }
+
+    /**
      * Checks if the hand can swing.
      * 
      * @return Whether the hand can swing
      */
     public boolean canSwing() {
-        if (!this.isSwingRecovered())
+        if (!this.isSwingRecovered()
+                || !this.canUseHand())
             return false;
         return true;
     }

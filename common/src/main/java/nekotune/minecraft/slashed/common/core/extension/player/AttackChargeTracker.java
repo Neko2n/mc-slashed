@@ -178,6 +178,8 @@ public final class AttackChargeTracker {
         final Player player = this.slashedPlayer.player;
         if (player.isUsingItem() || !player.isAlive())
             return false;
+        if (!this.slashedPlayer.mainhand.canUseHand())
+            return false;
         final SlashedItem_ slashedItem = SlashedItem_.get(player.getMainHandItem().getItem());
         final @Nullable WeaponType weapon = slashedItem.asWeapon();
         if (weapon == null)
