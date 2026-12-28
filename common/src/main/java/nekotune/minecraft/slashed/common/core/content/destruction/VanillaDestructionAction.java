@@ -5,9 +5,10 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import nekotune.minecraft.persistent_destruction.common.core.BlockDestructionData;
-import nekotune.minecraft.persistent_destruction.common.core.content.IDestructionAction;
+import nekotune.minecraft.cracked_api.common.core.BlockDestructionData;
+import nekotune.minecraft.cracked_api.common.core.content.IDestructionAction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 
 /**
@@ -20,13 +21,20 @@ public final class VanillaDestructionAction implements IDestructionAction {
     private static final Collection<BlockDestructionData> EMPTY = List.of();
 
     @Override
-    public Collection<BlockDestructionData> simulate(final BlockPos blockPos, final @Nullable Entity actor) {
+    public Collection<BlockDestructionData> simulate(final BlockPos blockPos,
+            final Direction blockFace, final @Nullable Entity actor) {
         return EMPTY;
     }
 
     @Override
-    public boolean validate(final BlockPos blockPos, final @Nullable Entity actor) {
+    public boolean validate(final BlockPos blockPos, final Direction blockFace,
+            final @Nullable Entity actor) {
         return false;
+    }
+
+    @Override
+    public void post(final BlockPos blockPos, final Direction blockFace,
+            final @Nullable Entity actor, final Collection<BlockDestructionData> destruction) {
     }
 
     @Override

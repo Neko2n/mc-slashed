@@ -23,7 +23,7 @@ repositories {
 
 dependencies {
     jarJar(implementation("com.github.Neko2n.mc-platform-api:platform_api-neoforge-${minecraft_version}:v${platform_api_version}"))
-    jarJar(implementation("com.github.Neko2n.mc-persistent-destruction-api:persistent_destruction-neoforge-${minecraft_version}:v${persistent_destruction_api_version}"))
+    jarJar(implementation("com.github.Neko2n.mc-persistent-destruction-api:cracked_api-neoforge-${minecraft_version}:v${cracked_api_version}"))
 }
 
 neoForge {

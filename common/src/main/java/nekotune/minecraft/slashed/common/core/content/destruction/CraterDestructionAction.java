@@ -3,9 +3,11 @@ package nekotune.minecraft.slashed.common.core.content.destruction;
 import java.util.Collection;
 import java.util.HashSet;
 
-import nekotune.minecraft.persistent_destruction.common.core.BlockDestructionData;
+import nekotune.minecraft.cracked_api.common.core.BlockDestructionData;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
+import nekotune.minecraft.slashed.common.core.logic.destruction.DestructionEffectsLogic;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -23,7 +25,7 @@ public class CraterDestructionAction extends PlayerDestructionAction {
 
     @Override
     protected Collection<BlockDestructionData> simulate(final BlockPos blockPos,
-            final Player player) {
+            final Direction blockFace, final Player player) {
         final Level level = player.level();
         final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
         final int ticksBetweenSwings = Mth.ceil(slashedPlayer.mainhand.getCurrentItemAttackStrengthDelay());
@@ -44,6 +46,12 @@ public class CraterDestructionAction extends PlayerDestructionAction {
                 destruction.add(new BlockDestructionData(pos, damage));
         }
         return destruction;
+    }
+
+    @Override
+    protected void post(final BlockPos blockPos, final Direction blockFace,
+            final Player player, final Collection<BlockDestructionData> destruction) {
+        DestructionEffectsLogic.accept(blockPos, blockFace, player, destruction);
     }
 
     @Override

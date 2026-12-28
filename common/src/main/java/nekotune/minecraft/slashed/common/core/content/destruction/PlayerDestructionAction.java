@@ -5,9 +5,10 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import nekotune.minecraft.persistent_destruction.common.core.BlockDestructionData;
-import nekotune.minecraft.persistent_destruction.common.core.content.IDestructionAction;
+import nekotune.minecraft.cracked_api.common.core.BlockDestructionData;
+import nekotune.minecraft.cracked_api.common.core.content.IDestructionAction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -19,7 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class PlayerDestructionAction implements IDestructionAction {
     
     @Override
-    public boolean validate(final BlockPos blockPos, final @Nullable Entity actor) {
+    public boolean validate(final BlockPos blockPos, final Direction blockFace,
+            final @Nullable Entity actor) {
         if (!(actor instanceof final Player player))
             return false;
         final Level level = player.level();
@@ -41,12 +43,22 @@ public abstract class PlayerDestructionAction implements IDestructionAction {
 
     @Override
     public final Collection<BlockDestructionData> simulate(final BlockPos blockPos,
-            final @Nullable Entity actor) {
+            final Direction blockFace, final @Nullable Entity actor) {
         if (actor instanceof final Player player)
-            return this.simulate(blockPos, player);
+            return this.simulate(blockPos, blockFace, player);
         return List.of();
     }
 
     protected abstract Collection<BlockDestructionData> simulate(final BlockPos blockPos,
-            final Player player);
+            final Direction blockFace, final Player player);
+
+    @Override
+    public void post(final BlockPos blockPos, final Direction blockFace,
+            final @Nullable Entity actor, final Collection<BlockDestructionData> destruction) {
+        if (actor instanceof final Player player)
+            this.post(blockPos, blockFace, player, destruction);
+    }
+
+    protected abstract void post(final BlockPos blockPos, final Direction blockFace,
+            final Player player, final Collection<BlockDestructionData> destruction);
 }

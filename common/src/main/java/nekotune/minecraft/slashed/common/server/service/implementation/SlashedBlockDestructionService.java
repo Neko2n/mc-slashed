@@ -2,8 +2,8 @@ package nekotune.minecraft.slashed.common.server.service.implementation;
 
 import javax.annotation.Nullable;
 
-import nekotune.minecraft.persistent_destruction.common.core.BlockDestructionData;
-import nekotune.minecraft.persistent_destruction.common.server.service.implementation.IntegratedBlockDestructionService;
+import nekotune.minecraft.cracked_api.common.core.BlockDestructionData;
+import nekotune.minecraft.cracked_api.common.server.service.implementation.IntegratedBlockDestructionService;
 import it.unimi.dsi.fastutil.longs.Long2BooleanMap;
 import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 import net.minecraft.SharedConstants;

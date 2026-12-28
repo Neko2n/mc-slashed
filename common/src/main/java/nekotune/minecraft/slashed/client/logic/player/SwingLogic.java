@@ -3,8 +3,8 @@ package nekotune.minecraft.slashed.client.logic.player;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import nekotune.minecraft.persistent_destruction.api.PersistentDestructionClientAPI;
-import nekotune.minecraft.persistent_destruction.mixin.minecraft.client.MinecraftMixin;
+import nekotune.minecraft.cracked_api.api.CrackedClientAPI;
+import nekotune.minecraft.cracked_api.mixin.minecraft.client.MinecraftMixin;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
@@ -35,7 +35,7 @@ public final class SwingLogic {
         final @Nullable WeaponType weapon = SlashedItem_.get(itemInHand).asWeapon();
         if (weapon != null && hit instanceof final BlockHitResult blockHit
                 && !MiningLogic.UseVanillaMining.get()) {
-            PersistentDestructionClientAPI.localPlayerUseDestructionAction(
+            CrackedClientAPI.localPlayerUseDestructionAction(
                     weapon.destructionAction(), blockHit.getBlockPos());
         }
     }

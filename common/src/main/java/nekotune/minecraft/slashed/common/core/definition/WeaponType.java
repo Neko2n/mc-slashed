@@ -8,8 +8,8 @@ import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import nekotune.minecraft.persistent_destruction.api.PersistentDestructionAPI;
-import nekotune.minecraft.persistent_destruction.common.core.content.IDestructionAction;
+import nekotune.minecraft.cracked_api.api.CrackedAPI;
+import nekotune.minecraft.cracked_api.common.core.content.IDestructionAction;
 import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.core.content.SwingPose;
 import nekotune.minecraft.slashed.common.core.content.destruction.VanillaDestructionAction;
@@ -51,7 +51,7 @@ public record WeaponType(
                     .forGetter(WeaponType::effects),
             SwingPose.CODEC.optionalFieldOf("pose", SwingPose.WHACK)
                     .forGetter(WeaponType::pose),
-            PersistentDestructionAPI.Registries.DESTRUCTION_ACTIONS.byNameCodec()
+            CrackedAPI.Registries.DESTRUCTION_ACTIONS.byNameCodec()
                     .optionalFieldOf("destruction_action")
                     .xmap(o -> o.orElseGet(SlashedDestructionActions.VANILLA),
                             a -> Optional.of(a))

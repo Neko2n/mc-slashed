@@ -4,7 +4,7 @@ import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.server.network.SlashedServerNetworkHandler;
 import nekotune.minecraft.slashed.common.server.service.implementation.SlashedBlockDestructionService;
-import nekotune.minecraft.persistent_destruction.api.PersistentDestructionServerAPI;
+import nekotune.minecraft.cracked_api.api.CrackedServerAPI;
 import nekotune.minecraft.platform_api.api.Platform;
 
 public interface SlashedServer {
@@ -22,6 +22,6 @@ public interface SlashedServer {
         });
 
         // Configure the persistent destruction API
-        PersistentDestructionServerAPI.useDestructionService(Slashed.MOD_ID, SlashedBlockDestructionService::new);
+        CrackedServerAPI.useDestructionService(Slashed.MOD_ID, SlashedBlockDestructionService::new);
     }
 }

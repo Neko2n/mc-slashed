@@ -2,8 +2,8 @@ package nekotune.minecraft.slashed.common.core.content.registry;
 
 import java.util.function.Supplier;
 
-import nekotune.minecraft.persistent_destruction.api.PersistentDestructionAPI;
-import nekotune.minecraft.persistent_destruction.common.core.content.IDestructionAction;
+import nekotune.minecraft.cracked_api.api.CrackedAPI;
+import nekotune.minecraft.cracked_api.common.core.content.IDestructionAction;
 import nekotune.minecraft.platform_api.api.Platform;
 import nekotune.minecraft.platform_api.common.core.AbstractRegistryProvider;
 import nekotune.minecraft.slashed.common.Slashed;
@@ -14,7 +14,7 @@ import nekotune.minecraft.slashed.common.core.content.destruction.VanillaDestruc
 public final class SlashedDestructionActions {
 
     public static final AbstractRegistryProvider<IDestructionAction> DESTRUCTION_ACTIONS = Platform.get()
-            .openRegistry(Slashed.MOD_ID, () -> PersistentDestructionAPI.Registries.DESTRUCTION_ACTIONS);
+            .openRegistry(Slashed.MOD_ID, () -> CrackedAPI.Registries.DESTRUCTION_ACTIONS);
 
     public static final Supplier<VanillaDestructionAction> VANILLA = DESTRUCTION_ACTIONS
             .define("vanilla", () -> VanillaDestructionAction.INSTANCE);

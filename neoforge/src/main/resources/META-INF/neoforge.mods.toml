@@ -51,9 +51,9 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
-modId = "persistent_destruction"
+modId = "cracked_api"
 type="required"
-versionRange = "[${persistent_destruction_api_version},)"
+versionRange = "[${cracked_api_version},)"
 ordering = "AFTER"
 side = "BOTH"
 

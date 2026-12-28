@@ -132,7 +132,7 @@ processResources {
             'forge_config_api_port_version': forge_config_api_port_version,
             'modmenu_version'              : modmenu_version,
             'platform_api_version'         : platform_api_version,
-            'persistent_destruction_api_version': persistent_destruction_api_version
+            'cracked_api_version': cracked_api_version
     ]
 
     filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/neoforge.mods.toml', '**/*.mixins.json']) {
