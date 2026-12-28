@@ -20,7 +20,7 @@ import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
-import nekotune.minecraft.slashed.common.core.content.registry.tags.SlashedItemTags;
+import nekotune.minecraft.slashed.common.core.content.data.tags.SlashedItemTags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.common.ItemStackMixin;
 import nekotune.minecraft.slashed.common.SlashedConfig;
-import nekotune.minecraft.slashed.common.core.content.registry.tags.SlashedItemTags;
+import nekotune.minecraft.slashed.common.core.content.data.tags.SlashedItemTags;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;

@@ -1,4 +1,4 @@
-package nekotune.minecraft.slashed.common.core.content.registry.tags;
+package nekotune.minecraft.slashed.common.core.content.data.tags;
 
 import nekotune.minecraft.slashed.common.Slashed;
 import net.minecraft.core.registries.Registries;

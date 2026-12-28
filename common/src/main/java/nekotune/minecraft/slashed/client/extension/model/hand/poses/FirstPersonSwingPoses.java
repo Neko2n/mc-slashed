@@ -7,7 +7,7 @@ import com.mojang.math.Axis;
 
 import nekotune.minecraft.slashed.common.util.Ease;
 import nekotune.minecraft.slashed.common.SlashedConfig;
-import nekotune.minecraft.slashed.common.core.content.registry.tags.SlashedItemTags;
+import nekotune.minecraft.slashed.common.core.content.data.tags.SlashedItemTags;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import net.minecraft.util.Mth;

@@ -1,6 +1,6 @@
 package nekotune.minecraft.slashed.common.core.definition.item;
 
-import nekotune.minecraft.slashed.common.core.content.registry.tags.SlashedBlockTags;
+import nekotune.minecraft.slashed.common.core.content.data.tags.SlashedBlockTags;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Tier;
 
