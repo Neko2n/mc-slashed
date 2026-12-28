@@ -101,11 +101,11 @@ public class SlashParticle extends TextureSheetParticle {
 
     @Override
     public void render(final VertexConsumer buffer, final Camera camera, final float partialTicks) {
-        super.render(buffer, camera, partialTicks);
-        final Quaternionf back = new Quaternionf();
-        this.getFacingCameraMode().setRotation(back, camera, partialTicks);
-        back.rotateY((float) Math.PI);
-        this.renderRotatedQuad(buffer, camera, back, partialTicks);
+        final Quaternionf rotation = new Quaternionf();
+        this.getFacingCameraMode().setRotation(rotation, camera, partialTicks);
+        this.renderRotatedQuad(buffer, camera, rotation, partialTicks);
+        rotation.rotateY((float) Math.PI);
+        this.renderRotatedQuad(buffer, camera, rotation, partialTicks);
     }
 
     @Override
