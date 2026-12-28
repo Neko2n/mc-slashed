@@ -1,5 +1,7 @@
 package nekotune.minecraft.slashed.common.core.extension.player;
 
+import java.util.Set;
+
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -68,6 +70,8 @@ public class SlashedPlayer_ {
     public final PlayerHand mainhand = new PlayerHand(this, InteractionHand.MAIN_HAND);
     public final PlayerHand offhand = new PlayerHand(this, InteractionHand.OFF_HAND);
 
+    private final Set<PlayerHand> hands = Set.of(this.mainhand, this.offhand);
+
     private int dualWieldFlipTicks = 0;
     private @Nullable PlayerHand pendingAttackHand = null;
     private @Nullable PlayerHand attackingHand = null;
@@ -79,6 +83,13 @@ public class SlashedPlayer_ {
         this.blockingState = new BlockingStateTracker(this, synchedData.blockingStrength());
         this.attackHeat = new AttackHeatTracker(this, synchedData.attackHeat());
         this.attackCharge = new AttackChargeTracker(this, synchedData.isCharging());
+    }
+
+    /**
+     * @return The player's hands
+     */
+    public Set<PlayerHand> hands() {
+        return this.hands;
     }
 
     /**
@@ -236,7 +247,7 @@ public class SlashedPlayer_ {
      * @see PlayerMixin#slashed$hookHurtCurrentlyUsedShield
      */
     public void hurtCurrentlyUsedShield(final float damageAmount, final CallbackInfo ci) {
-        final @Nullable ItemStack blockingItem = this.blockingState.getLastBlockingItem();
+        final @Nullable ItemStack blockingItem = this.blockingState.getBlockingItem();
         if (blockingItem == null)
             return;
 

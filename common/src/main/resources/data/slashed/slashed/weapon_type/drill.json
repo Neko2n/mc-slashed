@@ -1,7 +1,11 @@
 {
+    "crit_condition": "slashed:proximity",
     "cooldown_requirement": 0.0,
     "charge_requirement": 0.0,
-    "crit_condition": "slashed:proximity",
+    "move_speed_modifiers": {
+        "attack": 0.8,
+        "dig": 0.4
+    },
     "effects": {
         "swing": "slashed:drill",
         "hit": "slashed:small_cut"

@@ -1,7 +1,13 @@
 {
+    "crit_condition": "slashed:falling",
     "cooldown_requirement": 1.0,
     "charge_requirement": 0.0,
-    "crit_condition": "slashed:falling",
+    "move_speed_modifiers": {
+        "charge": 0.5,
+        "attack": 0.5,
+        "dig": 0.5,
+        "heavy_attack": 0.25
+    },
     "effects": {
         "swing": "slashed:basic"
     },

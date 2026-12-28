@@ -23,9 +23,9 @@ import net.minecraft.resources.ResourceLocation;
 
 public record WeaponType(
         CritCondition critCondition,
-        float chargeRequirement,
         float cooldownRequirement,
-        float chargeSlowdown,
+        float chargeRequirement,
+        MoveSpeedModifiers moveSpeedModifiers,
         AttackEffects effects,
         SwingPose pose,
         IDestructionAction destructionAction,
@@ -38,17 +38,15 @@ public record WeaponType(
     public static final ImmutableSet<WeaponCapability> NO_CAPABILITIES = Sets
             .immutableEnumSet(new HashSet<WeaponCapability>());
 
-    public static final float DEFAULT_CHARGE_SLOWDOWN = 0.5f;
-
     public static final Codec<WeaponType> DIRECT_CODEC = RecordCodecBuilder.create(i -> i.group(
             SlashedRegistries.CRIT_CONDITIONS.byNameCodec().fieldOf("crit_condition")
                     .forGetter(WeaponType::critCondition),
-            Codec.FLOAT.optionalFieldOf("charge_requirement", 0f)
-                    .forGetter(WeaponType::chargeRequirement),
             Codec.FLOAT.optionalFieldOf("cooldown_requirement", 1f)
                     .forGetter(WeaponType::cooldownRequirement),
-            Codec.FLOAT.optionalFieldOf("charge_slowdown", DEFAULT_CHARGE_SLOWDOWN)
-                    .forGetter(WeaponType::chargeSlowdown),
+            Codec.FLOAT.optionalFieldOf("charge_requirement", 0f)
+                    .forGetter(WeaponType::chargeRequirement),
+            MoveSpeedModifiers.CODEC.optionalFieldOf("move_speed_modifiers", MoveSpeedModifiers.NONE)
+                    .forGetter(WeaponType::moveSpeedModifiers),
             AttackEffects.CODEC.optionalFieldOf("effects", AttackEffects.NONE)
                     .forGetter(WeaponType::effects),
             SwingPose.CODEC.optionalFieldOf("pose", SwingPose.WHACK)
@@ -81,5 +79,28 @@ public record WeaponType(
                 SlashedRegistries.HIT_EFFECTS.byNameCodec().optionalFieldOf("hit")
                         .forGetter(AttackEffects::hit))
                 .apply(i, AttackEffects::new));
+    }
+
+    public record MoveSpeedModifiers(
+            float charge,
+            float block,
+            float attack,
+            float heavyAttack,
+            float dig) {
+
+        public static final MoveSpeedModifiers NONE = new MoveSpeedModifiers(1f, 1f, 1f, 1f, 1f);
+
+        public static final Codec<MoveSpeedModifiers> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.FLOAT.optionalFieldOf("charge", NONE.charge())
+                        .forGetter(MoveSpeedModifiers::charge),
+                Codec.FLOAT.optionalFieldOf("block", NONE.block())
+                        .forGetter(MoveSpeedModifiers::block),
+                Codec.FLOAT.optionalFieldOf("attack", NONE.attack())
+                        .forGetter(MoveSpeedModifiers::attack),
+                Codec.FLOAT.optionalFieldOf("heavy_attack", NONE.heavyAttack())
+                        .forGetter(MoveSpeedModifiers::heavyAttack),
+                Codec.FLOAT.optionalFieldOf("dig", NONE.dig())
+                        .forGetter(MoveSpeedModifiers::dig))
+                .apply(i, MoveSpeedModifiers::new));
     }
 }

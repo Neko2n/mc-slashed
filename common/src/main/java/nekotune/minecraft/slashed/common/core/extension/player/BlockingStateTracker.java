@@ -62,7 +62,7 @@ public final class BlockingStateTracker {
      * @return The item the player last used to block, or null if the player isn't
      *         blocking.
      */
-    public @Nullable ItemStack getLastBlockingItem() {
+    public @Nullable ItemStack getBlockingItem() {
         return this.lastBlockItem;
     }
 
