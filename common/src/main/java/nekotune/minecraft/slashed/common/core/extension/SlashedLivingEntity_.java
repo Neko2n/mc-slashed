@@ -64,8 +64,8 @@ public final class SlashedLivingEntity_ {
                 return;
             final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
 
-            // Scale the knockback of LIGHT-type weapons with the player's heat
-            if (heldWeapon.cooldownRequirement() == 0f) {
+            // Heat scales knockback
+            if (heldWeapon.capabilities().contains(WeaponCapability.HEAT)) {
                 final float maxKbModifier = heldWeapon.critCondition().shouldCrit(player, this.entity) ? 1.5f : 1f;
                 final float kbModifier = Mth.map(slashedPlayer.attackHeat.get(), 0f, 1f, 0.5f, maxKbModifier);
                 cir.setReturnValue(cir.getReturnValue() * kbModifier);
@@ -86,12 +86,12 @@ public final class SlashedLivingEntity_ {
      */
     public float modifyHurtAmount(final float amount, final DamageSource source) {
 
-        // Scale the damage of LIGHT-type weapons with the player's heat
+        // Heat scales damage
         if (source.getEntity() instanceof final Player player) {
             final @Nullable ItemStack weaponItem = source.getWeaponItem();
             if (weaponItem != null) {
                 final @Nullable WeaponType weapon = SlashedItem_.asWeapon(weaponItem);
-                if (weapon != null && weapon.cooldownRequirement() == 0f) {
+                if (weapon != null && weapon.capabilities().contains(WeaponCapability.HEAT)) {
                     final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
                     final float minDmgScale = SlashedConfig.HEAT_DAMAGE_SCALE.get().floatValue();
                     return amount * Mth.map(slashedPlayer.attackHeat.get(), 0f, 1f, minDmgScale, 1f);
@@ -107,7 +107,7 @@ public final class SlashedLivingEntity_ {
     public void hurt(final DamageSource source, final float amount,
             final CallbackInfoReturnable<Boolean> cir) {
 
-        // Modify how immunity frames work on LIGHT-type weapons
+        // Modify how immunity frames work on weapons with no attack cooldown
         if (cir.getReturnValue() && this.entity.invulnerableTime == 20) {
             final @Nullable ItemStack usedWeaponItem = source.getWeaponItem();
             if (usedWeaponItem != null) {

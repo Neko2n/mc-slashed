@@ -174,8 +174,8 @@ public final class PlayerHand {
                     .asWeapon();
             if (heldWeapon != null) {
 
-                // Accrue heat when attacking mobs with LIGHT-weapons
-                if (heldWeapon.cooldownRequirement() == 0f) {
+                // Accrue heat when attacking
+                if (heldWeapon.capabilities().contains(WeaponCapability.HEAT)) {
                     float heatGain = SlashedConfig.HEAT_PER_HIT.get().floatValue();
                     if (heldWeapon.critCondition().shouldCrit(player, target))
                         heatGain *= 2f;

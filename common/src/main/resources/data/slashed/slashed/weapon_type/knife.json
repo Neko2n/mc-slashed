@@ -8,5 +8,5 @@
     },
     "pose": "slash",
     "destruction_action": "slashed:vanilla",
-    "capabilities": ["dual_wield"]
+    "capabilities": ["heat", "dual_wield"]
 }

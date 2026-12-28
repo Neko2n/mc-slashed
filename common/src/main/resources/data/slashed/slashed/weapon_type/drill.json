@@ -8,5 +8,5 @@
     },
     "pose": "hold",
     "destruction_action": "slashed:vanilla",
-    "capabilities": []
+    "capabilities": ["heat"]
 }

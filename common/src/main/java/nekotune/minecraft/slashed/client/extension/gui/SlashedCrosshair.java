@@ -15,6 +15,7 @@ import nekotune.minecraft.slashed.client.extension.gui.SlashedCrosshair.Crosshai
 import nekotune.minecraft.slashed.client.extension.gui.SlashedCrosshair.CrosshairSprites.BlockIndicatorSprites;
 import nekotune.minecraft.slashed.client.logic.player.MiningLogic;
 import nekotune.minecraft.slashed.common.Slashed;
+import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
@@ -180,12 +181,15 @@ public class SlashedCrosshair {
         final Item mainhandItem = mainhandStack.getItem();
         final @Nullable WeaponType mainhandWeapon = SlashedItem_.get(mainhandItem).asWeapon();
         final boolean spamMode;
+        final boolean hasHeat;
         final boolean chargeRequired;
         if (mainhandWeapon != null) {
             spamMode = mainhandWeapon.cooldownRequirement() == 0f;
+            hasHeat = mainhandWeapon.capabilities().contains(WeaponCapability.HEAT);
             chargeRequired = mainhandWeapon.chargeRequirement() > 0f;
         } else {
             spamMode = false;
+            hasHeat = false;
             chargeRequired = false;
         }
 
@@ -294,7 +298,7 @@ public class SlashedCrosshair {
             RenderSystem.defaultBlendFunc();
 
             // Apply a color filter to the indicator as the player's heat increases
-            if (spamMode) {
+            if (hasHeat) {
                 guiGraphics.setColor(1f, 0.2f, 0.2f, slashedPlayer.attackHeat.get() * 0.5f);
                 this.blitAttackIndicator(guiGraphics, sprites, fillAmount, outlineAmount,
                         false, false, useMiningIndicator);

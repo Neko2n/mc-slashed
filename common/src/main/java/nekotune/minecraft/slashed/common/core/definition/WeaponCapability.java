@@ -13,7 +13,8 @@ public enum WeaponCapability implements StringRepresentable {
     HEAVY_ATTACK,
     BLOCK,
     DISABLE_SHIELD,
-    DUAL_WIELD;
+    DUAL_WIELD,
+    HEAT;
 
     public static final Codec<WeaponCapability> CODEC = StringRepresentable
             .fromEnum(WeaponCapability::values);
