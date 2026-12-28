@@ -71,7 +71,8 @@ repositories {
 
 dependencies {
     compileOnly 'maven.modrinth:R2OftAxM:XTVZDOol' // Farmer's Delight
-    compileOnly files(rootProject.file('libs/spearfishing-neoforge-1.21.1-1.1.1.jar')) // Spear Fishing
+    compileOnly 'maven.modrinth:twk9G17i:rLtZjDpA' // Spear Fishing
+    compileOnly 'maven.modrinth:pVIWsXir:xMpRGqA5' // Reliable Gliders
 }
 
 // Declare capabilities on the outgoing configurations.
