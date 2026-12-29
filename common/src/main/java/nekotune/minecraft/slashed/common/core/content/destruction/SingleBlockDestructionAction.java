@@ -6,7 +6,6 @@ import java.util.Set;
 import nekotune.minecraft.cracked_api.common.core.BlockDestructionData;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.common.core.logic.destruction.DestructionEffectsLogic;
-import nekotune.minecraft.slashed.common.server.logic.destruction.DestroySupportedBlocksLogic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -44,8 +43,6 @@ public class SingleBlockDestructionAction extends PlayerDestructionAction {
             final Player player, final Level level,
             final Collection<BlockDestructionData> destruction) {
         DestructionEffectsLogic.accept(blockPos, blockFace, player, level, destruction);
-        if (!level.isClientSide())
-            DestroySupportedBlocksLogic.accept(blockPos, blockFace, player, level, destruction);
     }
 
     @Override
