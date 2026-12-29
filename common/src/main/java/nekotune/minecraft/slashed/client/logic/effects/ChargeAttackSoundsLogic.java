@@ -1,4 +1,4 @@
-package nekotune.minecraft.slashed.client.logic;
+package nekotune.minecraft.slashed.client.logic.effects;
 
 import javax.annotation.Nullable;
 

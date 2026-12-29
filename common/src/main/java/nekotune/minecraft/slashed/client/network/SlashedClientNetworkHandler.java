@@ -2,6 +2,7 @@ package nekotune.minecraft.slashed.client.network;
 
 import java.util.function.Consumer;
 
+import nekotune.minecraft.slashed.common.core.network.payload.CrackParticlesBroadcastPayload;
 import nekotune.minecraft.slashed.common.core.network.payload.HitFXBroadcastPayload;
 import nekotune.minecraft.slashed.common.core.network.payload.WeaponTypeMappingsBroadcastPayload;
 import nekotune.minecraft.slashed.common.core.network.payload.SwingBroadcastPayload;
@@ -17,6 +18,7 @@ public final class SlashedClientNetworkHandler {
         network.handle$S2C(WeaponTypeMappingsBroadcastPayload.TYPE, new WeaponTypeMappingsBroadcastPayloadHandler());
         network.handle$S2C(SwingBroadcastPayload.TYPE, new SwingBroadcastPayloadHandler());
         network.handle$S2C(HitFXBroadcastPayload.TYPE, new HitFXBroadcastPayloadHandler());
+        network.handle$S2C(CrackParticlesBroadcastPayload.TYPE, new CrackParticlesBroadcastPayloadHandler());
     }
 
     private SlashedClientNetworkHandler() {

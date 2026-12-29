@@ -3,6 +3,7 @@ package nekotune.minecraft.slashed.client;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
+import nekotune.minecraft.slashed.client.bridge.ClientBridgeHandlers;
 import nekotune.minecraft.slashed.client.definition.ArmPoseAnimationsReloadListener;
 import nekotune.minecraft.slashed.client.definition.SlashParticle;
 import nekotune.minecraft.slashed.client.definition.WeaponTypeModelsReloadListener;
@@ -23,10 +24,10 @@ public final class SlashedClient {
     public static void init() {
         SlashedClientNetworkHandler.registerPayloadHandlers();
 
-        // Register particle providers
         ClientPlatform.get().events().subscribe(SlashedClient::registerParticleProviders);
-
         ClientPlatform.get().events().subscribe(SlashedClient::registerClientReloadListeners);
+
+        ClientBridgeHandlers.subscribeAll();
 
         MOD_LOADED.complete(null);
     }

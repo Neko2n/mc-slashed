@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import nekotune.minecraft.slashed.client.logic.FieldOfViewModifierLogic;
+import nekotune.minecraft.slashed.client.logic.effects.FieldOfViewModifierLogic;
 import net.minecraft.client.player.AbstractClientPlayer;
 
 @Mixin(value = AbstractClientPlayer.class)
