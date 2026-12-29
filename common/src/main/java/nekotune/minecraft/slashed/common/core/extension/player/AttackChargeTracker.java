@@ -189,8 +189,10 @@ public final class AttackChargeTracker {
                 : SlashedConfig.NETWORK_LENIENCY.get().floatValue();
         final float swingRecovery = this.slashedPlayer.mainhand.getSwingRecovery(leniency);
         final float equipProgress = this.slashedPlayer.mainhand.getEquipProgress(leniency);
+        final boolean canHeavyAttack = weapon.capabilities().contains(WeaponCapability.HEAVY_ATTACK);
         return swingRecovery >= 0.5f
                 && (weapon.chargeRequirement() == 0f || swingRecovery >= 0.8f)
+                && (weapon.chargeRequirement() > 0f || canHeavyAttack)
                 && (equipProgress >= 0.8f || SlashedConfig.CAN_CHARGE_DURING_EQUIP.get());
     }
 
