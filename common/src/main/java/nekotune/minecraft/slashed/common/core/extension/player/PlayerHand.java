@@ -38,6 +38,7 @@ public final class PlayerHand {
     private float swingRecovery = 1f;
     private ItemStack lastHeldItem = ItemStack.EMPTY;
     private @Nullable Swing activeSwing = null;
+    private @Nullable Swing lastSwing = null;
     private Swing.Type lastSwingType = Swing.Type.ATTACK;
     private ItemStack lastSwingItem = ItemStack.EMPTY;
     private long ticksSinceLastSwing = 0;
@@ -63,7 +64,7 @@ public final class PlayerHand {
             this.swingRecovery = this.getSwingRecovery(1f);
         }
 
-        final @Nullable Swing swing = this.getActiveSwing();
+        final @Nullable Swing swing = this.getLastSwing();
         if (swing != null) {
             swing.tick();
             if (swing.getProgress(0f) >= 1f) {
@@ -329,11 +330,15 @@ public final class PlayerHand {
 
         float duration = 6f;
         final @Nullable WeaponType weapon = SlashedItem_.get(swingItem.getItem()).asWeapon();
-        if (weapon != null)
+        if (weapon != null && (swingType != Swing.Type.DIG || !weapon.vanillaMining())) {
             duration = this.getCurrentItemAttackStrengthDelay();
+        }
         final boolean isHeavy = this.slashedPlayer.attackCharge.shouldHeavyAttack();
-        this.activeSwing = new Swing(swingItem, this.interactionHand, swingType, duration,
+        final Swing swing = new Swing(swingItem, this.interactionHand, swingType, duration,
                 isHeavy, this.activeSwing);
+        if (duration > 0f)
+            this.activeSwing = swing;
+        this.lastSwing = swing;
         this.slashedPlayer.attackCharge.consume();
 
         if (swingType == Swing.Type.ATTACK) {
@@ -375,10 +380,19 @@ public final class PlayerHand {
         return this.activeSwing;
     }
 
+    /**
+     * Gets the last swing this hand executed.
+     * 
+     * @return The last swing, or null if the hand has never swung.
+     */
+    public @Nullable Swing getLastSwing() {
+        return this.lastSwing;
+    }
+
     public final class Swing {
 
-        final ItemStack swingItem;
-        final InteractionHand hand;
+        public final ItemStack swingItem;
+        public final InteractionHand hand;
         public final Swing.Type swingType;
         public final float durationTicks;
         public final boolean isHeavy;
@@ -415,7 +429,7 @@ public final class PlayerHand {
          * 
          * @param partialTicks  Offset in partial ticks to read the progress at
          * @param durationTicks The duration of the animation in partial ticks
-         * @return The progress value of the swing animation, in the range of [0, 1)
+         * @return The progress value of the swing animation, in the range of [0, 1]
          * @see SlashedItemInHandRenderer_
          * @implNote Accounts for interrupted swings, lerping between them
          */

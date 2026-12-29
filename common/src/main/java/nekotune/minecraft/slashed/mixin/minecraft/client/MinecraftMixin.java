@@ -135,10 +135,11 @@ public abstract class MinecraftMixin {
      */
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void slashed$chargeHeavyAttack(final boolean isHeld, final CallbackInfo ci) {
-        ClientChargeAttackLogic.accept(isHeld, ci, () -> {
+        ClientChargeAttackLogic.accept(isHeld, ci, this::startAttack, () -> {
             this.slashed$releasingChargeAttack = true;
-            this.startAttack();
+            final boolean success = this.startAttack();
             this.slashed$releasingChargeAttack = false;
+            return success;
         });
     }
 

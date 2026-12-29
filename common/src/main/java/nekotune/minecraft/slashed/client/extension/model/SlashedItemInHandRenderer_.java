@@ -64,6 +64,7 @@ public final class SlashedItemInHandRenderer_ {
     public final Minecraft minecraft;
     public final EntityRenderDispatcher entityRenderDispatcher;
     public final ItemRenderer itemRenderer;
+
     private float weakBlockTicks = 0f;
 
     /**
@@ -131,10 +132,10 @@ public final class SlashedItemInHandRenderer_ {
 
         float attackRecovery = playerHand.getSwingRecovery(partialTicks);
         attackRecovery *= attackRecovery * attackRecovery;
-        final @Nullable PlayerHand.Swing swing = playerHand.getActiveSwing();
         final float swingCharge = slashedPlayer.attackCharge.getSwingCharge(partialTicks);
         final float heavyCharge = slashedPlayer.attackCharge.getHeavyCharge(partialTicks);
-        if (swing != null) {
+        final @Nullable PlayerHand.Swing swing = playerHand.getLastSwing();
+        if (swing != null && ItemStack.isSameItem(swing.swingItem, stack)) {
             final @Nullable SwingPoseAnimation swingAnimationModel = this
                     .getItemArmSwingAnimationModel(stack, swing, partialTicks);
             if (swingAnimationModel != null) {
@@ -143,13 +144,15 @@ public final class SlashedItemInHandRenderer_ {
                     final float durationTicks = swingAnimationModel.lengthForSwing(swing)
                             * SharedConstants.TICKS_PER_SECOND;
                     final float t = swing.getAnimationProgress(partialTicks, durationTicks);
-                    final PoseStack p = new PoseStack();
-                    p.pushPose();
-                    swingAnimation.get().applyTransform(p, arm, t, partialTicks);
-                    swingTransform = p.last().pose();
-                    attackRecovery = swingAnimationModel.showRecovery()
-                            ? Mth.map(t, 0f, 1f, 1f, attackRecovery)
-                            : 1f;
+                    if (t < 1f) {
+                        final PoseStack p = new PoseStack();
+                        p.pushPose();
+                        swingAnimation.get().applyTransform(p, arm, t, partialTicks);
+                        swingTransform = p.last().pose();
+                        attackRecovery = swingAnimationModel.showRecovery()
+                                ? Mth.map(t, 0f, 1f, 1f, attackRecovery)
+                                : 1f;
+                    }
                 }
             }
         }
@@ -210,8 +213,7 @@ public final class SlashedItemInHandRenderer_ {
             final HumanoidArm arm, final float attackStrength) {
         final SlashedItem_ slashedItem = SlashedItem_.get(stack.getItem());
         final @Nullable WeaponType weapon = slashedItem.asWeapon();
-        // TODO verify if the chargeRequirement() check here is unnecessary
-        if (weapon == null /* || weapon.chargeRequirement() > 0f */)
+        if (weapon == null)
             return NO_TRANSFORM;
         if (stack.is(SlashedItemTags.UPWARDS_KNOCKBACK)) {
             final Matrix4f transform = new Matrix4f();

@@ -33,9 +33,9 @@ public final class ClientSwingLogic {
         // Mining blocks
         final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
         final PlayerHand swingHand = slashedPlayer.lastSwingHand();
-        final @Nullable PlayerHand.Swing activeSwing = swingHand.getActiveSwing();
-        if (activeSwing == null) {
-            Slashed.LOG.error("ClientSwingLogic: Active swing for player hand {} is null; this should never happen.",
+        final @Nullable PlayerHand.Swing swing = swingHand.getLastSwing();
+        if (swing == null) {
+            Slashed.LOG.error("ClientSwingLogic: Swing for player hand {} is null; this should never happen.",
                     swingHand.interactionHand.name());
             return;
         }
@@ -43,7 +43,7 @@ public final class ClientSwingLogic {
         final @Nullable WeaponType weapon = SlashedItem_.get(itemInHand).asWeapon();
         if (weapon != null && hit instanceof final BlockHitResult blockHit
                 && !ClientMiningLogic.UseVanillaMining.get()) {
-            final IDestructionAction destructionAction = activeSwing.isHeavy
+            final IDestructionAction destructionAction = swing.isHeavy
                     ? weapon.destructionActions().heavyAttack()
                     : weapon.destructionActions().attack();
             CrackedClientAPI.localPlayerUseDestructionAction(
