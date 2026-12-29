@@ -6,11 +6,12 @@ import java.util.concurrent.CompletionStage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import nekotune.minecraft.platform_api.api.Platform;
+import nekotune.minecraft.platform_api.common.core.IPlatformEvents.RegisterServerCommandsEvent;
+import nekotune.minecraft.slashed.common.core.SlashedCommands;
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedRegistriesHelper;
 import nekotune.minecraft.slashed.common.core.network.SlashedNetworkRegistry;
-import nekotune.minecraft.slashed.common.core.SlashedCommands;
 import nekotune.minecraft.slashed.common.server.SlashedServer;
-import nekotune.minecraft.platform_api.api.Platform;
 
 public final class Slashed {
     public static final String MOD_ID = "slashed";
@@ -28,10 +29,10 @@ public final class Slashed {
         SlashedRegistriesHelper.registerAll();
         SlashedNetworkRegistry.registerPayloads();
         SlashedServer.init();
-
+        
         // Register commands
-        Platform.get().events().onRegisterCommandsEvent().subscribe(payload -> {
-            SlashedCommands.register(payload.dispatcher(), payload.context());
+        Platform.get().events().subscribe((final RegisterServerCommandsEvent event) -> {
+            SlashedCommands.register(event.dispatcher(), event.context());
         });
 
         MOD_LOADED.complete(null);

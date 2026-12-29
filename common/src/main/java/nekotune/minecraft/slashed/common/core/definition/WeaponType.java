@@ -1,8 +1,13 @@
 package nekotune.minecraft.slashed.common.core.definition;
 
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Optional;
 import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableSet;
@@ -13,11 +18,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import nekotune.minecraft.cracked_api.api.CrackedAPI;
 import nekotune.minecraft.cracked_api.common.core.content.IDestructionAction;
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.common.core.content.SwingPose;
 import nekotune.minecraft.slashed.common.core.content.destruction.VanillaDestructionAction;
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedDestructionActions;
 import nekotune.minecraft.slashed.common.core.content.registry.custom.SlashedRegistries;
+import nekotune.minecraft.slashed.common.core.definition.effect.HitEffect;
+import nekotune.minecraft.slashed.common.core.definition.effect.SwingEffect;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
@@ -29,7 +37,6 @@ public record WeaponType(
         float chargeRequirement,
         MoveSpeedModifiers moveSpeedModifiers,
         AttackEffects effects,
-        SwingPose pose,
         DestructionActions destructionActions,
         ImmutableSet<WeaponCapability> capabilities) {
 
@@ -51,8 +58,6 @@ public record WeaponType(
                     .forGetter(WeaponType::moveSpeedModifiers),
             AttackEffects.CODEC.optionalFieldOf("effects", AttackEffects.NONE)
                     .forGetter(WeaponType::effects),
-            SwingPose.CODEC.optionalFieldOf("pose", SwingPose.WHACK)
-                    .forGetter(WeaponType::pose),
             DestructionActions.CODEC.optionalFieldOf("destruction_actions")
                     .xmap(o -> o.orElseGet(DestructionActions.VANILLA),
                             a -> Optional.of(a))
@@ -65,6 +70,40 @@ public record WeaponType(
 
     public static final StreamCodec<ByteBuf, ResourceKey<WeaponType>> KEY_STREAM_CODEC = ResourceKey
             .streamCodec(DYNAMIC_REGISTRY_KEY);
+
+    public static @Nullable WeaponType fromKey(final ResourceKey<WeaponType> key,
+            final RegistryLookup<WeaponType> lookup) {
+        final @Nullable WeaponType weaponType = key == null ? null
+                : lookup.get(key).map(Holder::value).orElse(null);
+        if (key != null && weaponType == null) {
+            Slashed.LOG.warn("Unknown weapon type \"{}\"", key.location());
+            return null;
+        }
+        return weaponType;
+    }
+
+    private static volatile IdentityHashMap<WeaponType, ResourceKey<WeaponType>> keys = new IdentityHashMap<>();
+
+    public static void setKeys(final Collection<ResourceKey<WeaponType>> keys,
+            final RegistryLookup<WeaponType> lookup) {
+        final IdentityHashMap<WeaponType, ResourceKey<WeaponType>> mappings = new IdentityHashMap<>();
+        for (final ResourceKey<WeaponType> key : keys) {
+            final @Nullable WeaponType weaponType = fromKey(key, lookup);
+            if (weaponType == null)
+                continue;
+            mappings.put(weaponType, key);
+        }
+        WeaponType.keys = mappings;
+    }
+
+    public @Nullable ResourceKey<WeaponType> key() {
+        return keys.get(this);
+    }
+
+    public @Nullable ResourceLocation location() {
+        final @Nullable ResourceKey<WeaponType> key = this.key();
+        return key == null ? null : key.location();
+    }
 
     public boolean vanillaMining() {
         return this.destructionActions().attack() instanceof VanillaDestructionAction;

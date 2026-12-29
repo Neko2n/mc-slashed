@@ -3,8 +3,8 @@ package nekotune.minecraft.slashed.common.core.content.registry.custom;
 import java.util.function.Supplier;
 
 import nekotune.minecraft.slashed.common.core.definition.SlashParticleOptions;
-import nekotune.minecraft.slashed.common.core.definition.SwingEffect;
-import nekotune.minecraft.slashed.common.util.Effect;
+import nekotune.minecraft.slashed.common.core.definition.effect.Effect;
+import nekotune.minecraft.slashed.common.core.definition.effect.SwingEffect;
 import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.platform_api.api.Platform;
 import nekotune.minecraft.platform_api.common.core.AbstractRegistryProvider;

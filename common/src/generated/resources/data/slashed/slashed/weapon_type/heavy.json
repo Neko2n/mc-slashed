@@ -18,6 +18,5 @@
     "charge": 0.5,
     "dig": 0.25,
     "heavy_attack": 0.1
-  },
-  "pose": "heavy"
+  }
 }

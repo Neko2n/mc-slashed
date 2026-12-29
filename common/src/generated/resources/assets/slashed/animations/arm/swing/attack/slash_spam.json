@@ -1,0 +1,191 @@
+{
+  "keyframes": [
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "time": 0.0,
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "easing": {
+        "curve": "circle",
+        "direction": "out"
+      },
+      "rotation": [
+        -68.8,
+        15.1,
+        14.5
+      ],
+      "time": 0.025,
+      "translation": [
+        -3.81,
+        2.67,
+        6.01
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -93.1,
+        22.0,
+        29.7
+      ],
+      "time": 0.05,
+      "translation": [
+        -5.17,
+        3.11,
+        4.99
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -120.4,
+        25.4,
+        53.4
+      ],
+      "time": 0.1,
+      "translation": [
+        -6.7,
+        2.73,
+        1.64
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -136.8,
+        24.6,
+        71.1
+      ],
+      "time": 0.175,
+      "translation": [
+        -7.74,
+        0.96,
+        -1.85
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -139.4,
+        25.9,
+        73.5
+      ],
+      "time": 0.275,
+      "translation": [
+        -7.98,
+        -2.0,
+        -3.59
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -127.0,
+        30.4,
+        56.5
+      ],
+      "time": 0.4,
+      "translation": [
+        -7.32,
+        -5.45,
+        -2.87
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -86.3,
+        22.2,
+        10.8
+      ],
+      "time": 0.6,
+      "translation": [
+        -5.2,
+        -8.95,
+        1.13
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -62.1,
+        4.9,
+        -5.4
+      ],
+      "time": 0.725,
+      "translation": [
+        -3.6,
+        -8.95,
+        2.67
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -35.8,
+        -7.7,
+        -5.6
+      ],
+      "time": 0.85,
+      "translation": [
+        -1.94,
+        -6.41,
+        2.24
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "time": 1.0,
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

@@ -9,14 +9,13 @@ import com.google.common.collect.Sets;
 
 import nekotune.minecraft.cracked_api.common.core.content.IDestructionAction;
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.common.core.content.SwingPose;
 import nekotune.minecraft.slashed.common.core.content.data.SlashedWeaponTypes;
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedDestructionActions;
 import nekotune.minecraft.slashed.common.core.content.registry.custom.SlashedCritConditions;
 import nekotune.minecraft.slashed.common.core.content.registry.custom.SlashedHitEffects;
 import nekotune.minecraft.slashed.common.core.content.registry.custom.SlashedSwingEffects;
-import nekotune.minecraft.slashed.common.core.definition.HitEffect;
-import nekotune.minecraft.slashed.common.core.definition.SwingEffect;
+import nekotune.minecraft.slashed.common.core.definition.effect.HitEffect;
+import nekotune.minecraft.slashed.common.core.definition.effect.SwingEffect;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType.AttackEffects;
@@ -42,7 +41,6 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                 SlashedCritConditions.FALLING.get(), 1f, 0f,
                 new MoveSpeedModifiers(0.5f, 0.5f, 0.5f, 0.25f, 0.5f),
                 effects(SlashedSwingEffects.SLASH, SlashedHitEffects.CUT),
-                SwingPose.SLASH,
                 destructionActions(SlashedDestructionActions.BLOCK, SlashedDestructionActions.BLOCK_HEAVY),
                 capabilities(WeaponCapability.DUAL_WIELD, WeaponCapability.BLOCK, WeaponCapability.HEAVY_ATTACK)));
 
@@ -50,7 +48,6 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                 SlashedCritConditions.FALLING.get(), 1f, 0f,
                 new MoveSpeedModifiers(0.5f, 1f, 0.5f, 0.25f, 0.5f),
                 swingEffect(SlashedSwingEffects.BASIC),
-                SwingPose.WHACK,
                 destructionActions(SlashedDestructionActions.BLOCK, SlashedDestructionActions.BLOCK_HEAVY),
                 capabilities(WeaponCapability.HEAVY_ATTACK)));
 
@@ -58,7 +55,6 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                 SlashedCritConditions.PROXIMITY.get(), 0f, 0f,
                 MoveSpeedModifiers.NONE,
                 effects(SlashedSwingEffects.SMALL_SLASH, SlashedHitEffects.SMALL_CUT),
-                SwingPose.SLASH,
                 DestructionActions.VANILLA.get(),
                 capabilities(WeaponCapability.HEAT, WeaponCapability.DUAL_WIELD));
         context.register(SlashedWeaponTypes.KNIFE, knife);
@@ -68,7 +64,6 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                 SlashedCritConditions.FALLING.get(), 0.75f, 0.75f,
                 new MoveSpeedModifiers(0.5f, 1f, 0.25f, 0.1f, 0.25f),
                 swingEffect(SlashedSwingEffects.HEAVY),
-                SwingPose.HEAVY,
                 destructionActions(SlashedDestructionActions.CRATER, SlashedDestructionActions.CRATER_HEAVY),
                 capabilities(WeaponCapability.HEAVY_ATTACK, WeaponCapability.DISABLE_SHIELD)));
 
@@ -76,7 +71,6 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                 SlashedCritConditions.FALLING.get(), 0.75f, 0.75f,
                 new MoveSpeedModifiers(0.5f, 0.1f, 0.25f, 0.1f, 0.25f),
                 swingEffect(SlashedSwingEffects.HEAVY),
-                SwingPose.HEAVY,
                 destructionActions(SlashedDestructionActions.CRATER, SlashedDestructionActions.CRATER_HEAVY),
                 capabilities(WeaponCapability.BLOCK, WeaponCapability.HEAVY_ATTACK, WeaponCapability.DISABLE_SHIELD)));
 
@@ -84,7 +78,6 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                 SlashedCritConditions.SPRINTING.get(), 0.75f, 0.75f,
                 new MoveSpeedModifiers(0.5f, 1f, 0.25f, 0.1f, 0.25f),
                 effects(SlashedSwingEffects.SPEAR, SlashedHitEffects.SPEAR_STAB),
-                SwingPose.THRUST,
                 destructionActions(SlashedDestructionActions.BLOCK, SlashedDestructionActions.BLOCK_HEAVY),
                 capabilities(WeaponCapability.HEAVY_ATTACK)));
 
@@ -92,7 +85,6 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                 SlashedCritConditions.SPRINTING.get(), 1f, 0f,
                 new MoveSpeedModifiers(0.5f, 1f, 0.5f, 0.25f, 0.5f),
                 effects(SlashedSwingEffects.SPEAR, SlashedHitEffects.SPEAR_STAB),
-                SwingPose.THRUST,
                 destructionActions(SlashedDestructionActions.BLOCK, SlashedDestructionActions.BLOCK_HEAVY),
                 capabilities(WeaponCapability.HEAVY_ATTACK, WeaponCapability.DUAL_WIELD)));
 
@@ -100,7 +92,6 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                 SlashedCritConditions.PROXIMITY.get(), 0f, 0f,
                 new MoveSpeedModifiers(1f, 1f, 0.8f, 1f, 0.4f),
                 effects(SlashedSwingEffects.DRILL, SlashedHitEffects.SMALL_CUT),
-                SwingPose.HOLD,
                 DestructionActions.VANILLA.get(),
                 capabilities(WeaponCapability.HEAT)));
     }

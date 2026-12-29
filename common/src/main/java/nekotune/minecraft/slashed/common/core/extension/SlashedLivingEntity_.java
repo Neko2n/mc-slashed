@@ -163,13 +163,12 @@ public final class SlashedLivingEntity_ {
     public int getCurrentSwingDuration(final int original) {
         final ItemStack stack = this.entity.getMainHandItem();
 
-        // Scale the swing duration (animation) of specific weapons with
-        // their attack speed
+        // Scale the swing duration of weapons with their attack speed
         if (this.entity instanceof final Player player) {
             final int scaled = Math.max(1, Math.round(player.getCurrentItemAttackStrengthDelay()));
             final @Nullable WeaponType heldWeapon = SlashedItem_.get(stack.getItem())
                     .asWeapon();
-            if (heldWeapon != null && heldWeapon.pose().isDurationScaled) {
+            if (heldWeapon != null) {
                 return scaled;
             }
         }

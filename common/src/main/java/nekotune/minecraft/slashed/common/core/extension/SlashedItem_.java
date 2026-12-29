@@ -1,23 +1,17 @@
 package nekotune.minecraft.slashed.common.core.extension;
 
-import java.util.IdentityHashMap;
 import java.util.Map;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.common.ItemMixin;
-import nekotune.minecraft.platform_api.api.Platform;
-import nekotune.minecraft.slashed.common.Slashed;
+import nekotune.minecraft.slashed.common.core.WeaponTypeMappings;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
-import nekotune.minecraft.slashed.common.core.network.payload.MappingsBroadcastPayload;
-import nekotune.minecraft.slashed.common.server.SlashedServer;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -29,8 +23,6 @@ import net.minecraft.world.level.ItemLike;
  */
 @ParametersAreNonnullByDefault
 public final class SlashedItem_ {
-
-    private static IdentityHashMap<Item, ResourceKey<WeaponType>> weaponTypeMappings = new IdentityHashMap<>();
 
     /**
      * Returns the extension associated with the given item.
@@ -61,28 +53,11 @@ public final class SlashedItem_ {
      * @param mappings Map of items to {@link WeaponType} objects
      */
     public static void setMappings(final Map<Item, ResourceKey<WeaponType>> mappings,
-            final HolderLookup.Provider registries) {
-        final var lookup = registries.lookupOrThrow(WeaponType.DYNAMIC_REGISTRY_KEY);
+            final RegistryLookup<WeaponType> lookup) {
         for (final Item item : BuiltInRegistries.ITEM) {
             final @Nullable ResourceKey<WeaponType> key = mappings.get(item);
-            final @Nullable WeaponType capability = key == null ? null
-                    : lookup.get(key).map(Holder::value).orElse(null);
-            if (key != null && capability == null)
-                Slashed.LOG.warn("Unknown weapon type \"{}\" for item {}", key.location(), item);
-            SlashedItem_.get(item).weaponType = capability;
+            SlashedItem_.get(item).weaponType = WeaponType.fromKey(key, lookup);
         }
-        weaponTypeMappings = new IdentityHashMap<>(mappings);
-    }
-
-    /**
-     * Syncs weapon type mappings data to the client.
-     * 
-     * @param player The ServerPlayer to sync data to
-     * @see SlashedServer#init()
-     */
-    public static void syncToClient(final ServerPlayer player) {
-        final MappingsBroadcastPayload payload = new MappingsBroadcastPayload(weaponTypeMappings);
-        Platform.get().network().sendToClient(player, payload);
     }
 
     public final Item item;
@@ -99,6 +74,14 @@ public final class SlashedItem_ {
         return this.weaponType == null
                 ? null // TODO defaultWeaponType config option
                 : this.weaponType;
+    }
+
+    /**
+     * @return The {@link ResourceKey} for the item's weapon type, or null if it is
+     *         not a weapon.
+     */
+    public @Nullable ResourceKey<WeaponType> getWeaponTypeKey() {
+        return WeaponTypeMappings.getLoadedMappings().get(this.item);
     }
 
     /**

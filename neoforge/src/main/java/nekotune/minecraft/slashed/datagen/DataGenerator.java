@@ -8,6 +8,8 @@ import javax.annotation.Nullable;
 
 import nekotune.minecraft.slashed.datagen.assets.SlashedItemModelProvider;
 import nekotune.minecraft.slashed.datagen.assets.lang.SlashedLanguageProvider$en_us;
+import nekotune.minecraft.slashed.datagen.assets.model.SlashedWeaponTypeModelProvider;
+import nekotune.minecraft.slashed.datagen.assets.model.animation.SlashedArmPoseAnimationProvider;
 import nekotune.minecraft.slashed.datagen.data.SlashedRecipeProviders;
 import nekotune.minecraft.slashed.datagen.data.SlashedTagProviders;
 import nekotune.minecraft.slashed.datagen.data.SlashedWeaponTypeProvider;
@@ -31,6 +33,8 @@ public record DataGenerator(PackOutput packOutput,
     public List<DataProvider> generateClientResources() {
         final List<DataProvider> providers = new ArrayList<>();
         providers.add(new SlashedItemModelProvider(this));
+        providers.add(new SlashedArmPoseAnimationProvider(this));
+        providers.add(new SlashedWeaponTypeModelProvider(this));
         providers.add(new SlashedLanguageProvider$en_us(this));
         return providers;
     }

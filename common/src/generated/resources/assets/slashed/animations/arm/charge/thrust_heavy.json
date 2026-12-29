@@ -1,0 +1,38 @@
+{
+  "keyframes": [
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "time": 0.0,
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "easing": {
+        "curve": "quad",
+        "direction": "in"
+      },
+      "rotation": [
+        2.0,
+        0.0,
+        0.0
+      ],
+      "time": 1.0,
+      "translation": [
+        0.0,
+        -0.39,
+        1.06
+      ]
+    }
+  ]
+}

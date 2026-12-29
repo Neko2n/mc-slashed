@@ -2,7 +2,7 @@ package nekotune.minecraft.slashed.common.core.extension.player;
 
 import javax.annotation.Nullable;
 
-import nekotune.minecraft.slashed.client.extension.model.hand.SlashedItemInHandRenderer_;
+import nekotune.minecraft.slashed.client.extension.model.SlashedItemInHandRenderer_;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.SlashedDependencies;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
@@ -329,7 +329,7 @@ public final class PlayerHand {
 
         float duration = 6f;
         final @Nullable WeaponType weapon = SlashedItem_.get(swingItem.getItem()).asWeapon();
-        if (weapon != null && weapon.pose().isDurationScaled)
+        if (weapon != null)
             duration = this.getCurrentItemAttackStrengthDelay();
         final boolean isHeavy = this.slashedPlayer.attackCharge.shouldHeavyAttack();
         this.activeSwing = new Swing(swingItem, this.interactionHand, swingType, duration,
@@ -380,18 +380,18 @@ public final class PlayerHand {
         final ItemStack swingItem;
         final InteractionHand hand;
         public final Swing.Type swingType;
-        public final float duration;
+        public final float durationTicks;
         public final boolean isHeavy;
         private final @Nullable Swing interrupted;
         private int ticks = -2;
 
         protected Swing(final ItemStack swingItem, final InteractionHand hand,
-                final Swing.Type swingType, final float duration,
+                final Swing.Type swingType, final float durationTicks,
                 final boolean isHeavy, final @Nullable Swing interrupted) {
             this.swingItem = swingItem;
             this.hand = hand;
             this.swingType = swingType;
-            this.duration = duration;
+            this.durationTicks = durationTicks;
             this.isHeavy = isHeavy;
             this.interrupted = interrupted;
         }
@@ -407,24 +407,26 @@ public final class PlayerHand {
          * @return The progress value of the swing, in the range of [0, 1)
          */
         public float getProgress(final float partialTicks) {
-            return Mth.clamp((this.ticks + partialTicks) / this.duration, 0f, 1f);
+            return Mth.clamp((this.ticks + partialTicks) / this.durationTicks, 0f, 1f);
         }
 
         /**
          * Gets the current progress of the swing animation.
          * 
-         * @param partialTicks Offset in partial ticks to read the progress at
+         * @param partialTicks  Offset in partial ticks to read the progress at
+         * @param durationTicks The duration of the animation in partial ticks
          * @return The progress value of the swing animation, in the range of [0, 1)
          * @see SlashedItemInHandRenderer_
          * @implNote Accounts for interrupted swings, lerping between them
          */
-        public float getAnimationProgress(final float partialTicks) {
+        public float getAnimationProgress(final float partialTicks,
+                final float durationTicks) {
             final float interruptedProgress = interrupted == null
                     ? 0f
                     : interrupted.getProgress(1f);
             if (this.ticks < 0 && interruptedProgress > 0f)
                 return Mth.lerp(partialTicks, interruptedProgress, 1f);
-            return this.getProgress(partialTicks);
+            return Mth.clamp((this.ticks + partialTicks) / durationTicks, 0f, 1f);
         }
 
         public static enum Type {

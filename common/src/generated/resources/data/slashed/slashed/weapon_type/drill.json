@@ -15,6 +15,5 @@
   "move_speed_modifiers": {
     "attack": 0.8,
     "dig": 0.4
-  },
-  "pose": "hold"
+  }
 }

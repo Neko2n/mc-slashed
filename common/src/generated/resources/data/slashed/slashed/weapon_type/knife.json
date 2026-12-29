@@ -12,6 +12,5 @@
   "effects": {
     "hit": "slashed:small_cut",
     "swing": "slashed:small_slash"
-  },
-  "pose": "slash"
+  }
 }

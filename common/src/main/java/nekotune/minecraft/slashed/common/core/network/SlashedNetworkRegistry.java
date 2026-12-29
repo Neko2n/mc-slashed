@@ -1,7 +1,7 @@
 package nekotune.minecraft.slashed.common.core.network;
 
 import nekotune.minecraft.slashed.common.core.network.payload.HitFXBroadcastPayload;
-import nekotune.minecraft.slashed.common.core.network.payload.MappingsBroadcastPayload;
+import nekotune.minecraft.slashed.common.core.network.payload.WeaponTypeMappingsBroadcastPayload;
 import nekotune.minecraft.slashed.common.core.network.payload.StartChargingPayload;
 import nekotune.minecraft.slashed.common.core.network.payload.InterruptChargingPayload;
 import nekotune.minecraft.slashed.common.core.network.payload.SwingBroadcastPayload;
@@ -20,7 +20,7 @@ public final class SlashedNetworkRegistry {
         network.register$C2S(InterruptChargingPayload.TYPE, InterruptChargingPayload.STREAM_CODEC);
 
         // Server-to-client routes
-        network.register$S2C(MappingsBroadcastPayload.TYPE, MappingsBroadcastPayload.STREAM_CODEC);
+        network.register$S2C(WeaponTypeMappingsBroadcastPayload.TYPE, WeaponTypeMappingsBroadcastPayload.STREAM_CODEC);
         network.register$S2C(SwingBroadcastPayload.TYPE, SwingBroadcastPayload.STREAM_CODEC);
         network.register$S2C(HitFXBroadcastPayload.TYPE, HitFXBroadcastPayload.STREAM_CODEC);
     }

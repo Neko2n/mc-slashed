@@ -2,7 +2,7 @@ package nekotune.minecraft.slashed.common.core.network.payload;
 
 import nekotune.minecraft.slashed.client.network.HitFXBroadcastPayloadHandler;
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.common.core.definition.HitEffect;
+import nekotune.minecraft.slashed.common.core.definition.effect.HitEffect;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

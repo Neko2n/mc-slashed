@@ -1,0 +1,34 @@
+{
+  "animations": {
+    "charge": {
+      "heavy": {
+        "animation": "slashed:charge/whack_heavy"
+      },
+      "swing": {
+        "animation": "slashed:charge/whack"
+      }
+    },
+    "swing": {
+      "attack": {
+        "heavy_swing": {
+          "animation": "slashed:swing/attack/whack",
+          "length_override": 0.3
+        },
+        "swing": {
+          "animation": "slashed:swing/attack/whack",
+          "length_override": 0.3
+        }
+      },
+      "dig": {
+        "heavy_swing": {
+          "animation": "slashed:swing/dig/whack",
+          "length_override": 0.3
+        },
+        "swing": {
+          "animation": "slashed:swing/dig/whack",
+          "length_override": 0.3
+        }
+      }
+    }
+  }
+}

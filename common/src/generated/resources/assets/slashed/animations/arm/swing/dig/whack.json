@@ -1,0 +1,140 @@
+{
+  "keyframes": [
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "time": 0.0,
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "easing": {
+        "curve": "quad",
+        "direction": "out"
+      },
+      "rotation": [
+        -33.2,
+        -2.8,
+        20.2
+      ],
+      "time": 0.025,
+      "translation": [
+        -3.05,
+        2.68,
+        -0.25
+      ]
+    },
+    {
+      "easing": {
+        "curve": "sine",
+        "direction": "out"
+      },
+      "rotation": [
+        -56.9,
+        -9.0,
+        34.8
+      ],
+      "time": 0.1,
+      "translation": [
+        -5.36,
+        2.93,
+        -0.99
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -66.3,
+        -13.1,
+        39.1
+      ],
+      "time": 0.2,
+      "translation": [
+        -6.31,
+        1.04,
+        -1.88
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -63.4,
+        -14.8,
+        29.8
+      ],
+      "time": 0.4,
+      "translation": [
+        -5.85,
+        -2.37,
+        -3.04
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -52.3,
+        -16.8,
+        17.7
+      ],
+      "time": 0.55,
+      "translation": [
+        -4.64,
+        -3.2,
+        -3.16
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        -24.1,
+        -17.9,
+        6.5
+      ],
+      "time": 0.8,
+      "translation": [
+        -2.08,
+        -1.97,
+        -1.88
+      ]
+    },
+    {
+      "easing": {
+        "curve": "linear",
+        "direction": "in"
+      },
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "time": 1.0,
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}
