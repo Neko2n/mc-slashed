@@ -18,9 +18,9 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
-public record DataGenerator(PackOutput packOutput,
+public record SlashedDataGenerator(PackOutput packOutput,
         CompletableFuture<HolderLookup.Provider> lookupProvider,
-        @Nullable ExistingFileHelper existingFileHelper) {
+        @Nullable ExistingFileHelper existingFileHelper) implements IDataGenerator {
 
     public List<DataProvider> generateServerData() {
         final List<DataProvider> providers = new ArrayList<>();

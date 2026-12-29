@@ -6,7 +6,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.datagen.DataGenerator;
+import nekotune.minecraft.slashed.datagen.IDataGenerator;
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedItems;
 import nekotune.minecraft.slashed.common.core.content.data.tags.SlashedBlockTags;
 import nekotune.minecraft.slashed.common.core.content.data.tags.SlashedItemTags;
@@ -22,7 +22,7 @@ import net.neoforged.neoforge.common.data.BlockTagsProvider;
 @ParametersAreNonnullByDefault
 public final class SlashedTagProviders {
 
-    public static List<TagsProvider<?>> generate(final DataGenerator generator) {
+    public static List<TagsProvider<?>> generate(final IDataGenerator generator) {
         final var subProvider$Block = new SlashedTagsProvider$Block(generator);
         final var subProvider$Item = new SlashedTagsProvider$Item(generator, subProvider$Block.contentsGetter());
         return List.of(subProvider$Block, subProvider$Item);
@@ -30,7 +30,7 @@ public final class SlashedTagProviders {
 
     protected static final class SlashedTagsProvider$Block extends BlockTagsProvider {
 
-        public SlashedTagsProvider$Block(final DataGenerator generator) {
+        public SlashedTagsProvider$Block(final IDataGenerator generator) {
             super(generator.packOutput(), generator.lookupProvider(), Slashed.MOD_ID,
                     generator.existingFileHelper());
         }
@@ -49,7 +49,7 @@ public final class SlashedTagProviders {
 
     protected static final class SlashedTagsProvider$Item extends ItemTagsProvider {
 
-        public SlashedTagsProvider$Item(final DataGenerator generator, final CompletableFuture<TagLookup<Block>> blockTags) {
+        public SlashedTagsProvider$Item(final IDataGenerator generator, final CompletableFuture<TagLookup<Block>> blockTags) {
             super(generator.packOutput(), generator.lookupProvider(), blockTags, Slashed.MOD_ID,
                     generator.existingFileHelper());
         }

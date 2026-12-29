@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.datagen.DataGenerator;
+import nekotune.minecraft.slashed.datagen.IDataGenerator;
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedItems;
 import nekotune.minecraft.slashed.common.core.definition.item.DaggerItem;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,7 +34,7 @@ public final class SlashedItemModelProvider extends ItemModelProvider {
      */
     private final Set<ResourceLocation> registered = new HashSet<>();
 
-    public SlashedItemModelProvider(final DataGenerator generator) {
+    public SlashedItemModelProvider(final IDataGenerator generator) {
         super(generator.packOutput(), Slashed.MOD_ID, generator.existingFileHelper());
     }
 

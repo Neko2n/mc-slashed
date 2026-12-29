@@ -1,5 +1,6 @@
 package nekotune.minecraft.slashed.datagen.data;
 
+import java.util.HashMap;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -21,9 +22,10 @@ import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType.AttackEffects;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType.DestructionActions;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType.MoveSpeedModifiers;
-import nekotune.minecraft.slashed.datagen.DataGenerator;
+import nekotune.minecraft.slashed.datagen.IDataGenerator;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.ResourceKey;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 
 public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvider {
@@ -31,20 +33,22 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
     private static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
             .add(WeaponType.DYNAMIC_REGISTRY_KEY, SlashedWeaponTypeProvider::bootstrap);
 
-    public SlashedWeaponTypeProvider(final DataGenerator generator) {
+    private static final HashMap<ResourceKey<WeaponType>, Boolean> completion = new HashMap<>();
+
+    public SlashedWeaponTypeProvider(final IDataGenerator generator) {
         super(generator.packOutput(), generator.lookupProvider(), BUILDER, Set.of(Slashed.MOD_ID));
     }
 
     private static void bootstrap(final BootstrapContext<WeaponType> context) {
 
-        context.register(SlashedWeaponTypes.SWORD, new WeaponType(
+        register(context, SlashedWeaponTypes.SWORD, new WeaponType(
                 SlashedCritConditions.FALLING.get(), 1f, 0f,
                 new MoveSpeedModifiers(0.5f, 0.5f, 0.5f, 0.25f, 0.5f),
                 effects(SlashedSwingEffects.SLASH, SlashedHitEffects.CUT),
                 destructionActions(SlashedDestructionActions.BLOCK, SlashedDestructionActions.BLOCK_HEAVY),
                 capabilities(WeaponCapability.DUAL_WIELD, WeaponCapability.BLOCK, WeaponCapability.HEAVY_ATTACK)));
 
-        context.register(SlashedWeaponTypes.BASIC, new WeaponType(
+        register(context, SlashedWeaponTypes.BASIC, new WeaponType(
                 SlashedCritConditions.FALLING.get(), 1f, 0f,
                 new MoveSpeedModifiers(0.5f, 1f, 0.5f, 0.25f, 0.5f),
                 swingEffect(SlashedSwingEffects.BASIC),
@@ -57,43 +61,68 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                 effects(SlashedSwingEffects.SMALL_SLASH, SlashedHitEffects.SMALL_CUT),
                 DestructionActions.VANILLA.get(),
                 capabilities(WeaponCapability.HEAT, WeaponCapability.DUAL_WIELD));
-        context.register(SlashedWeaponTypes.KNIFE, knife);
-        context.register(SlashedWeaponTypes.DAGGER, knife);
+        register(context, SlashedWeaponTypes.KNIFE, knife);
+        register(context, SlashedWeaponTypes.DAGGER, knife);
 
-        context.register(SlashedWeaponTypes.HEAVY, new WeaponType(
+        register(context, SlashedWeaponTypes.HEAVY, new WeaponType(
                 SlashedCritConditions.FALLING.get(), 0.75f, 0.75f,
                 new MoveSpeedModifiers(0.5f, 1f, 0.25f, 0.1f, 0.25f),
                 swingEffect(SlashedSwingEffects.HEAVY),
                 destructionActions(SlashedDestructionActions.CRATER, SlashedDestructionActions.CRATER_HEAVY),
                 capabilities(WeaponCapability.HEAVY_ATTACK, WeaponCapability.DISABLE_SHIELD)));
 
-        context.register(SlashedWeaponTypes.HEAVY_SWORD, new WeaponType(
+        register(context, SlashedWeaponTypes.HEAVY_SWORD, new WeaponType(
                 SlashedCritConditions.FALLING.get(), 0.75f, 0.75f,
                 new MoveSpeedModifiers(0.5f, 0.1f, 0.25f, 0.1f, 0.25f),
                 swingEffect(SlashedSwingEffects.HEAVY),
                 destructionActions(SlashedDestructionActions.CRATER, SlashedDestructionActions.CRATER_HEAVY),
                 capabilities(WeaponCapability.BLOCK, WeaponCapability.HEAVY_ATTACK, WeaponCapability.DISABLE_SHIELD)));
 
-        context.register(SlashedWeaponTypes.SPEAR, new WeaponType(
+        register(context, SlashedWeaponTypes.SPEAR, new WeaponType(
                 SlashedCritConditions.SPRINTING.get(), 0.75f, 0.75f,
                 new MoveSpeedModifiers(0.5f, 1f, 0.25f, 0.1f, 0.25f),
                 effects(SlashedSwingEffects.SPEAR, SlashedHitEffects.SPEAR_STAB),
                 destructionActions(SlashedDestructionActions.BLOCK, SlashedDestructionActions.BLOCK_HEAVY),
                 capabilities(WeaponCapability.HEAVY_ATTACK)));
 
-        context.register(SlashedWeaponTypes.TRIDENT, new WeaponType(
+        register(context, SlashedWeaponTypes.TRIDENT, new WeaponType(
                 SlashedCritConditions.SPRINTING.get(), 1f, 0f,
                 new MoveSpeedModifiers(0.5f, 1f, 0.5f, 0.25f, 0.5f),
                 effects(SlashedSwingEffects.SPEAR, SlashedHitEffects.SPEAR_STAB),
                 destructionActions(SlashedDestructionActions.BLOCK, SlashedDestructionActions.BLOCK_HEAVY),
                 capabilities(WeaponCapability.HEAVY_ATTACK, WeaponCapability.DUAL_WIELD)));
 
-        context.register(SlashedWeaponTypes.DRILL, new WeaponType(
+        register(context, SlashedWeaponTypes.DRILL, new WeaponType(
                 SlashedCritConditions.PROXIMITY.get(), 0f, 0f,
                 new MoveSpeedModifiers(1f, 1f, 0.8f, 1f, 0.4f),
                 effects(SlashedSwingEffects.DRILL, SlashedHitEffects.SMALL_CUT),
                 DestructionActions.VANILLA.get(),
                 capabilities(WeaponCapability.HEAT)));
+
+        validate();
+    }
+
+    private static void register(final BootstrapContext<WeaponType> context,
+            final ResourceKey<WeaponType> key, final WeaponType weaponType) {
+        context.register(key, weaponType);
+        completion.put(key, true);
+    }
+
+    private static void validate() {
+        boolean success = true;
+        String err = "Missing WeaponType data for IDs: [";
+        for (final ResourceKey<WeaponType> key : SlashedWeaponTypes.collect()) {
+            if (completion.get(key) != true) {
+                err += key.location().toString() + ", ";
+                success = false;
+            }
+        }
+        if (err.endsWith(", "))
+            err = err.substring(0, err.length() - 2);
+        err += "]";
+        if (!success) {
+            throw new NullPointerException(err);
+        }
     }
 
     private static AttackEffects swingEffect(final Supplier<SwingEffect> swing) {
@@ -101,7 +130,7 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
     }
 
     // private static AttackEffects hitEffect(final Supplier<HitEffect> hit) {
-    //     return new AttackEffects(Optional.empty(), Optional.of(hit.get()));
+    // return new AttackEffects(Optional.empty(), Optional.of(hit.get()));
     // }
 
     private static AttackEffects effects(final Supplier<SwingEffect> swing,

@@ -1,11 +1,11 @@
 package nekotune.minecraft.slashed.datagen.assets.lang;
 
-import nekotune.minecraft.slashed.datagen.DataGenerator;
+import nekotune.minecraft.slashed.datagen.IDataGenerator;
 import nekotune.minecraft.slashed.datagen.assets.lang.SlashedLanguageProvider.Translations.Config.ConfigTranslation;
 
 public final class SlashedLanguageProvider$en_us extends SlashedLanguageProvider {
 
-    public SlashedLanguageProvider$en_us(final DataGenerator generator) {
+    public SlashedLanguageProvider$en_us(final IDataGenerator generator) {
         super(generator, "en_us");
     }
 

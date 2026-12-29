@@ -21,7 +21,7 @@ public final class SlashedDatagenManager {
         final PackOutput packOutput = event.getGenerator().getPackOutput();
         final CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
         final ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
-        final DataGenerator generator = new DataGenerator(packOutput, lookupProvider, existingFileHelper);
+        final var generator = new SlashedDataGenerator(packOutput, lookupProvider, existingFileHelper);
         if (event.includeServer())
             generator.generateServerData().forEach(event::addProvider);
         if (event.includeClient())

@@ -6,7 +6,7 @@ import nekotune.minecraft.slashed.client.content.resources.SlashedArmPoseAnimati
 import nekotune.minecraft.slashed.client.definition.ArmPoseAnimationsReloadListener;
 import nekotune.minecraft.slashed.client.definition.model.animation.ArmPoseAnimation;
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.datagen.DataGenerator;
+import nekotune.minecraft.slashed.datagen.IDataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -16,7 +16,7 @@ public final class SlashedArmPoseAnimationProvider extends JsonCodecProvider<Arm
 
     private final HashMap<ResourceLocation, Boolean> completion = new HashMap<>();
 
-    public SlashedArmPoseAnimationProvider(final DataGenerator generator) {
+    public SlashedArmPoseAnimationProvider(final IDataGenerator generator) {
         super(generator.packOutput(), PackOutput.Target.RESOURCE_PACK,
                 ArmPoseAnimationsReloadListener.ID.getPath(), PackType.CLIENT_RESOURCES,
                 ArmPoseAnimation.CODEC, generator.lookupProvider(),

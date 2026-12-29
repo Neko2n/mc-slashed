@@ -15,7 +15,7 @@ import nekotune.minecraft.slashed.client.definition.model.animation.SwingPoseAni
 import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.core.content.data.SlashedWeaponTypes;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
-import nekotune.minecraft.slashed.datagen.DataGenerator;
+import nekotune.minecraft.slashed.datagen.IDataGenerator;
 import net.minecraft.SharedConstants;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
@@ -27,7 +27,7 @@ public final class SlashedWeaponTypeModelProvider extends JsonCodecProvider<Weap
 
     private final HashMap<ResourceKey<WeaponType>, Boolean> completion = new HashMap<>();
 
-    public SlashedWeaponTypeModelProvider(final DataGenerator generator) {
+    public SlashedWeaponTypeModelProvider(final IDataGenerator generator) {
         super(generator.packOutput(), PackOutput.Target.RESOURCE_PACK,
                 WeaponTypeModelsReloadListener.ID.getPath(), PackType.CLIENT_RESOURCES,
                 WeaponTypeModel.CODEC, generator.lookupProvider(),

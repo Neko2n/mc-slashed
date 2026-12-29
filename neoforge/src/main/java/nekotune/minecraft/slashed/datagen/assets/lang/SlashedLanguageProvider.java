@@ -6,7 +6,7 @@ import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedItems;
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedSoundEvents;
-import nekotune.minecraft.slashed.datagen.DataGenerator;
+import nekotune.minecraft.slashed.datagen.IDataGenerator;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -15,7 +15,7 @@ public abstract sealed class SlashedLanguageProvider
         extends LanguageProvider
         permits SlashedLanguageProvider$en_us {
 
-    public SlashedLanguageProvider(final DataGenerator generator, final String locale) {
+    public SlashedLanguageProvider(final IDataGenerator generator, final String locale) {
         super(generator.packOutput(), Slashed.MOD_ID, locale);
     }
 
