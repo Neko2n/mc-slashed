@@ -216,7 +216,8 @@ public class SlashedCrosshair {
                 && hit instanceof final BlockHitResult blockHit) {
             final BlockPos blockPos = blockHit.getBlockPos();
             final BlockState blockState = localPlayer.level().getBlockState(blockPos);
-            hasCorrectToolForDrops = localPlayer.hasCorrectToolForDrops(blockState);
+            hasCorrectToolForDrops = localPlayer.hasCorrectToolForDrops(blockState)
+                    && !localPlayer.isCreative();
             hasOptimalTool = mainhandTool != null
                     && mainhandTool.getMiningSpeed(blockState) > mainhandTool.defaultMiningSpeed();
             targetingBlock = true;
@@ -260,7 +261,7 @@ public class SlashedCrosshair {
         }
 
         // Actually render the attack indicator
-        final boolean isRendered = hasPickedEntity
+        final boolean isRendered = renderThePlus
                 || (!chargeRequired && hasOptimalTool)
                 || (attackRecovery < 1f
                         && (lastSwingType == Swing.Type.ATTACK
