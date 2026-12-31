@@ -184,9 +184,9 @@ public class SlashedCrosshair {
         final boolean hasHeat;
         final boolean chargeRequired;
         if (mainhandWeapon != null) {
-            spamMode = mainhandWeapon.cooldownRequirement() == 0f;
+            spamMode = mainhandWeapon.swingCooldown() == 0f;
             hasHeat = mainhandWeapon.capabilities().contains(WeaponCapability.HEAT);
-            chargeRequired = mainhandWeapon.chargeRequirement() > 0f;
+            chargeRequired = mainhandWeapon.attack().charge() > 0f;
         } else {
             spamMode = false;
             hasHeat = false;
@@ -226,7 +226,7 @@ public class SlashedCrosshair {
             hasOptimalTool = false;
             targetingBlock = false;
         }
-        final Swing.Type lastSwingType = slashedPlayer.lastSwingHand().lastSwingType();
+        final Swing.Type lastSwingType = slashedPlayer.getLastSwingHand().lastSwingType();
         if (attackRecovery >= 1f) {
             this.lastSwingTypeBeforeCooldown = null;
         } else {
@@ -242,7 +242,7 @@ public class SlashedCrosshair {
                                     && (slashedPlayer.attackCharge.isCharging()
                                             || (mainhandWeapon != null
                                                     && mainhandWeapon
-                                                            .chargeRequirement() > 0f
+                                                            .attack().charge() > 0f
                                                     && swingCharge > 0f))));
         };
         final AttackIndicatorSprites sprites = useMiningIndicator

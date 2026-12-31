@@ -10,11 +10,10 @@ import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
 
 public enum WeaponCapability implements StringRepresentable {
-    HEAVY_ATTACK,
     BLOCK,
-    DISABLE_SHIELD,
     DUAL_WIELD,
-    HEAT;
+    HEAT,
+    HOLD_ATTACK;
 
     public static final Codec<WeaponCapability> CODEC = StringRepresentable
             .fromEnum(WeaponCapability::values);

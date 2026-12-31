@@ -1,22 +1,43 @@
 {
-  "capabilities": [
-    "heavy_attack",
-    "disable_shield"
-  ],
-  "charge_requirement": 0.75,
-  "cooldown_requirement": 0.75,
-  "crit_condition": "slashed:falling",
-  "destruction_actions": {
-    "attack": "slashed:crater",
-    "heavy_attack": "slashed:crater_heavy"
+  "attack": {
+    "charge": 0.75,
+    "destruction": "slashed:crater",
+    "disable_shields": true,
+    "knockback": 2.0,
+    "sweeping": {
+      "damage_scale": 0.5,
+      "reach_distance_scale": 0.0,
+      "target_bounding_box_adjustment": [
+        1.5,
+        0.5,
+        1.5
+      ]
+    }
   },
+  "crit_condition": "slashed:falling",
   "effects": {
     "swing": "slashed:heavy"
+  },
+  "heavy_attack": {
+    "charge": 1.5,
+    "destruction": "slashed:crater_heavy",
+    "disable_shields": true,
+    "knockback": 4.0,
+    "sweeping": {
+      "damage_scale": 0.667,
+      "reach_distance_scale": 0.0,
+      "target_bounding_box_adjustment": [
+        1.5,
+        0.5,
+        1.5
+      ]
+    }
   },
   "move_speed_modifiers": {
     "attack": 0.25,
     "charge": 0.5,
     "dig": 0.25,
     "heavy_attack": 0.1
-  }
+  },
+  "swing_cooldown": 0.75
 }

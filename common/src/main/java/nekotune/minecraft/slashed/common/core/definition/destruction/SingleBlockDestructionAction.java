@@ -1,4 +1,4 @@
-package nekotune.minecraft.slashed.common.core.content.destruction;
+package nekotune.minecraft.slashed.common.core.definition.destruction;
 
 import java.util.Collection;
 import java.util.Set;
@@ -37,6 +37,13 @@ public class SingleBlockDestructionAction extends PlayerDestructionAction {
             return Set.of(new BlockDestructionData(blockPos, damage));
         return Set.of();
     }
+    
+    @Override
+    protected boolean pre(final BlockPos blockPos, final Direction blockFace,
+            final Player player, final Level level,
+            final Collection<BlockDestructionData> destruction) {
+        return true;
+    }
 
     @Override
     protected void post(final BlockPos blockPos, final Direction blockFace,
@@ -48,5 +55,11 @@ public class SingleBlockDestructionAction extends PlayerDestructionAction {
     @Override
     public int rateLimitTicks() {
         return 1;
+    }
+
+    @Override
+    protected boolean validate(final BlockPos blockPos, final Direction blockFace,
+            final Player player, final Level level) {
+        return true;
     }
 }

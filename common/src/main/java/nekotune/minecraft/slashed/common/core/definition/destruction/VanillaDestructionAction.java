@@ -1,4 +1,4 @@
-package nekotune.minecraft.slashed.common.core.content.destruction;
+package nekotune.minecraft.slashed.common.core.definition.destruction;
 
 import java.util.Collection;
 import java.util.List;
@@ -33,6 +33,13 @@ public final class VanillaDestructionAction implements IDestructionAction {
     public boolean validate(final BlockPos blockPos, final Direction blockFace,
             final @Nullable Entity actor, final Level level) {
         return false;
+    }
+
+    @Override
+    public boolean pre(final BlockPos blockPos, final Direction blockFace,
+            final @Nullable Entity actor, final Level level,
+            final Collection<BlockDestructionData> destruction) {
+        return true;
     }
 
     @Override

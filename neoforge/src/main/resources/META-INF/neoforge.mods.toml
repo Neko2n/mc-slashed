@@ -58,7 +58,7 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
-modId = "better_combat"
+modId = "bettercombat"
 type="discouraged" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
 versionRange = "(0,)"
 ordering = "NONE"

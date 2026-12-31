@@ -1,22 +1,42 @@
 {
-  "capabilities": [
-    "heavy_attack"
-  ],
-  "charge_requirement": 0.75,
-  "cooldown_requirement": 0.75,
-  "crit_condition": "slashed:sprinting",
-  "destruction_actions": {
-    "attack": "slashed:block",
-    "heavy_attack": "slashed:block_heavy"
+  "attack": {
+    "charge": 0.75,
+    "destruction": "slashed:block",
+    "sweeping": {
+      "damage_scale": 0.5,
+      "reach_distance_scale": 1.0,
+      "target_bounding_box_adjustment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
   },
+  "crit_condition": "slashed:sprinting",
   "effects": {
     "hit": "slashed:spear_stab",
     "swing": "slashed:spear"
+  },
+  "heavy_attack": {
+    "charge": 1.5,
+    "destruction": "slashed:block_heavy",
+    "disable_shields": true,
+    "knockback": 2.0,
+    "sweeping": {
+      "damage_scale": 0.667,
+      "reach_distance_scale": 1.0,
+      "target_bounding_box_adjustment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
   },
   "move_speed_modifiers": {
     "attack": 0.25,
     "charge": 0.5,
     "dig": 0.25,
     "heavy_attack": 0.1
-  }
+  },
+  "swing_cooldown": 0.75
 }

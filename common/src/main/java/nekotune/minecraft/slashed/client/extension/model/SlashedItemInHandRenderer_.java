@@ -20,6 +20,7 @@ import nekotune.minecraft.slashed.client.definition.model.animation.SwingPoseAni
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.client.ItemInHandRendererMixin;
 import nekotune.minecraft.slashed.common.Slashed;
+import nekotune.minecraft.slashed.common.core.definition.WeaponAttack;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
@@ -135,7 +136,7 @@ public final class SlashedItemInHandRenderer_ {
         final float swingCharge = slashedPlayer.attackCharge.getSwingCharge(partialTicks);
         final float heavyCharge = slashedPlayer.attackCharge.getHeavyCharge(partialTicks);
         final @Nullable PlayerHand.Swing swing = playerHand.getLastSwing();
-        if (swing != null && ItemStack.isSameItem(swing.swingItem, stack)) {
+        if (swing != null && ItemStack.isSameItem(swing.itemInHand, stack)) {
             final @Nullable SwingPoseAnimation swingAnimationModel = this
                     .getItemArmSwingAnimationModel(stack, swing, partialTicks);
             if (swingAnimationModel != null) {
@@ -242,13 +243,13 @@ public final class SlashedItemInHandRenderer_ {
         final SlashedItem_ slashedItem = SlashedItem_.get(stack.getItem());
         if (slashedItem.canBlock()) {
             poseStack.mulPose(Axis.YP.rotationDegrees(lf * 45f));
-            poseStack.mulPose(Axis.XP.rotationDegrees(lf * -90f));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90f));
         }
         if (player.isBlocking() && slashedPlayer.blockingState.isWeak()) {
             final float wobbleY = Mth.sin(this.weakBlockTicks * (float) Math.PI / 5f / 10f);
             final float wobbleZ = Mth.sin(this.weakBlockTicks * (float) Math.PI / 7f / 10f);
-            poseStack.translate(0f, lf * 0.005f * wobbleY, lf * 0.01f * wobbleZ);
-            poseStack.mulPose(Axis.XP.rotationDegrees(lf * 1f * wobbleZ));
+            poseStack.translate(0f, 0.005f * wobbleY, 0.01f * wobbleZ);
+            poseStack.mulPose(Axis.XP.rotationDegrees(1f * wobbleZ));
             this.weakBlockTicks += partialTicks;
         } else {
             this.weakBlockTicks = 0f;
@@ -277,9 +278,13 @@ public final class SlashedItemInHandRenderer_ {
             case ATTACK -> model.animations().swing().attack();
             case DIG -> model.animations().swing().dig();
         };
-        final SwingPoseAnimation animationModel = swing.isHeavy
-                ? animationModels.heavySwing()
-                : animationModels.swing();
+        final @Nullable WeaponAttack heavyAttack = weapon.heavyAttack();
+        final SwingPoseAnimation animationModel;
+        if (heavyAttack != null && swing.attack == heavyAttack) {
+            animationModel = animationModels.heavySwing();
+        } else {
+            animationModel = animationModels.swing();
+        }
         return animationModel;
     }
 
@@ -305,7 +310,7 @@ public final class SlashedItemInHandRenderer_ {
         final ChargePoseAnimations animationModels = model.animations().charge();
         final PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
-        if (weapon.chargeRequirement() > 0f) {
+        if (weapon.attack().charge() > 0f) {
             animationModels.swing().lookup().ifPresent(animation -> animation
                     .applyTransform(poseStack, arm, swingCharge, partialTicks));
             animationModels.heavy().lookup().ifPresent(animation -> animation

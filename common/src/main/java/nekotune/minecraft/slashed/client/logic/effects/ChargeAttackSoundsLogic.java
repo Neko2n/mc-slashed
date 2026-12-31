@@ -31,7 +31,7 @@ public final class ChargeAttackSoundsLogic {
         final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
         if (!ChargeAttackSoundsLogic.chargeSoundPlayed
                 && heldWeapon != null
-                && heldWeapon.chargeRequirement() > 0f
+                && heldWeapon.attack().charge() > 0f
                 && slashedPlayer.attackCharge.shouldSwing()) {
             player.playSound(SlashedSoundEvents.HEAVY_CHARGE_SWING.get(), 1f, 1f);
             ChargeAttackSoundsLogic.chargeSoundPlayed = true;

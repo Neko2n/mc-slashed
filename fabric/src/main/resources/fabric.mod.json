@@ -38,6 +38,6 @@
         "modmenu": ">=${modmenu_version}"
     },
     "conflicts": {
-        "better_combat": "*"
+        "bettercombat": "*"
     }
 }

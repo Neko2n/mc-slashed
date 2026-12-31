@@ -1,19 +1,31 @@
 {
-  "capabilities": [
-    "heavy_attack"
-  ],
-  "crit_condition": "slashed:falling",
-  "destruction_actions": {
-    "attack": "slashed:block",
-    "heavy_attack": "slashed:block_heavy"
+  "attack": {
+    "destruction": "slashed:block"
   },
+  "crit_condition": "slashed:falling",
   "effects": {
     "swing": "slashed:basic"
+  },
+  "heavy_attack": {
+    "charge": 1.5,
+    "destruction": "slashed:block_heavy",
+    "disable_shields": true,
+    "knockback": 2.0,
+    "sweeping": {
+      "damage_scale": 0.5,
+      "reach_distance_scale": 0.0,
+      "target_bounding_box_adjustment": [
+        1.0,
+        0.25,
+        1.0
+      ]
+    }
   },
   "move_speed_modifiers": {
     "attack": 0.5,
     "charge": 0.5,
     "dig": 0.5,
     "heavy_attack": 0.25
-  }
+  },
+  "swing_cooldown": 1.0
 }

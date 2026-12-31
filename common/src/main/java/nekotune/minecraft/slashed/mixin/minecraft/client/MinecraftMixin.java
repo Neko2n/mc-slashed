@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
@@ -20,10 +21,9 @@ import nekotune.minecraft.slashed.client.logic.SlashedClientTickLogic;
 import nekotune.minecraft.slashed.client.logic.player.ClientChargeAttackLogic;
 import nekotune.minecraft.slashed.client.logic.player.ClientSwingLogic;
 import nekotune.minecraft.slashed.common.SlashedConfig;
-import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
+import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
-import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand.Swing;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -71,19 +71,21 @@ public abstract class MinecraftMixin {
     private boolean slashed$releasingChargeAttack = false;
 
     @Unique
-    private boolean slashed$swing() {
+    private @Nullable PlayerHand.Swing slashed$trySwing() {
         final @Nullable HitResult hitResult = this.hitResult;
         if (hitResult == null)
-            return false;
-        if (SlashedPlayer_.get(Objects.requireNonNull(this.player)).trySwing(hitResult)) {
-            ClientSwingLogic.run();
-            return true;
+            return null;
+        final LocalPlayer player = Objects.requireNonNull(this.player);
+        final @Nullable PlayerHand.Swing swing = SlashedPlayer_.get(player).trySwing(hitResult);
+        if (swing != null) {
+            ClientSwingLogic.accept(swing);
+            return swing;
         }
-        return false;
+        return null;
     }
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
-    private void slashed$preventAttacksDuringCooldown(final CallbackInfoReturnable<Boolean> cir) {
+    private void slashed$attackRequiresCanSwing(final CallbackInfoReturnable<Boolean> cir) {
         final LocalPlayer player = Objects.requireNonNull(this.player);
         final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
         final @Nullable HitResult hitResult = this.hitResult;
@@ -93,14 +95,9 @@ public abstract class MinecraftMixin {
             return;
         }
 
-        final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
-        if (heldWeapon != null && heldWeapon.chargeRequirement() > 0f) {
-            if (!this.slashed$releasingChargeAttack)
-                cir.setReturnValue(false);
-            return;
-        }
-
-        if (!slashedPlayer.canSwing(Swing.Type.fromHitResult(hitResult.getType()))) {
+        // Cannot start an attack when you cannot swing
+        if (!(slashedPlayer.mainhand.canSwing(hitResult)
+                || slashedPlayer.offhand.canSwing(hitResult))) {
             cir.setReturnValue(false);
             return;
         }
@@ -109,25 +106,48 @@ public abstract class MinecraftMixin {
     @WrapOperation(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V"))
     private void slashed$swingBeforeAttack(final MultiPlayerGameMode gameMode,
             final Player player, final Entity target, final Operation<Void> original) {
-        if (this.slashed$swing()) {
+        if (this.slashed$trySwing() != null) {
             original.call(gameMode, player, target);
         }
     }
 
-    /**
-     * Hook up {@link SlashedPlayer_#trySwing}
-     */
-    @WrapOperation(method = { "startAttack",
-            "continueAttack" }, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;)V"))
-    private void slashed$hookSwing(final LocalPlayer player, final InteractionHand hand,
-            final Operation<Void> original) {
-        final @Nullable HitResult target = this.hitResult;
-        if (target != null
-                // Swings at entities are handled in swingBeforeAttack
-                && target.getType() != HitResult.Type.ENTITY) {
-            this.slashed$swing();
+    @ModifyExpressionValue(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;startDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z"))
+    private boolean slashed$swingAtBlock(final boolean original) {
+        this.slashed$trySwing();
+        return original;
+    }
+
+    @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;resetAttackStrengthTicker()V", shift = At.Shift.AFTER))
+    private void slashed$swingAtAir(final CallbackInfoReturnable<Boolean> cir) {
+        this.slashed$trySwing();
+    }
+
+    @ModifyExpressionValue(method = "continueAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;continueDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z"))
+    private boolean slashed$swingWhileMining(final boolean original) {
+        if (original)
+            this.slashed$trySwing();
+        return original;
+    }
+
+    @Inject(method = "continueAttack", at = @At("TAIL"))
+    private void slashed$hookContinueAttack(final boolean isHeld, final CallbackInfo ci) {
+        if (Objects.requireNonNull(this.gameMode).isDestroying())
+            return;
+        final LocalPlayer player = Objects.requireNonNull(this.player);
+        final @Nullable HitResult hitResult = this.hitResult;
+        if (this.missTime <= 0
+                && !player.isUsingItem()
+                && isHeld
+                && hitResult != null
+                && hitResult.getType() == HitResult.Type.BLOCK
+                && hitResult instanceof final BlockHitResult blockHitResult) {
+            final BlockPos blockPos = blockHitResult.getBlockPos();
+            final ClientLevel level = Objects.requireNonNull(this.level);
+            if (!level.getBlockState(blockPos).isAir()
+                    && SlashedPlayer_.get(player).mainhand.getSwingRecovery(0f) >= 1f) {
+                this.slashed$trySwing();
+            }
         }
-        original.call(player, hand);
     }
 
     /**
@@ -144,31 +164,7 @@ public abstract class MinecraftMixin {
     }
 
     /**
-     * Continue swinging at blocks even if vanilla mining is cancelled
-     */
-    @Inject(method = "continueAttack", at = @At("RETURN"))
-    private void slashed$hookContinueAttack(final boolean isHeld, final CallbackInfo ci) {
-        if (Objects.requireNonNull(this.gameMode).isDestroying())
-            return;
-        final LocalPlayer player = Objects.requireNonNull(this.player);
-        final @Nullable HitResult hitResult = this.hitResult;
-        if (this.missTime <= 0
-                && !player.isUsingItem()
-                && isHeld
-                && hitResult != null
-                && hitResult.getType() == HitResult.Type.BLOCK
-                && hitResult instanceof final BlockHitResult blockHitResult) {
-            final BlockPos blockPos = blockHitResult.getBlockPos();
-            final ClientLevel level = Objects.requireNonNull(this.level);
-            if (!level.getBlockState(blockPos).isAir()
-                    && SlashedPlayer_.get(player).mainhand.getSwingRecovery(0f) >= 1f) {
-                this.slashed$swing();
-            }
-        }
-    }
-
-    /**
-     * Cancel charge attacks when opening GUI screens.
+     * Cancel charge attacks when opening GUI screens
      */
     @Inject(method = "setScreen", at = @At("HEAD"))
     private void slashed$cancelChargeOnScreen(final @Nullable Screen screen, final CallbackInfo ci) {
@@ -178,7 +174,7 @@ public abstract class MinecraftMixin {
     }
 
     /**
-     * Hook up client-sided ticking logic.
+     * Hook up client-sided ticking logic
      */
     @Inject(method = "tick", at = @At("TAIL"))
     private void slashed$tickClient(final CallbackInfo ci) {
@@ -186,7 +182,7 @@ public abstract class MinecraftMixin {
     }
 
     /**
-     * Delays using the mainhand until after the offhand has been tried.
+     * Delays using the mainhand until after the offhand has been tried
      */
     @Unique
     private boolean slashed$delayedMainhandUse = false;
@@ -197,7 +193,7 @@ public abstract class MinecraftMixin {
     }
 
     /**
-     * Prioritize using the offhand over blocking with blades.
+     * Prioritize using the offhand over blocking with weapons
      */
     @WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItem(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"))
     private InteractionResult slashed$delayBladeUse(final MultiPlayerGameMode gameMode,
@@ -229,7 +225,7 @@ public abstract class MinecraftMixin {
     }
 
     /**
-     * Failed offhand actions don't block the mainhand.
+     * Failed offhand actions don't block the mainhand
      */
     @WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItemOn(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;"))
     private InteractionResult slashed$ignoreFailedOffhandPlacement(final MultiPlayerGameMode gameMode,
@@ -244,7 +240,7 @@ public abstract class MinecraftMixin {
     }
 
     /**
-     * Use the delayed mainhand if nothing was used in the offhand.
+     * Use the delayed mainhand if nothing was used in the offhand
      */
     @Inject(method = "startUseItem", at = @At("TAIL"))
     private void slashed$hookUseDelayedMainhand(final CallbackInfo ci) {

@@ -1,5 +1,7 @@
 package nekotune.minecraft.slashed.common.core.extension;
 
+import java.util.function.Consumer;
+
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -8,9 +10,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.common.LivingEntityMixin;
+import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
+import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedSoundEvents;
 import net.minecraft.SharedConstants;
@@ -58,26 +62,22 @@ public final class SlashedLivingEntity_ {
             final CallbackInfoReturnable<Float> cir) {
         final Entity attacker = damageSource.getEntity();
         if (attacker instanceof final Player player) {
-            final SlashedItem_ slashedItem = SlashedItem_.get(player.getWeaponItem().getItem());
-            final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
+            final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getWeaponItem());
             if (heldWeapon == null)
                 return;
-            final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
+
+            float kb = cir.getReturnValue();
 
             // Heat scales knockback
             if (heldWeapon.capabilities().contains(WeaponCapability.HEAT)) {
-                final float maxKbModifier = heldWeapon.critCondition().shouldCrit(player, this.entity) ? 1.5f : 1f;
-                final float kbModifier = Mth.map(slashedPlayer.attackHeat.get(), 0f, 1f, 0.5f, maxKbModifier);
-                cir.setReturnValue(cir.getReturnValue() * kbModifier);
-                return;
+                final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
+                kb *= Mth.map(slashedPlayer.attackHeat.get(), 0f, 1f, 0.5f, 1.5f);
             }
 
-            // Scale knockback with your heavy attack charge
-            final float heavyCharge = slashedPlayer.attackCharge.getHeavyCharge(0f);
-            final float maxKbModifier = SlashedConfig.HEAVY_KNOCKBACK_SCALE.get().floatValue();
-            float kbModifier = Mth.map(heavyCharge, 0f, 1f, 1f, maxKbModifier);
-            kbModifier *= heldWeapon.critCondition().shouldCrit(player, target) ? 2f : 1f;
-            cir.setReturnValue(cir.getReturnValue() * kbModifier);
+            // Apply attack knockback multiplier
+            kb *= heldWeapon.attack().knockback();
+
+            cir.setReturnValue(kb);
         }
     }
 
@@ -112,7 +112,7 @@ public final class SlashedLivingEntity_ {
             final @Nullable ItemStack usedWeaponItem = source.getWeaponItem();
             if (usedWeaponItem != null) {
                 final @Nullable WeaponType weapon = SlashedItem_.asWeapon(usedWeaponItem);
-                if (weapon != null && weapon.cooldownRequirement() == 0f) {
+                if (weapon != null && weapon.swingCooldown() == 0f) {
                     final double attackSpeed;
                     if (source.getEntity() instanceof final LivingEntity attacker) {
                         attackSpeed = Math.max(2D, attacker.getAttributeValue(Attributes.ATTACK_SPEED));
@@ -182,84 +182,109 @@ public final class SlashedLivingEntity_ {
         return 0;
     }
 
-    /**
-     * Only runs on the server-side due to how {@link LivingEntity#hurt} works
-     * 
-     * @see LivingEntityMixin#slashed$hookBlockedDamage
-     */
-    public void blockedDamage(final DamageSource source, final float amount) {
-        final ItemStack blockingItem = this.entity.getUseItem();
-        if (blockingItem.isEmpty())
-            return;
+    private @Nullable ItemStack getBlockingItem() {
+        if (this.entity instanceof final Player player) {
+            final @Nullable ItemStack item = SlashedPlayer_.get(player).blockingState.getBlockingItem();
+            if (item != null)
+                return item;
+        }
+        return this.entity.getUseItem();
+    }
+
+    private boolean isGuardWeak() {
         boolean isWeak = false;
         if (this.entity instanceof final Player player) {
             final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
             isWeak = slashedPlayer.blockingState.isWeak();
         }
-        final boolean disableBlock = this.shouldDisableBlock(source, amount);
-        if (isWeak || disableBlock) {
-            this.entity.stopUsingItem();
-            final double cdSeconds = disableBlock
-                    ? SlashedConfig.BLOCK_COOLDOWN_BROKEN.get()
-                    : SlashedConfig.BLOCK_COOLDOWN_WEAK.get();
-            final int cdTicks = Mth.ceil(cdSeconds * SharedConstants.TICKS_PER_SECOND);
-            if (this.entity instanceof final Player player) {
-                player.getCooldowns().addCooldown(blockingItem.getItem(), cdTicks);
-            }
-            if (disableBlock)
-                this.entity.level().broadcastEntityEvent(this.entity, (byte) 30);
-            this.entity.hurt(source, amount);
-        } else {
-            if (this.entity instanceof final Player player) {
-                final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
-
-                // Apply the damage to your block strength
-                final SlashedItem_ slashedItem = SlashedItem_.get(blockingItem.getItem());
-                final float damageMod = slashedItem.canBlock()
-                        ? 0.1f
-                        : 0.05f;
-                final float bs = slashedPlayer.blockingState.getBlockingStrength() - (amount * damageMod);
-                slashedPlayer.blockingState.setBlockingStrength(bs);
-            }
-        }
+        return isWeak;
     }
 
-    private boolean shouldDisableBlock(final DamageSource source, final float amount) {
-        final ItemStack blockingItem = this.entity.getUseItem();
+    private boolean shouldDisableGuardItem(final DamageSource source, final float amount,
+            final ItemStack blockingItem) {
 
-        // Explosions disable blocking for blades
-        final SlashedItem_ slashedItem = SlashedItem_.get(blockingItem.getItem());
+        // Weapons cannot block explosions
+        final @Nullable WeaponType weapon = SlashedItem_.asWeapon(blockingItem);
         if (source.is(DamageTypeTags.IS_EXPLOSION)
-                && slashedItem.canBlock()
-                && !SlashedConfig.WEAPONS_BLOCK_EXPLOSIONS.get())
+                && (weapon != null && !SlashedConfig.WEAPONS_BLOCK_EXPLOSIONS.get()))
             return true;
 
         if (source.getDirectEntity() instanceof final LivingEntity attacker) {
             final ItemStack weaponItem = attacker.getWeaponItem();
 
-            // Axes disable blocking
-            if (weaponItem.getItem() instanceof AxeItem
-                    && SlashedConfig.AXES_DISABLE_BLOCKING.get())
+            // Config decides whether axes disable shields
+            if (weaponItem.getItem() instanceof AxeItem) {
+                if (SlashedConfig.AXES_DISABLE_BLOCKING.get())
+                    return true;
+            } else if (!(attacker.getMainHandItem().getItem() instanceof AxeItem)
+                    && attacker.canDisableShield()) {
                 return true;
+            }
 
-            // Weapons with the DISABLE_SHIELD capability disable blocking
-            final @Nullable WeaponType weapon = SlashedItem_.asWeapon(weaponItem);
-            if (weapon != null && weapon.capabilities().contains(WeaponCapability.DISABLE_SHIELD)) {
-                return true;
+            // Attacks can be defined to disable shields
+            if (attacker instanceof final Player player) {
+                final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
+                final @Nullable PlayerHand.Swing attackSwing = slashedPlayer.getActiveAttackSwing();
+                if (attackSwing != null && attackSwing.attack != null
+                        && attackSwing.attack.disableShields()) {
+                    return true;
+                }
             }
         }
 
         return false;
     }
 
-    // /** @see LivingEntityMixin#slashed$hookStartUsingItem */
-    // public void startUsingItem(final InteractionHand hand, final CallbackInfo ci)
-    // {
-    // if (hand == InteractionHand.OFF_HAND
-    // && this.entity instanceof final Player player) {
-    // final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
-    // if (!slashedPlayer.isOffhandEnabled())
-    // ci.cancel();
-    // }
-    // }
+    private void breakGuard(final DamageSource source, final float amount,
+            final ItemStack blockingItem, final boolean disableGuardItem) {
+        this.entity.stopUsingItem();
+        final double cdSeconds = disableGuardItem
+                ? SlashedConfig.BLOCK_COOLDOWN_BROKEN.get()
+                : SlashedConfig.BLOCK_COOLDOWN_WEAK.get();
+        final int cdTicks = Mth.ceil(cdSeconds * SharedConstants.TICKS_PER_SECOND);
+        if (this.entity instanceof final Player player) {
+            player.getCooldowns().addCooldown(blockingItem.getItem(), cdTicks);
+        }
+        if (disableGuardItem)
+            this.entity.level().broadcastEntityEvent(this.entity, (byte) 30);
+    }
+
+    private void blockedDamage(final DamageSource source, final float amount,
+            final ItemStack blockingItem) {
+        if (this.entity instanceof final Player player) {
+            final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
+
+            // Apply the damage to your block strength
+            final @Nullable WeaponType weapon = SlashedItem_.asWeapon(blockingItem);
+            final float damageMod = weapon != null
+                    ? 0.1f
+                    : 0.05f;
+            final float bs = slashedPlayer.blockingState.getBlockingStrength() - (amount * damageMod);
+            slashedPlayer.blockingState.setBlockingStrength(bs);
+        }
+    }
+
+    /**
+     * Only runs on the server-side due to how {@link LivingEntity#hurt} works.
+     * 
+     * @see LivingEntityMixin#slashed$hookTryGuard
+     */
+    public boolean tryGuard(final DamageSource source, final float amount,
+            final Consumer<Float> hurtCurrentlyUsedShield) {
+        final @Nullable ItemStack blockingItem = this.getBlockingItem();
+        if (blockingItem == null) {
+            Slashed.LOG.error(
+                    "SlashedLivingEntity.tryGuard called when blocking item is null for entity {}; this should never happen.",
+                    this.entity.getName());
+            return false;
+        }
+        final boolean disableGuardItem = this.shouldDisableGuardItem(source, amount, blockingItem);
+        if (this.isGuardWeak() || disableGuardItem) {
+            hurtCurrentlyUsedShield.accept(amount * 2f);
+            this.breakGuard(source, amount, blockingItem, disableGuardItem);
+            return false;
+        }
+        this.blockedDamage(source, amount, blockingItem);
+        return true;
+    }
 }

@@ -53,11 +53,11 @@ public abstract class ItemStackMixin implements ClassExtensionMixin<SlashedItemS
 
     // It's typical to hardcode EquipmentSlot.MAINHAND in calls to hurtAndBreak
     @ModifyVariable(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V", at = @At("HEAD"), argsOnly = true)
-    private EquipmentSlot slashed$useAttackingHandSlot(final EquipmentSlot slot) {
+    private EquipmentSlot slashed$useSwingingHandSlot(final EquipmentSlot slot) {
         final @Nullable Player attacker = this.slashed$postHurtAttacker;
         if (attacker == null)
             return slot;
-        final @Nullable PlayerHand hand = SlashedPlayer_.get(attacker).attackingHand();
+        final @Nullable PlayerHand hand = SlashedPlayer_.get(attacker).getLastSwingHand();
         return hand == null ? slot : LivingEntity.getSlotForHand(hand.interactionHand);
     }
 }

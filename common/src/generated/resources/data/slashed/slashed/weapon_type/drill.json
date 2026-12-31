@@ -1,13 +1,24 @@
 {
-  "capabilities": [
-    "heat"
-  ],
-  "cooldown_requirement": 0.0,
-  "crit_condition": "slashed:proximity",
-  "destruction_actions": {
-    "attack": "slashed:vanilla",
-    "heavy_attack": "slashed:vanilla"
+  "attack": {
+    "charge": 0.2,
+    "destruction": "slashed:vanilla",
+    "disable_shields": true,
+    "knockback": 0.5,
+    "sweeping": {
+      "damage_scale": 0.5,
+      "reach_distance_scale": -1.0,
+      "target_bounding_box_adjustment": [
+        0.5,
+        0.2,
+        0.5
+      ]
+    }
   },
+  "capabilities": [
+    "heat",
+    "hold_attack"
+  ],
+  "crit_condition": "slashed:proximity",
   "effects": {
     "hit": "slashed:small_cut",
     "swing": "slashed:drill"
@@ -15,5 +26,6 @@
   "move_speed_modifiers": {
     "attack": 0.8,
     "dig": 0.4
-  }
+  },
+  "swing_cooldown": 0.0
 }

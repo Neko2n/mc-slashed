@@ -56,6 +56,6 @@ public abstract class MeleeAttackGoalMixin {
     }
 
     private static float attackIntervalDivisor(final WeaponType weapon) {
-        return (2f - weapon.cooldownRequirement()) * LIGHT_WEAPON_COOLDOWN_DIVISOR;
+        return (2f - weapon.swingCooldown()) * LIGHT_WEAPON_COOLDOWN_DIVISOR;
     }
 }

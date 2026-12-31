@@ -1,21 +1,35 @@
 {
+  "attack": {
+    "destruction": "slashed:block"
+  },
   "capabilities": [
-    "heavy_attack",
     "dual_wield"
   ],
   "crit_condition": "slashed:sprinting",
-  "destruction_actions": {
-    "attack": "slashed:block",
-    "heavy_attack": "slashed:block_heavy"
-  },
   "effects": {
     "hit": "slashed:spear_stab",
     "swing": "slashed:spear"
+  },
+  "heavy_attack": {
+    "charge": 1.5,
+    "destruction": "slashed:block_heavy",
+    "disable_shields": true,
+    "knockback": 2.0,
+    "sweeping": {
+      "damage_scale": 0.5,
+      "reach_distance_scale": 0.0,
+      "target_bounding_box_adjustment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
   },
   "move_speed_modifiers": {
     "attack": 0.5,
     "charge": 0.5,
     "dig": 0.5,
     "heavy_attack": 0.25
-  }
+  },
+  "swing_cooldown": 1.0
 }

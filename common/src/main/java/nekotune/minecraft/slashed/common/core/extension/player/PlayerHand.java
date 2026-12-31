@@ -5,8 +5,10 @@ import javax.annotation.Nullable;
 import nekotune.minecraft.slashed.client.extension.model.SlashedItemInHandRenderer_;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.SlashedDependencies;
+import nekotune.minecraft.slashed.common.core.definition.WeaponAttack;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
+import nekotune.minecraft.slashed.common.core.definition.effect.SwingEffect;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItemStack_;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.network.payload.SwingBroadcastPayload;
@@ -20,9 +22,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -67,7 +67,9 @@ public final class PlayerHand {
         final @Nullable Swing swing = this.getLastSwing();
         if (swing != null) {
             swing.tick();
-            if (swing.getProgress(0f) >= 1f) {
+            if (swing.getProgress(0f) >= 1f && this.activeSwing != null) {
+                if (this.slashedPlayer.pendingAttackSwing == this.activeSwing)
+                    this.slashedPlayer.pendingAttackSwing = null;
                 this.activeSwing = null;
             }
         }
@@ -102,20 +104,21 @@ public final class PlayerHand {
     public float getCurrentItemAttackStrengthDelay() {
         final ItemStack heldItem = this.slashedPlayer.player.getItemInHand(this.interactionHand);
         final @Nullable WeaponType weapon = SlashedItem_.asWeapon(heldItem);
-        if (weapon != null && weapon.cooldownRequirement() == 0f)
+        if (weapon != null && weapon.swingCooldown() == 0f)
             return Float.MIN_NORMAL;
-        return (float) (1f / this.getAttributeValue(Attributes.ATTACK_SPEED) * 20f);
+        return (float) (1f / this.getAttributeValueAsMainhand(Attributes.ATTACK_SPEED) * 20f);
     }
 
     /**
-     * Gets the current value of the given attribute for this hand.
+     * Gets the current value of the given attribute for this hand, as if it were
+     * the mainhand.
      *
      * @param attribute The attribute to read
      * @return The attribute's value, or 0 if the player doesn't have the attribute
      * @implNote Includes modifiers from other sources, like status effects and
      *           armor.
      */
-    public double getAttributeValue(final Holder<Attribute> attribute) {
+    public double getAttributeValueAsMainhand(final Holder<Attribute> attribute) {
         final Player player = this.slashedPlayer.player;
         if (this.interactionHand == InteractionHand.MAIN_HAND)
             return player.getAttributeValue(attribute);
@@ -141,7 +144,7 @@ public final class PlayerHand {
 
     /**
      * @return The progress of recovering from a non-mining swing,
-     *         in the range of 0-1.
+     *         in the range of [0, 1].
      */
     public float getSwingRecovery(final float adjustTicks) {
         final float delta = adjustTicks / this.getCurrentItemAttackStrengthDelay();
@@ -149,11 +152,18 @@ public final class PlayerHand {
     }
 
     /**
-     * @return The progress of equipping a new item, in the range of 0-1.
+     * @return The progress of equipping a new item, in the range of [0, 1].
      */
     public float getEquipProgress(final float adjustTicks) {
         final float d = this.getCurrentItemAttackStrengthDelay();
         return Mth.clamp(((float) this.equipTicker + adjustTicks) / d, 0.0f, 1.0f);
+    }
+
+    /**
+     * @return The strength this hand has for swinging, in the range of [0, 1].
+     */
+    public float getSwingStrength(final float adjustTicks) {
+        return Math.min(this.getSwingRecovery(adjustTicks), this.getEquipProgress(adjustTicks));
     }
 
     /**
@@ -165,30 +175,6 @@ public final class PlayerHand {
                 : SlashedConfig.NETWORK_LENIENCY.get().floatValue();
         return SlashedConfig.CAN_ATTACK_ON_COOLDOWN.get()
                 || this.getSwingRecovery(leniency) >= 0.8f;
-    }
-
-    public void onAttack(final Entity target) {
-        final SlashedPlayer_ slashedPlayer = this.slashedPlayer;
-        final Player player = slashedPlayer.player;
-
-        if (target instanceof LivingEntity) {
-            final SlashedItem_ slashedItem = SlashedItem_.get(player.getWeaponItem().getItem());
-            final @Nullable WeaponType heldWeapon = slashedItem
-                    .asWeapon();
-            if (heldWeapon != null) {
-
-                // Accrue heat when attacking
-                if (heldWeapon.capabilities().contains(WeaponCapability.HEAT)) {
-                    float heatGain = SlashedConfig.HEAT_PER_HIT.get().floatValue();
-                    if (heldWeapon.critCondition().shouldCrit(player, target))
-                        heatGain *= 2f;
-                    this.slashedPlayer.attackHeat.add(heatGain);
-                }
-
-                // Play weapon-specific hit effects
-                heldWeapon.effects().hit().ifPresent(hitEffect -> hitEffect.play(player, target));
-            }
-        }
     }
 
     /**
@@ -225,26 +211,23 @@ public final class PlayerHand {
         if (!this.canSwing())
             return false;
 
-        if (swingType == Swing.Type.ATTACK) {
-            final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(this.getItemInHand());
-            if (!this.isOffhand()
-                    && heldWeapon != null
-                    && heldWeapon.chargeRequirement() > 0f
-                    && this.slashedPlayer.attackCharge.getSwingCharge(0f) < 0.8f)
-                return false;
-            final float leniency = this.slashedPlayer.player.level().isClientSide()
-                    ? 0f
-                    : SlashedConfig.NETWORK_LENIENCY.get().floatValue();
-            if (this.getEquipProgress(leniency) <= 0.8f)
-                return false;
-        }
+        final float leniency = this.slashedPlayer.player.level().isClientSide()
+                ? 0f
+                : SlashedConfig.NETWORK_LENIENCY.get().floatValue();
 
-        final ItemStack heldItem = this.getItemInHand();
-        final SlashedItem_ slashedItem = SlashedItem_.get(heldItem.getItem());
-        final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
+        final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(this.getItemInHand());
+        if (!this.isOffhand()
+                && heldWeapon != null
+                && heldWeapon.attack().charge() > 0f
+                && this.slashedPlayer.attackCharge.getSwingCharge(0f) < 0.8f)
+            return false;
+
+        if (swingType == Swing.Type.ATTACK
+                && this.getEquipProgress(leniency) <= 0.8f)
+            return false;
 
         final boolean isSpamAttack = heldWeapon != null
-                && heldWeapon.cooldownRequirement() == 0f
+                && heldWeapon.swingCooldown() == 0f
                 && swingType == Swing.Type.ATTACK;
 
         final @Nullable Swing active = this.getActiveSwing();
@@ -261,9 +244,6 @@ public final class PlayerHand {
                 return false;
             if (swingType != Swing.Type.ATTACK)
                 return false;
-            final float leniency = this.slashedPlayer.player.level().isClientSide()
-                    ? 0f
-                    : SlashedConfig.NETWORK_LENIENCY.get().floatValue();
             if (this.slashedPlayer.mainhand.getSwingRecovery(leniency) < 0.6f)
                 return false;
         }
@@ -281,11 +261,10 @@ public final class PlayerHand {
      * @param swingAt The exact target being swung at
      * @return True if the swing succeeded, false if it failed.
      */
-    public boolean trySwing(final HitResult swingAt) {
+    public @Nullable Swing trySwing(final HitResult swingAt) {
         if (!this.canSwing(swingAt))
-            return false;
-        this.swing(swingAt);
-        return true;
+            return null;
+        return this.swing(swingAt);
     }
 
     /**
@@ -294,19 +273,18 @@ public final class PlayerHand {
      * @param swingType The type of swing / what's being swung at
      * @return True if the swing succeeded, false if it failed.
      */
-    public boolean trySwing(final Swing.Type swingType) {
+    public @Nullable Swing trySwing(final Swing.Type swingType) {
         if (!this.canSwing(swingType))
-            return false;
-        this.swing(swingType);
-        return true;
+            return null;
+        return this.swing(swingType);
     }
 
-    private void swing(final HitResult swingAt) {
+    private Swing swing(final HitResult swingAt) {
         final Swing.Type swingType = Swing.Type.fromHitResult(swingAt.getType());
-        this.swing(swingType);
+        return this.swing(swingType);
     }
 
-    private void swing(final Swing.Type swingType) {
+    private Swing swing(final Swing.Type swingType) {
         final Player player = this.slashedPlayer.player;
 
         final ItemStack swingItem = player.getItemInHand(this.interactionHand);
@@ -317,10 +295,10 @@ public final class PlayerHand {
         } else {
             final boolean isSameItem = SlashedItemStack_
                     .sameItemIgnoreDurability(this.lastSwingItem, swingItem);
-            final boolean isSameHand = this.slashedPlayer.lastSwingHand() == this;
+            final boolean isSameHand = this.slashedPlayer.getLastSwingHand() == this;
             final @Nullable WeaponType weapon = SlashedItem_.asWeapon(swingItem);
             final boolean isSpamWeapon = weapon != null
-                    && weapon.cooldownRequirement() == 0f;
+                    && weapon.swingCooldown() == 0f;
             isFlippedDirection = this.ticksSinceLastSwing <= 5
                     && isSpamWeapon
                     && !this.lastSwingWasFlipped
@@ -330,20 +308,23 @@ public final class PlayerHand {
 
         float duration = 6f;
         final @Nullable WeaponType weapon = SlashedItem_.get(swingItem.getItem()).asWeapon();
-        if (weapon != null && (swingType != Swing.Type.DIG || !weapon.vanillaMining())) {
-            duration = this.getCurrentItemAttackStrengthDelay();
+        final @Nullable WeaponAttack attack;
+        if (weapon != null) {
+            if (swingType != Swing.Type.DIG || !weapon.vanillaMining()) {
+                duration = this.getCurrentItemAttackStrengthDelay();
+            }
+            attack = this.slashedPlayer.attackCharge.shouldHeavyAttack()
+                    ? weapon.heavyAttack()
+                    : weapon.attack();
+        } else {
+            attack = null;
         }
-        final boolean isHeavy = this.slashedPlayer.attackCharge.shouldHeavyAttack();
-        final Swing swing = new Swing(swingItem, this.interactionHand, swingType, duration,
-                isHeavy, this.activeSwing);
+        final Swing swing = new Swing(this, swingItem, swingType, duration,
+                this.getSwingStrength(0.5f), attack, this.activeSwing);
         if (duration > 0f)
             this.activeSwing = swing;
         this.lastSwing = swing;
         this.slashedPlayer.attackCharge.consume();
-
-        if (swingType == Swing.Type.ATTACK) {
-            this.slashedPlayer.startAttack(this, this.getSwingRecovery(0.5f));
-        }
         this.swingRecovery = 0f;
 
         if (player.isLocalPlayer()) {
@@ -359,16 +340,29 @@ public final class PlayerHand {
         final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
         if (heldWeapon != null
                 && this.swingFXCooldownTicks == 0) {
-            heldWeapon.effects().swing()
-                    .ifPresent(swingEffect -> swingEffect.play(player, isFlippedDirection));
-            final boolean isLocalClient = player.isLocalPlayer() && player.level().isClientSide();
-            this.swingFXCooldownTicks = isLocalClient ? 1 : 4;
+            final @Nullable SwingEffect swingEffect = heldWeapon.effects().swing();
+            if (swingEffect != null) {
+                swingEffect.play(player, isFlippedDirection);
+                final boolean isLocalClient = player.isLocalPlayer() && player.level().isClientSide();
+                this.swingFXCooldownTicks = isLocalClient ? 1 : 4;
+            }
         }
 
         this.lastSwingType = swingType;
         this.lastSwingItem = swingItem;
         this.lastSwingWasFlipped = isFlippedDirection;
         this.ticksSinceLastSwing = 0;
+
+        // Update the player's data
+        this.slashedPlayer.lastSwingHand = this;
+        if (isDualWielding) {
+            this.slashedPlayer.dualWieldFlipTicks = this.interactionHand == InteractionHand.OFF_HAND
+                    ? 0
+                    : Mth.ceil(this.getCurrentItemAttackStrengthDelay()) + SlashedPlayer_.DUAL_WIELD_FLIP_WINDOW_TICKS;
+        }
+        this.slashedPlayer.pendingAttackSwing = swingType == Swing.Type.ATTACK ? swing : null;
+
+        return swing;
     }
 
     /**
@@ -391,22 +385,25 @@ public final class PlayerHand {
 
     public final class Swing {
 
-        public final ItemStack swingItem;
-        public final InteractionHand hand;
+        public final PlayerHand hand;
+        public final ItemStack itemInHand;
         public final Swing.Type swingType;
         public final float durationTicks;
-        public final boolean isHeavy;
+        public final float strength;
+        public final @Nullable WeaponAttack attack;
         private final @Nullable Swing interrupted;
         private int ticks = -2;
 
-        protected Swing(final ItemStack swingItem, final InteractionHand hand,
+        protected Swing(final PlayerHand hand, final ItemStack swingItem,
                 final Swing.Type swingType, final float durationTicks,
-                final boolean isHeavy, final @Nullable Swing interrupted) {
-            this.swingItem = swingItem;
+                final float strength, final @Nullable WeaponAttack attack,
+                final @Nullable Swing interrupted) {
             this.hand = hand;
+            this.itemInHand = swingItem;
             this.swingType = swingType;
             this.durationTicks = durationTicks;
-            this.isHeavy = isHeavy;
+            this.strength = strength;
+            this.attack = attack;
             this.interrupted = interrupted;
         }
 

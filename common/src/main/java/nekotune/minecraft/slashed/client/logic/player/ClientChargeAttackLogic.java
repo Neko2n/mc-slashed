@@ -24,7 +24,7 @@ public final class ClientChargeAttackLogic {
         final float heavyCharge = slashedPlayer.attackCharge.getHeavyCharge(0f);
         final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
         final boolean holdingChargeReqWeapon = heldWeapon != null
-                && heldWeapon.chargeRequirement() > 0f;
+                && heldWeapon.attack().charge() > 0f;
         if (!slashedPlayer.attackCharge.canCharge()) {
             if (isCharging)
                 slashedPlayer.attackCharge.interrupt();

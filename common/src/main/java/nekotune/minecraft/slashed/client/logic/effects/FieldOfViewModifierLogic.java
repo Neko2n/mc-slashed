@@ -31,7 +31,7 @@ public final class FieldOfViewModifierLogic {
             final float a = 1.8f;
             final float f2 = Math.max(0f, heavyCharge * a - (a - 1f));
             float zoom = 1f;
-            if (heldWeapon != null && heldWeapon.chargeRequirement() > 0f)
+            if (heldWeapon != null && heldWeapon.attack().charge() > 0f)
                 zoom -= swingCharge * swingCharge * modifierStrength * 0.6f;
             zoom -= f2 * f2 * modifierStrength * 0.4f;
             final float fovEffectScale = mc.options.fovEffectScale().get().floatValue();

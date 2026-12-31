@@ -1,8 +1,10 @@
 package nekotune.minecraft.slashed.common.core.definition;
 
+import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import nekotune.minecraft.slashed.common.Slashed;
+import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -30,19 +32,21 @@ public final class CritCondition {
         this.predicate = predicate;
     }
 
-    public boolean shouldCrit(final Player player, final Entity target) {
-        return this.predicate.test(player, target);
+    public boolean shouldCrit(final Player player, final Entity target,
+            final @Nullable PlayerHand hand) {
+        return this.predicate.test(player, target, hand);
     }
 
     @FunctionalInterface
     public static interface CritPredicate {
 
-        public boolean test(final Player player, final Entity target);
+        public boolean test(final Player player, final Entity target,
+                @Nullable final PlayerHand hand);
     }
 
     public static final class Builder {
 
-        private CritPredicate predicate = (player, target) -> true;
+        private CritPredicate predicate = (player, target, hand) -> true;
         private boolean standard = false;
 
         public Builder() {
@@ -70,8 +74,8 @@ public final class CritCondition {
          */
         public Builder condition(final CritPredicate predicate) {
             final CritPredicate compound = this.predicate;
-            this.predicate = (player, target) -> predicate.test(player, target)
-                    && compound.test(player, target);
+            this.predicate = (player, target, hand) -> predicate.test(player, target, hand)
+                    && compound.test(player, target, hand);
             return this;
         }
 
@@ -81,10 +85,18 @@ public final class CritCondition {
         public CritCondition build() {
             final CritPredicate compound = this.predicate;
             final CritPredicate predicate = this.standard
-                    ? (player, target) -> SlashedPlayer_.get(player).attackStrength() > 0.8f
-                            && !player.hasEffect(MobEffects.BLINDNESS)
-                            && target instanceof LivingEntity
-                            && compound.test(player, target)
+                    ? (player, target, hand) -> {
+                        final PlayerHand actingHand = hand == null
+                                ? SlashedPlayer_.get(player).mainhand
+                                : hand;
+                        final @Nullable PlayerHand.Swing swing = actingHand.getActiveSwing();
+                        final boolean powerSwing = (swing != null && swing.strength > 0.8f)
+                                || actingHand.getSwingStrength(0.5f) > 0.8f;
+                        return powerSwing
+                                && !player.hasEffect(MobEffects.BLINDNESS)
+                                && target instanceof LivingEntity
+                                && compound.test(player, target, hand);
+                    }
                     : this.predicate;
             return new CritCondition(predicate);
         }

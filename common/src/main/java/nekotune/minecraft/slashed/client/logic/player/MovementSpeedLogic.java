@@ -4,6 +4,7 @@ import java.util.Objects;
 
 import javax.annotation.Nullable;
 
+import nekotune.minecraft.slashed.common.core.definition.WeaponAttack;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
@@ -35,7 +36,7 @@ public final class MovementSpeedLogic {
             final float alpha;
             final float modifier;
             if (heldWeapon != null) {
-                alpha = heldWeapon.chargeRequirement() > 0f
+                alpha = heldWeapon.attack().charge() > 0f
                         ? (swingCharge * swingCharge + heavyCharge * heavyCharge) / 2f
                         : heavyCharge * heavyCharge;
                 modifier = heldWeapon.moveSpeedModifiers().charge();
@@ -67,8 +68,11 @@ public final class MovementSpeedLogic {
             final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(hand.getItemInHand());
             if (heldWeapon == null)
                 continue;
+            final @Nullable WeaponAttack heavyAttack = heldWeapon.heavyAttack();
+            final boolean isHeavySwing = heavyAttack != null
+                    && activeSwing.attack == heavyAttack;
             final float modifier = switch (activeSwing.swingType) {
-                case ATTACK -> activeSwing.isHeavy
+                case ATTACK -> isHeavySwing
                         ? heldWeapon.moveSpeedModifiers().heavyAttack()
                         : heldWeapon.moveSpeedModifiers().attack();
                 case DIG -> heldWeapon.moveSpeedModifiers().dig();

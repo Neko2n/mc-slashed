@@ -119,7 +119,8 @@ public final class SlashedItemStack_ {
                 final double baseCooldownSecs = SlashedConfig.COMBAT_WEAR_COOLDOWN.get();
                 int cooldownTicks = (int) Math.round(SharedConstants.TICKS_PER_SECOND * baseCooldownSecs);
                 final @Nullable WeaponType weapon = SlashedItem_.asWeapon(this.stack);
-                if (weapon == null || weapon.cooldownRequirement() > 0f)
+                if (weapon == null || weapon.swingCooldown() > 0f
+                        || weapon.attack().charge() > 0f)
                     cooldownTicks /= 4;
                 this.combatWearCooldownEnd = now + cooldownTicks;
             } else {

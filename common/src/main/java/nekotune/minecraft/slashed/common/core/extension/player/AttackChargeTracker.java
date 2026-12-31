@@ -1,7 +1,7 @@
 package nekotune.minecraft.slashed.common.core.extension.player;
 
 import nekotune.minecraft.slashed.common.SlashedConfig;
-import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
+import nekotune.minecraft.slashed.common.core.definition.WeaponAttack;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.network.payload.StartChargingPayload;
@@ -52,7 +52,7 @@ public final class AttackChargeTracker {
         final Player player = this.slashedPlayer.player;
         final SlashedItem_ slashedItem = SlashedItem_.get(player.getMainHandItem().getItem());
         final @Nullable WeaponType weapon = slashedItem.asWeapon();
-        final float chargeRequirement = weapon != null ? weapon.chargeRequirement() : 0f;
+        final float chargeRequirement = weapon != null ? weapon.attack().charge() : 0f;
         if (chargeRequirement == 0f)
             return 1f;
         if (partialTicks == 0f)
@@ -80,8 +80,10 @@ public final class AttackChargeTracker {
         final Player player = this.slashedPlayer.player;
         final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
         if (this.getSwingCharge(partialTicks) < 1f
-                || heldWeapon == null
-                || !heldWeapon.capabilities().contains(WeaponCapability.HEAVY_ATTACK))
+                || heldWeapon == null)
+            return 0f;
+        final @Nullable WeaponAttack heavyAttack = heldWeapon.heavyAttack();
+        if (heavyAttack == null)
             return 0f;
         if (partialTicks == 0f)
             return this.heavyCharge;
@@ -89,7 +91,7 @@ public final class AttackChargeTracker {
         final float delta = partialTicks * Math.min(2f / SharedConstants.TICKS_PER_SECOND, 1f / attackStrengthDelay);
         final float unclamped;
         if (this.isCharging()) {
-            unclamped = this.heavyCharge + delta * 0.66f;
+            unclamped = this.heavyCharge + delta / heavyAttack.charge();
         } else {
             unclamped = this.heavyCharge - delta / 2f - delta * 2f * Mth.sqrt(Mth.sqrt(this.heavyCharge));
         }
@@ -114,7 +116,7 @@ public final class AttackChargeTracker {
         final Player player = this.slashedPlayer.player;
         final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getMainHandItem());
         return heldWeapon != null
-                && heldWeapon.capabilities().contains(WeaponCapability.HEAVY_ATTACK)
+                && heldWeapon.heavyAttack() != null
                 && this.getHeavyCharge(0f) >= 0.95f;
     }
 
@@ -189,10 +191,11 @@ public final class AttackChargeTracker {
                 : SlashedConfig.NETWORK_LENIENCY.get().floatValue();
         final float swingRecovery = this.slashedPlayer.mainhand.getSwingRecovery(leniency);
         final float equipProgress = this.slashedPlayer.mainhand.getEquipProgress(leniency);
-        final boolean canHeavyAttack = weapon.capabilities().contains(WeaponCapability.HEAVY_ATTACK);
+        final @Nullable WeaponAttack heavyAttack = weapon.heavyAttack();
         return swingRecovery >= 0.5f
-                && (weapon.chargeRequirement() == 0f || swingRecovery >= 0.8f)
-                && (weapon.chargeRequirement() > 0f || canHeavyAttack)
+                && (weapon.attack().charge() == 0f || swingRecovery >= 0.8f)
+                && (weapon.attack().charge() > 0f
+                        || (heavyAttack != null && heavyAttack.charge() > 0f))
                 && (equipProgress >= 0.8f || SlashedConfig.CAN_CHARGE_DURING_EQUIP.get());
     }
 

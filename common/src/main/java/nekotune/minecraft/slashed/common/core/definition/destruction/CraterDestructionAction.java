@@ -1,4 +1,4 @@
-package nekotune.minecraft.slashed.common.core.content.destruction;
+package nekotune.minecraft.slashed.common.core.definition.destruction;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -129,6 +129,13 @@ public class CraterDestructionAction extends PlayerDestructionAction {
             damage = Mth.map(damage, 0.5f, 1f, 0.5f, 0.7f);
         return damage;
     }
+    
+    @Override
+    protected boolean pre(final BlockPos blockPos, final Direction blockFace,
+            final Player player, final Level level,
+            final Collection<BlockDestructionData> destruction) {
+        return true;
+    }
 
     @Override
     protected void post(final BlockPos blockPos, final Direction blockFace,
@@ -145,5 +152,11 @@ public class CraterDestructionAction extends PlayerDestructionAction {
     }
 
     private static record SimulationStep(BlockPos pos, float depth) {
+    }
+
+    @Override
+    protected boolean validate(final BlockPos blockPos, final Direction blockFace,
+            final Player player, final Level level) {
+        return true;
     }
 }

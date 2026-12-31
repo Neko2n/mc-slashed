@@ -1,6 +1,7 @@
 package nekotune.minecraft.slashed.mixin.minecraft.common;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -9,6 +10,8 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import nekotune.minecraft.slashed.common.core.extension.SlashedLivingEntity_;
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
@@ -19,6 +22,9 @@ import net.minecraft.world.entity.LivingEntity;
 @Mixin(value = LivingEntity.class)
 public abstract class LivingEntityMixin implements ClassExtensionMixin<SlashedLivingEntity_> {
 
+    @Shadow
+    protected abstract void hurtCurrentlyUsedShield(final float damage);
+
     @Unique
     private final SlashedLivingEntity_ slashed$livingEntityExtension = new SlashedLivingEntity_(
             (LivingEntity) (Object) this);
@@ -28,15 +34,10 @@ public abstract class LivingEntityMixin implements ClassExtensionMixin<SlashedLi
         return this.slashed$livingEntityExtension;
     }
 
-    // @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-    // private void slashed$hookTick(final CallbackInfo ci) {
-    //     this.slashed$livingEntityExtension.tick(ci);
-    // }
-
     @Inject(method = "getKnockback", at = @At("RETURN"), cancellable = true)
-    private void slashed$hookGetKnockback(final Entity attacker, final DamageSource damageSource,
+    private void slashed$hookGetKnockback(final Entity target, final DamageSource damageSource,
             final CallbackInfoReturnable<Float> cir) {
-        this.slashed$livingEntityExtension.getKnockback(attacker, damageSource, cir);
+        this.slashed$livingEntityExtension.getKnockback(target, damageSource, cir);
     }
 
     @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true)
@@ -65,15 +66,12 @@ public abstract class LivingEntityMixin implements ClassExtensionMixin<SlashedLi
         return this.slashed$livingEntityExtension.modifyBlockingDelay(original);
     }
 
-    @Inject(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtCurrentlyUsedShield(F)V", shift = At.Shift.AFTER))
-    private void slashed$hookBlockedDamage(final DamageSource source, final float amount,
-            final CallbackInfoReturnable<Boolean> cir) {
-        this.slashed$livingEntityExtension.blockedDamage(source, amount);
+    @ModifyExpressionValue(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isDamageSourceBlocked(Lnet/minecraft/world/damagesource/DamageSource;)Z"))
+    private boolean slashed$hookTryGuard(final boolean blocked,
+            final DamageSource source, final float amount) {
+        if (!blocked)
+            return false;
+        return this.slashed$livingEntityExtension
+                .tryGuard(source, amount, this::hurtCurrentlyUsedShield);
     }
-
-    // @Inject(method = "startUsingItem", at = @At(value = "HEAD"), cancellable = true)
-    // private void slashed$hookStartUsingItem(final InteractionHand hand,
-    //         final CallbackInfo ci) {
-    //     this.slashed$livingEntityExtension.startUsingItem(hand, ci);
-    // }
 }

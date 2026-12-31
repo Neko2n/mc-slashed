@@ -7,9 +7,9 @@ import nekotune.minecraft.cracked_api.common.core.content.IDestructionAction;
 import nekotune.minecraft.platform_api.api.Platform;
 import nekotune.minecraft.platform_api.common.core.AbstractRegistryProvider;
 import nekotune.minecraft.slashed.common.Slashed;
-import nekotune.minecraft.slashed.common.core.content.destruction.SingleBlockDestructionAction;
-import nekotune.minecraft.slashed.common.core.content.destruction.CraterDestructionAction;
-import nekotune.minecraft.slashed.common.core.content.destruction.VanillaDestructionAction;
+import nekotune.minecraft.slashed.common.core.definition.destruction.SingleBlockDestructionAction;
+import nekotune.minecraft.slashed.common.core.definition.destruction.CraterDestructionAction;
+import nekotune.minecraft.slashed.common.core.definition.destruction.VanillaDestructionAction;
 
 public final class SlashedDestructionActions {
 

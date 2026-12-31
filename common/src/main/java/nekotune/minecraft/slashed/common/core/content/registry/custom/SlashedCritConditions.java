@@ -19,7 +19,7 @@ public final class SlashedCritConditions {
     public static final Supplier<CritCondition> FALLING = CRIT_CONDITIONS
             .define("falling", () -> new CritCondition.Builder()
                     .standard()
-                    .condition((player, target) -> player.fallDistance > 0.0f
+                    .condition((player, target, hand) -> player.fallDistance > 0.0f
                             && !player.onGround()
                             && !player.onClimbable()
                             && !player.isInWater()
@@ -29,7 +29,7 @@ public final class SlashedCritConditions {
     public static final Supplier<CritCondition> PROXIMITY = CRIT_CONDITIONS
             .define("proximity", () -> new CritCondition.Builder()
                     .standard()
-                    .condition((player, target) -> {
+                    .condition((player, target, hand) -> {
                         final @Nullable AttributeInstance interactRange = player
                                 .getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
                         if (interactRange == null)
@@ -44,7 +44,7 @@ public final class SlashedCritConditions {
     public static final Supplier<CritCondition> SPRINTING = CRIT_CONDITIONS
             .define("sprinting", () -> new CritCondition.Builder()
                     .standard()
-                    .condition((player, target) -> player.isSprinting()
+                    .condition((player, target, hand) -> player.isSprinting()
                             && !player.onClimbable()
                             && !player.isInWater()
                             && !player.isPassenger())
@@ -52,7 +52,7 @@ public final class SlashedCritConditions {
 
     public static final Supplier<CritCondition> NEVER = CRIT_CONDITIONS
             .define("never", () -> new CritCondition.Builder()
-                    .condition((player, target) -> false)
+                    .condition((player, target, hand) -> false)
                     .build());
 
     private SlashedCritConditions() {

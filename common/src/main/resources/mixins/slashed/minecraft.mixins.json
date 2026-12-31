@@ -11,7 +11,8 @@
     "common.ItemStackMixin",
     "common.DiggerItemMixin",
     "common.ItemMixin",
-    "common.MobEffectAttributeTemplateMixin"
+    "common.MobEffectAttributeTemplateMixin",
+    "common.ServerGamePacketListenerImplMixin"
   ],
   "client": [
     "client.MinecraftMixin",

@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
@@ -19,6 +21,7 @@ import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
+import nekotune.minecraft.slashed.common.core.extension.SlashedLivingEntity_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_.SynchedData;
@@ -62,9 +65,14 @@ public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_>
         this.slashed$playerExtension.tick(ci);
     }
 
-    @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
-    public void slashed$hookAttack(final Entity target, final CallbackInfo ci) {
-        this.slashed$playerExtension.attack(target, ci);
+    @WrapMethod(method = "attack")
+    private void slashed$wrapAttack(final Entity target, final Operation<Void> operation) {
+        this.slashed$playerExtension.attack$WRAP(target, t -> operation.call(t));
+    }
+
+    @Inject(method = "attack", at = @At("TAIL"))
+    public void slashed$hookSuccessfulAttack(final Entity target, final CallbackInfo ci) {
+        this.slashed$playerExtension.attack$TAIL(target);
     }
 
     @Inject(method = "hurt", at = @At("RETURN"), cancellable = true)
@@ -75,18 +83,18 @@ public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_>
 
     @Inject(method = "getWeaponItem", at = @At("HEAD"), cancellable = true)
     private void slashed$overrideWeaponItem(final CallbackInfoReturnable<ItemStack> cir) {
-        final PlayerHand attackingHand = this.slashed$playerExtension.attackingHand();
-        if (attackingHand != null)
-            cir.setReturnValue(attackingHand.getItemInHand());
+        final @Nullable PlayerHand.Swing activeAttack = this.slashed$playerExtension.getActiveAttackSwing();
+        if (activeAttack != null)
+            cir.setReturnValue(activeAttack.itemInHand);
     }
 
     @WrapOperation(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
     private double slashed$useHandAttributes(final Player player,
             final Holder<Attribute> attribute, final Operation<Double> original) {
-        final @Nullable PlayerHand hand = this.slashed$playerExtension.attackingHand();
-        return hand != null
-                ? hand.getAttributeValue(attribute)
-                : original.call(player, attribute);
+        final @Nullable PlayerHand.Swing activeAttack = this.slashed$playerExtension.getActiveAttackSwing();
+        if (activeAttack != null)
+            return activeAttack.hand.getAttributeValueAsMainhand(attribute);
+        return original.call(player, attribute);
     }
 
     @Inject(method = "getCurrentItemAttackStrengthDelay", at = @At("RETURN"), cancellable = true)
@@ -95,18 +103,21 @@ public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_>
         final float original = cir.getReturnValue();
         final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getWeaponItem());
         if (heldWeapon != null) {
-            cir.setReturnValue(Math.max(Float.MIN_NORMAL, original * heldWeapon.cooldownRequirement()));
+            cir.setReturnValue(Math.max(Float.MIN_NORMAL, original * heldWeapon.swingCooldown()));
         }
     }
 
     @ModifyVariable(method = "attack", ordinal = 2, at = @At(value = "STORE", ordinal = 0))
     private boolean slashed$changeCritCriteria(final boolean defaultCriteria, final Entity target) {
         final Player player = (Player) (Object) this;
-        final SlashedItem_ slashedItem = SlashedItem_.get(player.getWeaponItem().getItem());
-        final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
+        final @Nullable PlayerHand.Swing activeAttack = this.slashed$playerExtension.getActiveAttackSwing();
+        final PlayerHand actingHand = activeAttack != null
+                ? activeAttack.hand
+                : this.slashed$playerExtension.mainhand;
+        final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(actingHand.getItemInHand());
         if (heldWeapon == null)
             return SlashedConfig.ONLY_WEAPONS_CRIT.get() ? false : defaultCriteria;
-        return heldWeapon.critCondition().shouldCrit(player, target);
+        return heldWeapon.critCondition().shouldCrit(player, target, actingHand);
     }
 
     @ModifyConstant(method = "disableShield", constant = @Constant(intValue = 100))
@@ -127,14 +138,19 @@ public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_>
     }
 
     @Inject(method = "getAttackStrengthScale", at = @At("HEAD"), cancellable = true)
-    private void slashed$overrideAttackStrengthScale(final CallbackInfoReturnable<Float> cir) {
-        if (this.slashed$playerExtension.attackingHand() != null)
-            cir.setReturnValue(this.slashed$playerExtension.attackStrength());
+    private void slashed$overrideAttackStrengthScale(final float adjustTicks,
+            final CallbackInfoReturnable<Float> cir) {
+        final @Nullable PlayerHand.Swing activeAttack = this.slashed$playerExtension.getActiveAttackSwing();
+        if (activeAttack != null) {
+            cir.setReturnValue(activeAttack.strength);
+        }
     }
 
-    @Inject(method = "attack", at = @At("RETURN"))
-    private void slashed$endAttack(final Entity target,
-            final CallbackInfo ci) {
-        this.slashed$playerExtension.endAttack();
+    /**
+     * @see SlashedLivingEntity_#shouldDisableGuardItem
+     */
+    @ModifyExpressionValue(method = "blockUsingShield", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;canDisableShield()Z"))
+    private boolean slashed$ignoreVanillaShieldDisable(final boolean original) {
+        return false;
     }
 }
