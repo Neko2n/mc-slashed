@@ -157,7 +157,7 @@ public final class SlashedItemInHandRenderer_ {
                 }
             }
         }
-        if (swingCharge > 0f || heavyCharge > 0f) {
+        if (hand == InteractionHand.MAIN_HAND && (swingCharge > 0f || heavyCharge > 0f)) {
             chargeTransform = getItemArmChargeTransform(stack, arm, swingCharge, heavyCharge, partialTicks);
         }
 
