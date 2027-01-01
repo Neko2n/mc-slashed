@@ -17,6 +17,7 @@ import nekotune.minecraft.slashed.client.definition.model.WeaponTypeModel.Weapon
 import nekotune.minecraft.slashed.client.definition.model.WeaponTypeModel.WeaponPoseAnimations.SwingPoseAnimations.SwingPoseAnimationSet;
 import nekotune.minecraft.slashed.client.definition.model.animation.ArmPoseAnimation;
 import nekotune.minecraft.slashed.client.definition.model.animation.SwingPoseAnimation;
+import nekotune.minecraft.slashed.client.definition.model.animation.SwingPoseAnimation.RecoveryAnimationType;
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.client.ItemInHandRendererMixin;
 import nekotune.minecraft.slashed.common.Slashed;
@@ -25,7 +26,6 @@ import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
-import nekotune.minecraft.slashed.common.core.content.data.tags.SlashedItemTags;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -130,6 +130,7 @@ public final class SlashedItemInHandRenderer_ {
 
         Matrix4f swingTransform = new Matrix4f();
         Matrix4f chargeTransform = new Matrix4f();
+        RecoveryAnimationType recoveryType = RecoveryAnimationType.RAISE;
 
         float attackRecovery = playerHand.getSwingRecovery(partialTicks);
         attackRecovery *= attackRecovery * attackRecovery;
@@ -150,7 +151,8 @@ public final class SlashedItemInHandRenderer_ {
                         p.pushPose();
                         swingAnimation.get().applyTransform(p, arm, t, partialTicks);
                         swingTransform = p.last().pose();
-                        attackRecovery = swingAnimationModel.showRecovery()
+                        recoveryType = swingAnimationModel.recoveryType();
+                        attackRecovery = recoveryType != RecoveryAnimationType.NONE
                                 ? Mth.map(t, 0f, 1f, 1f, attackRecovery)
                                 : 1f;
                     }
@@ -162,7 +164,7 @@ public final class SlashedItemInHandRenderer_ {
         }
 
         attackRecovery = Mth.map(equippedProgress, 0f, 1f, attackRecovery, 1f);
-        poseStack.mulPose(this.getItemArmRecoverTransform(stack, arm, attackRecovery));
+        poseStack.mulPose(this.getItemArmRecoverTransform(stack, arm, attackRecovery, recoveryType));
         poseStack.mulPose(swingTransform);
         poseStack.mulPose(chargeTransform);
 
@@ -208,20 +210,25 @@ public final class SlashedItemInHandRenderer_ {
      * @param stack          The item being held in the given arm
      * @param arm            The arm being posed
      * @param attackStrength The player's current attack strength
+     * @param recoveryType   The type of recovery animation to use
      * @return The transform to apply to the player's arm.
      */
     protected Matrix4f getItemArmRecoverTransform(final ItemStack stack,
-            final HumanoidArm arm, final float attackStrength) {
-        final SlashedItem_ slashedItem = SlashedItem_.get(stack.getItem());
-        final @Nullable WeaponType weapon = slashedItem.asWeapon();
-        if (weapon == null)
-            return NO_TRANSFORM;
-        if (stack.is(SlashedItemTags.UPWARDS_KNOCKBACK)) {
-            final Matrix4f transform = new Matrix4f();
-            transform.translate(0f, (1f - attackStrength) * 0.4f, 0f);
-            return transform;
-        }
-        return getItemArmEquipTransform(stack, arm, (1f - attackStrength));
+            final HumanoidArm arm, final float attackStrength,
+            final RecoveryAnimationType recoveryType) {
+        return switch (recoveryType) {
+            case NONE -> {
+                final Matrix4f transform = new Matrix4f();
+                transform.translate(0f, (1f - attackStrength) * 0.4f, 0f);
+                yield transform;
+            }
+            case RAISE -> getItemArmEquipTransform(stack, arm, (1f - attackStrength));
+            case LOWER -> {
+                final Matrix4f transform = new Matrix4f();
+                transform.translate(0f, (attackStrength - 1f) * 0.4f, 0f);
+                yield transform;
+            }
+        };
     }
 
     /**

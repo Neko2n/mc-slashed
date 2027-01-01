@@ -31,7 +31,7 @@ public final class SlashedArmPoseAnimations {
     public static final ResourceLocation DIG_THRUST = defineDig("thrust", false);
     public static final ResourceLocation DIG_THRUST_CHARGE = defineDig("thrust_charge", false);
     public static final ResourceLocation DIG_SCOOP = defineDig("scoop", false);
-    // public static final ResourceLocation DIG_CHOP = defineDig("chop", false);
+    public static final ResourceLocation DIG_CHOP = defineDig("chop", false);
     
     public static final ResourceLocation CHARGE_WHACK = defineCharge("whack", false);
     public static final ResourceLocation CHARGE_WHACK_HEAVY = defineCharge("whack", true);

@@ -19,6 +19,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.common.SlashedConfig;
+import nekotune.minecraft.slashed.common.core.definition.WeaponAttack;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.SlashedLivingEntity_;
@@ -33,9 +34,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(value = Player.class)
 public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_> {
@@ -152,5 +155,21 @@ public abstract class PlayerMixin implements ClassExtensionMixin<SlashedPlayer_>
     @ModifyExpressionValue(method = "blockUsingShield", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;canDisableShield()Z"))
     private boolean slashed$ignoreVanillaShieldDisable(final boolean original) {
         return false;
+    }
+
+    @WrapOperation(method = "attack", at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V"))
+    private void slashed$wrapAttackKnockback(final LivingEntity target, final double strength,
+            final double x, final double z, final Operation<Void> original) {
+        final @Nullable PlayerHand.Swing swing = this.slashed$playerExtension.getActiveAttackSwing();
+        if (swing != null) {
+            final @Nullable WeaponAttack attack = swing.attack;
+            if (attack != null) {
+                final Vec3 forward = new Vec3(-x, 0D, -z).normalize();
+                final Vec3 scale = attack.knockback().scale(strength);
+                SlashedLivingEntity_.get(target).applyKnockback(forward, scale);
+                return;
+            }
+        }
+        original.call(target, strength, x, z);
     }
 }

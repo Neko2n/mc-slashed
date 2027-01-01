@@ -1,5 +1,6 @@
 package nekotune.minecraft.slashed.client.definition.model.animation;
 
+import java.util.Locale;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
@@ -8,6 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.StringRepresentable;
 
 /**
  * Represents an animation for an arm while swinging.
@@ -20,12 +22,13 @@ import net.minecraft.resources.ResourceLocation;
  *                       on top of this swinging animation.
  */
 public record SwingPoseAnimation(ResourceLocation animation, Optional<Float> lengthOverride,
-        boolean showRecovery) implements IArmPoseAnimationResource {
+        RecoveryAnimationType recoveryType) implements IArmPoseAnimationResource {
 
     public static final Codec<SwingPoseAnimation> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.fieldOf("animation").forGetter(SwingPoseAnimation::animation),
             Codec.FLOAT.optionalFieldOf("length_override").forGetter(SwingPoseAnimation::lengthOverride),
-            Codec.BOOL.optionalFieldOf("show_recovery", true).forGetter(SwingPoseAnimation::showRecovery))
+            RecoveryAnimationType.CODEC.optionalFieldOf("recovery_type", RecoveryAnimationType.RAISE)
+                    .forGetter(SwingPoseAnimation::recoveryType))
             .apply(i, SwingPoseAnimation::new));
 
     /**
@@ -36,5 +39,19 @@ public record SwingPoseAnimation(ResourceLocation animation, Optional<Float> len
      */
     public float lengthForSwing(final PlayerHand.Swing swing) {
         return this.lengthOverride.orElse(swing.durationTicks / (float) SharedConstants.TICKS_PER_SECOND);
+    }
+
+    public static enum RecoveryAnimationType implements StringRepresentable {
+        NONE,
+        RAISE,
+        LOWER;
+
+        public static final Codec<RecoveryAnimationType> CODEC = StringRepresentable
+                .fromEnum(RecoveryAnimationType::values);
+
+        @Override
+        public String getSerializedName() {
+            return this.name().toLowerCase(Locale.ROOT);
+        }
     }
 }

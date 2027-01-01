@@ -22,7 +22,8 @@
     "client.ItemInHandRendererMixin",
     "client.LocalPlayerMixin",
     "client.AbstractClientPlayerMixin",
-    "client.MultiPlayerGameModeMixin"
+    "client.MultiPlayerGameModeMixin",
+    "client.DebugRendererMixin"
   ],
   "server": [],
   "injectors": {

@@ -12,11 +12,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import nekotune.minecraft.slashed.common.core.extension.SlashedLivingEntity_;
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 @Mixin(value = LivingEntity.class)
@@ -32,12 +33,6 @@ public abstract class LivingEntityMixin implements ClassExtensionMixin<SlashedLi
     @Override
     public SlashedLivingEntity_ slashed$getExtension() {
         return this.slashed$livingEntityExtension;
-    }
-
-    @Inject(method = "getKnockback", at = @At("RETURN"), cancellable = true)
-    private void slashed$hookGetKnockback(final Entity target, final DamageSource damageSource,
-            final CallbackInfoReturnable<Float> cir) {
-        this.slashed$livingEntityExtension.getKnockback(target, damageSource, cir);
     }
 
     @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true)
@@ -73,5 +68,13 @@ public abstract class LivingEntityMixin implements ClassExtensionMixin<SlashedLi
             return false;
         return this.slashed$livingEntityExtension
                 .tryGuard(source, amount, this::hurtCurrentlyUsedShield);
+    }
+
+    @WrapOperation(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V"))
+    private void slashed$wrapHurtKnockback(final LivingEntity self, final double strength,
+            final double x, final double z, final Operation<Void> original,
+            final DamageSource source, final float amount) {
+        this.slashed$livingEntityExtension.hurtKnockback(source, strength, x, z,
+                () -> original.call(self, strength, x, z));
     }
 }

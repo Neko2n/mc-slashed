@@ -25,6 +25,8 @@ public final class SlashedWeaponTypes {
     public static final ResourceKey<WeaponType> SPEAR = key("spear");
     public static final ResourceKey<WeaponType> TRIDENT = key("trident");
     public static final ResourceKey<WeaponType> DRILL = key("drill");
+    public static final ResourceKey<WeaponType> SHOVEL = key("shovel");
+    public static final ResourceKey<WeaponType> AXE = key("axe");
 
     private static ResourceKey<WeaponType> key(final String name) {
         final ResourceKey<WeaponType> key = ResourceKey.create(WeaponType.DYNAMIC_REGISTRY_KEY,

@@ -1,6 +1,17 @@
 {
   "attack": {
     "destruction": "slashed:block",
+    "hitbox": {
+      "added_depth_blocks": -1.5,
+      "depth_multiplier": 1.0,
+      "height_blocks": 0.5,
+      "offset_blocks": [
+        0.0,
+        -0.5,
+        0.25
+      ],
+      "width_blocks": 1.25
+    },
     "sweeping": {
       "damage_scale": 0.5,
       "reach_distance_scale": 0.0,
@@ -22,9 +33,25 @@
   },
   "heavy_attack": {
     "charge": 1.5,
+    "damage": 2.0,
     "destruction": "slashed:block_heavy",
     "disable_shields": true,
-    "knockback": 2.0,
+    "hitbox": {
+      "added_depth_blocks": -1.5,
+      "depth_multiplier": 1.0,
+      "height_blocks": 0.5,
+      "offset_blocks": [
+        0.0,
+        -0.5,
+        0.25
+      ],
+      "width_blocks": 1.25
+    },
+    "knockback": [
+      0.0,
+      0.0,
+      2.0
+    ],
     "sweeping": {
       "damage_scale": 0.667,
       "reach_distance_scale": 0.0,

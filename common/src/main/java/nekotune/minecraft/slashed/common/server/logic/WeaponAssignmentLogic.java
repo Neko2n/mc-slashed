@@ -13,10 +13,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.ProjectileItem;
+import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.TridentItem;
@@ -47,6 +49,10 @@ public final class WeaponAssignmentLogic {
         if (item instanceof DrillItem
                 || item instanceof ChainsawItem)
             return SlashedWeaponTypes.DRILL;
+        if (item instanceof AxeItem)
+            return SlashedWeaponTypes.AXE;
+        if (item instanceof ShovelItem)
+            return SlashedWeaponTypes.SHOVEL;
         if (item instanceof DiggerItem)
             return SlashedWeaponTypes.BASIC;
 

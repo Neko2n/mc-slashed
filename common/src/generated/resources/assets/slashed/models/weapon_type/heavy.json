@@ -12,21 +12,21 @@
       "attack": {
         "heavy_swing": {
           "animation": "slashed:swing/attack/whack",
-          "show_recovery": false
+          "recovery_type": "none"
         },
         "swing": {
           "animation": "slashed:swing/attack/whack",
-          "show_recovery": false
+          "recovery_type": "none"
         }
       },
       "dig": {
         "heavy_swing": {
           "animation": "slashed:swing/dig/whack",
-          "show_recovery": false
+          "recovery_type": "none"
         },
         "swing": {
           "animation": "slashed:swing/dig/whack",
-          "show_recovery": false
+          "recovery_type": "none"
         }
       }
     }

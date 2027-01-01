@@ -23,13 +23,16 @@ public class SlashedConfig {
     public static final ModConfigSpec.ConfigValue<Double> HEAT_PER_HIT;
 
     /**
-     * The rate per second at which your "heat" drains (damage % for weapons
-     * with no attack cooldown)
+     * The rate per second at which your "heat" drains (damage/knockback % for
+     * weapons with the heat capability)
      */
     public static final ModConfigSpec.ConfigValue<Double> HEAT_DRAIN;
 
-    /** The % of damage weapons with no attack cooldown deal when at 0 heat. */
+    /** The % of damage weapons with the heat capability deal when at full heat. */
     public static final ModConfigSpec.ConfigValue<Double> HEAT_DAMAGE_SCALE;
+
+    /** The % of knockback weapons with the heat capability deal when at full heat. */
+    public static final ModConfigSpec.ConfigValue<Double> HEAT_KNOCKBACK_SCALE;
 
     /** Whether heat should reset when you take damage. */
     public static final ModConfigSpec.BooleanValue HEAT_RESETS_ON_HURT;
@@ -125,7 +128,10 @@ public class SlashedConfig {
                 0.5D, Float.MIN_VALUE, Float.MAX_VALUE);
 
         HEAT_DAMAGE_SCALE = inRangeContinuous(builder, "heat_damage_scale",
-                0.5D, 0D, 1D);
+                2D, 1D, Double.MAX_VALUE);
+
+        HEAT_KNOCKBACK_SCALE = inRangeContinuous(builder, "heat_knockback_scale",
+                2D, 1D, Double.MAX_VALUE);
 
         HEAT_RESETS_ON_HURT = toggle(builder, "heat_resets_on_hurt",
                 true);
@@ -215,11 +221,12 @@ public class SlashedConfig {
                 .defineInRange(key, defaultValue, minValue, maxValue);
     }
 
-    // private static ModConfigSpec.ConfigValue<Integer> inRangeDiscrete(final ModConfigSpec.Builder builder,
-    //         final String key, final int defaultValue, final int minValue,
-    //         final int maxValue) {
-    //     return builder.translation(translation(key))
-    //             .defineInRange(key, defaultValue, minValue, maxValue);
+    // private static ModConfigSpec.ConfigValue<Integer> inRangeDiscrete(final
+    // ModConfigSpec.Builder builder,
+    // final String key, final int defaultValue, final int minValue,
+    // final int maxValue) {
+    // return builder.translation(translation(key))
+    // .defineInRange(key, defaultValue, minValue, maxValue);
     // }
 
     private static String translation(final String key) {

@@ -91,4 +91,12 @@ public final class SlashedItem_ {
         final @Nullable WeaponType weapon = this.asWeapon();
         return weapon != null && weapon.capabilities().contains(WeaponCapability.BLOCK);
     }
+
+    /**
+     * @return True if the item is two-handed, false if it is one-handed.
+     */
+    public boolean isTwoHanded() {
+        final @Nullable WeaponType weapon = this.asWeapon();
+        return weapon != null && weapon.capabilities().contains(WeaponCapability.TWO_HANDED);
+    }
 }

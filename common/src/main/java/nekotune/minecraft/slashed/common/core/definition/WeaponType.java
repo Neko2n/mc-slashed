@@ -25,6 +25,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
+// TODO unique swing/hit FX depending on the used WeaponAttack
 public record WeaponType(
         CritCondition critCondition,
         float swingCooldown,

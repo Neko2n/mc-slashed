@@ -33,11 +33,11 @@ public final class ClientChargeAttackLogic {
             return;
         }
         if (isHeld) {
-            final @Nullable HitResult lookingAt = minecraft.hitResult;
+            final @Nullable HitResult attackTarget = ClientAttackTargetLogic.get();
 
             // Prioritize mining when possible
-            if (lookingAt == null
-                    || lookingAt.getType() != HitResult.Type.BLOCK
+            if (attackTarget == null
+                    || attackTarget.getType() != HitResult.Type.BLOCK
                     || holdingChargeReqWeapon
                     || heavyCharge >= 0.6f
                     || slashedPlayer.attackCharge.shouldHeavyAttack()) {

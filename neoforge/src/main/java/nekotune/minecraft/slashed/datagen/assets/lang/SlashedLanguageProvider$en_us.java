@@ -53,13 +53,16 @@ public final class SlashedLanguageProvider$en_us extends SlashedLanguageProvider
                         "Whether critical hits should be limited to weapons. If set to false, items without a weapon type can critically hit under the same conditions as in vanilla."),
                 /* heat_per_hit */ new ConfigTranslation(
                         "Heat Gained Per Hit",
-                        "The amount of heat (% of total damage dealt with spam-type weapons) that is gained with each successful hit from a spam-type weapon. Set to 0 to disable the heat system."),
+                        "The amount of heat (multiplier to damage/knockback dealt with weapons with the heat capability) that is gained with each successful hit from a weapon with the heat capability. Set to 0 to globally disable the heat system."),
                 /* heat_drain */ new ConfigTranslation(
                         "Heat Loss Per Second",
-                        "The amount of heat (% of total damage dealt with spam-type weapons) that is lost passively each second."),
+                        "The amount of heat (multiplier to damage/knockback dealt with weapons with the heat capability) that is lost passively each second."),
                 /* heat_damage_scale */ new ConfigTranslation(
-                        "Heat Damage Reduction",
-                        "The minimum % of damage dealt with a hit from a spam-type weapon depending on your heat level. At 0.5, spam weapons will do 50% damage at 0% heat, scaling up to 100% damage at 100% heat."),
+                        "Heat Damage Scaling",
+                        "The maximum % of damage dealt with a hit from a weapon with the heat capability depending on your heat level. At 2.0, weapons will do 200% damage at 100% heat."),
+                /* heat_knockback_scale */ new ConfigTranslation(
+                        "Heat Knockback Scaling",
+                        "The maximum % of knockback dealt with a hit from a weapon with the heat capability depending on your heat level. At 2.0, weapons will do 200% knockback at 100% heat."),
                 /* heat_resets_on_hurt */ new ConfigTranslation(
                         "Heat Resets After Taking Damage",
                         "Should heat (% of total damage dealt with spam-type weapons) reset when you take damage."),

@@ -3,7 +3,21 @@
     "charge": 0.75,
     "destruction": "slashed:crater",
     "disable_shields": true,
-    "knockback": 2.0,
+    "hitbox": {
+      "depth_multiplier": 1.0,
+      "height_blocks": 1.25,
+      "offset_blocks": [
+        0.0,
+        -0.75,
+        0.0
+      ],
+      "width_blocks": 1.0
+    },
+    "knockback": [
+      0.0,
+      0.0,
+      2.0
+    ],
     "sweeping": {
       "damage_scale": 0.5,
       "reach_distance_scale": 0.0,
@@ -14,15 +28,33 @@
       ]
     }
   },
+  "capabilities": [
+    "two_handed"
+  ],
   "crit_condition": "slashed:falling",
   "effects": {
     "swing": "slashed:heavy"
   },
   "heavy_attack": {
     "charge": 1.5,
+    "damage": 2.0,
     "destruction": "slashed:crater_heavy",
     "disable_shields": true,
-    "knockback": 4.0,
+    "hitbox": {
+      "depth_multiplier": 1.0,
+      "height_blocks": 1.25,
+      "offset_blocks": [
+        0.0,
+        -0.75,
+        0.0
+      ],
+      "width_blocks": 1.0
+    },
+    "knockback": [
+      0.0,
+      0.0,
+      4.0
+    ],
     "sweeping": {
       "damage_scale": 0.667,
       "reach_distance_scale": 0.0,

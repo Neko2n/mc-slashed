@@ -9,13 +9,11 @@ import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.datagen.IDataGenerator;
 import nekotune.minecraft.slashed.common.core.content.registry.SlashedItems;
 import nekotune.minecraft.slashed.common.core.content.data.tags.SlashedBlockTags;
-import nekotune.minecraft.slashed.common.core.content.data.tags.SlashedItemTags;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 
@@ -56,15 +54,6 @@ public final class SlashedTagProviders {
 
         @Override
         protected void addTags(final Provider provider) {
-
-            tag(SlashedItemTags.PIERCES_ARMOR)
-                    .addTag(ItemTags.PICKAXES);
-
-            tag(SlashedItemTags.TWO_HANDED)
-                    .add(Items.MACE);
-
-            tag(SlashedItemTags.UPWARDS_KNOCKBACK)
-                    .addTag(ItemTags.SHOVELS);
 
             tag(ItemTags.SHARP_WEAPON_ENCHANTABLE)
                     .add(SlashedItems.DAGGER.get());

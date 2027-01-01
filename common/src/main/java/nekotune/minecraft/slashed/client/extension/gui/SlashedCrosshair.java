@@ -13,6 +13,7 @@ import nekotune.minecraft.slashed.mixin.minecraft.client.GuiAccessor;
 import nekotune.minecraft.slashed.client.definition.GuiSprite;
 import nekotune.minecraft.slashed.client.extension.gui.SlashedCrosshair.CrosshairSprites.AttackIndicatorSprites;
 import nekotune.minecraft.slashed.client.extension.gui.SlashedCrosshair.CrosshairSprites.BlockIndicatorSprites;
+import nekotune.minecraft.slashed.client.logic.player.ClientAttackTargetLogic;
 import nekotune.minecraft.slashed.client.logic.player.ClientMiningLogic;
 import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
@@ -40,6 +41,7 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
@@ -200,13 +202,19 @@ public class SlashedCrosshair {
             flashIntensity = 0f;
         }
 
-        final Entity picked = this.minecraft.crosshairPickEntity;
+        final @Nullable Entity picked;
+        final @Nullable HitResult hit = ClientAttackTargetLogic.get();
+        if (hit != null && hit.getType() == HitResult.Type.ENTITY
+                && hit instanceof final EntityHitResult entityHit) {
+            picked = entityHit.getEntity();
+        } else {
+            picked = this.minecraft.crosshairPickEntity;
+        }
         final boolean hasPickedEntity = picked != null
                 && picked instanceof LivingEntity
                 && picked.isAlive();
 
         // Mining indicator if you're looking at a block
-        final @Nullable HitResult hit = this.minecraft.hitResult;
         final @Nullable Tool mainhandTool = mainhandStack.get(DataComponents.TOOL);
         final boolean hasCorrectToolForDrops;
         final boolean hasOptimalTool;

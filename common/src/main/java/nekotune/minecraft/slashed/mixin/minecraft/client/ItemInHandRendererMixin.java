@@ -10,9 +10,12 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import nekotune.minecraft.slashed.client.extension.model.SlashedItemInHandRenderer_;
+import nekotune.minecraft.slashed.common.core.extension.SlashedItemStack_;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import net.minecraft.client.Minecraft;
@@ -92,12 +95,22 @@ public abstract class ItemInHandRendererMixin implements ClassExtensionMixin<Sla
      * Only play the equip animation when you're actually equipping the item.
      */
     @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getAttackStrengthScale(F)F"))
-    private float slashed$onlyCooldownOnEquip(final float original) {
+    private float slashed$onlyAnimateOnEquip(final float original) {
         final LocalPlayer localPlayer = this.minecraft.player;
         if (localPlayer != null) {
             final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(localPlayer);
             return slashedPlayer.mainhand.getEquipProgress(1f);
         }
         return original;
+    }
+
+    /**
+     * Only play the equip animation when you're actually equipping the item.
+     */
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;matches(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean slashed$ignoreDurabilityOnEquip(final ItemStack rendered, final ItemStack held,
+            final Operation<Boolean> original) {
+        return original.call(rendered, held)
+                || SlashedItemStack_.sameItemIgnoreDurability(rendered, held);
     }
 }

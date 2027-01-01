@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.common.ItemStackMixin;
 import nekotune.minecraft.slashed.common.SlashedConfig;
-import nekotune.minecraft.slashed.common.core.content.data.tags.SlashedItemTags;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
@@ -19,7 +18,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -95,15 +93,6 @@ public final class SlashedItemStack_ {
             this.cachedAttributes.clear();
         }
         return this.cachedAttributes.computeIfAbsent(attribute, this::calculateAttributeValue);
-    }
-
-    /**
-     * @return True if the item is two-handed, false if it is one-handed.
-     */
-    public boolean isTwoHanded() {
-        final double attackSpeed = this.getAttributeValue(Attributes.ATTACK_SPEED);
-        return this.stack.is(SlashedItemTags.TWO_HANDED)
-                || attackSpeed <= SlashedConfig.TWO_HANDED_SPEED.get();
     }
 
     /**

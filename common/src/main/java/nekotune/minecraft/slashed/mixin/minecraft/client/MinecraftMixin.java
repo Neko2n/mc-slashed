@@ -14,10 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import nekotune.minecraft.slashed.client.logic.SlashedClientTickLogic;
+import nekotune.minecraft.slashed.client.logic.player.ClientAttackTargetLogic;
 import nekotune.minecraft.slashed.client.logic.player.ClientChargeAttackLogic;
 import nekotune.minecraft.slashed.client.logic.player.ClientSwingLogic;
 import nekotune.minecraft.slashed.common.SlashedConfig;
@@ -245,5 +247,16 @@ public abstract class MinecraftMixin {
     @Inject(method = "startUseItem", at = @At("TAIL"))
     private void slashed$hookUseDelayedMainhand(final CallbackInfo ci) {
         this.slashed$useDelayedMainhand();
+    }
+
+    @WrapMethod(method = "startAttack")
+    private boolean slashed$useAttackHitbox(final Operation<Boolean> original) {
+        final @Nullable HitResult previous = this.hitResult;
+        this.hitResult = ClientAttackTargetLogic.get();
+        try {
+            return original.call();
+        } finally {
+            this.hitResult = previous;
+        }
     }
 }

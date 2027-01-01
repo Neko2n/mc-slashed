@@ -129,6 +129,7 @@ public abstract sealed class SlashedLanguageProvider
                 ConfigTranslation heat_per_hit,
                 ConfigTranslation heat_drain,
                 ConfigTranslation heat_damage_scale,
+                ConfigTranslation heat_knockback_scale,
                 ConfigTranslation heat_resets_on_hurt,
                 ConfigTranslation combat_wear_cooldown,
                 ConfigTranslation can_attack_on_cooldown,

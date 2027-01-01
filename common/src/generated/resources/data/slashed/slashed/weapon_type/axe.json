@@ -1,0 +1,52 @@
+{
+  "attack": {
+    "destruction": "slashed:block",
+    "disable_shields": true
+  },
+  "capabilities": [
+    "dual_wield"
+  ],
+  "crit_condition": "slashed:falling",
+  "effects": {
+    "hit": "slashed:cut",
+    "swing": "slashed:slash"
+  },
+  "heavy_attack": {
+    "charge": 1.5,
+    "damage": 2.0,
+    "destruction": "slashed:block_heavy",
+    "disable_shields": true,
+    "hitbox": {
+      "depth_multiplier": 1.0,
+      "height_blocks": 1.25,
+      "offset_blocks": [
+        0.0,
+        -0.75,
+        0.0
+      ],
+      "width_blocks": 1.0
+    },
+    "knockback": [
+      0.0,
+      0.0,
+      2.0
+    ],
+    "sweeping": {
+      "damage_scale": 0.5,
+      "reach_distance_scale": 0.0,
+      "target_bounding_box_adjustment": [
+        1.0,
+        0.25,
+        1.0
+      ]
+    }
+  },
+  "move_speed_modifiers": {
+    "attack": 0.4,
+    "block": 0.5,
+    "charge": 0.5,
+    "dig": 0.4,
+    "heavy_attack": 0.2
+  },
+  "swing_cooldown": 1.0
+}

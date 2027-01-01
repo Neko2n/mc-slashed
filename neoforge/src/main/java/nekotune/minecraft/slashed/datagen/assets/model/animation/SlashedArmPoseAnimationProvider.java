@@ -37,7 +37,7 @@ public final class SlashedArmPoseAnimationProvider extends JsonCodecProvider<Arm
         define(SlashedArmPoseAnimations.DIG_THRUST, AttackAnimations.THRUST);
         define(SlashedArmPoseAnimations.DIG_THRUST_CHARGE, AttackAnimations.THRUST_CHARGE);
         define(SlashedArmPoseAnimations.DIG_SCOOP, DigAnimations.SCOOP);
-        // TODO DIG_CHOP
+        define(SlashedArmPoseAnimations.DIG_CHOP, DigAnimations.CHOP);
 
         define(SlashedArmPoseAnimations.CHARGE_WHACK, ChargeAnimations.WHACK);
         define(SlashedArmPoseAnimations.CHARGE_WHACK_HEAVY, ChargeAnimations.WHACK_HEAVY);

@@ -12,6 +12,7 @@ import nekotune.minecraft.slashed.client.definition.model.WeaponTypeModel.Weapon
 import nekotune.minecraft.slashed.client.definition.model.WeaponTypeModel.WeaponPoseAnimations.SwingPoseAnimations.SwingPoseAnimationSet;
 import nekotune.minecraft.slashed.client.definition.model.animation.ChargePoseAnimation;
 import nekotune.minecraft.slashed.client.definition.model.animation.SwingPoseAnimation;
+import nekotune.minecraft.slashed.client.definition.model.animation.SwingPoseAnimation.RecoveryAnimationType;
 import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.core.content.data.SlashedWeaponTypes;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
@@ -40,24 +41,30 @@ public final class SlashedWeaponTypeModelProvider extends JsonCodecProvider<Weap
         final Optional<Float> scaled = Optional.empty();
 
         final SwingPoseAnimations swing$whack = swings(
-                set(SlashedArmPoseAnimations.ATTACK_WHACK, fixed, true),
-                set(SlashedArmPoseAnimations.DIG_WHACK, fixed, true));
+                set(SlashedArmPoseAnimations.ATTACK_WHACK, fixed, RecoveryAnimationType.RAISE),
+                set(SlashedArmPoseAnimations.DIG_WHACK, fixed, RecoveryAnimationType.RAISE));
         final SwingPoseAnimations swing$slash = swings(
-                set(SlashedArmPoseAnimations.ATTACK_SLASH, fixed, true),
-                set(SlashedArmPoseAnimations.DIG_SLASH, fixed, true));
+                set(SlashedArmPoseAnimations.ATTACK_SLASH, fixed, RecoveryAnimationType.RAISE),
+                set(SlashedArmPoseAnimations.DIG_SLASH, fixed, RecoveryAnimationType.RAISE));
         final SwingPoseAnimations swing$slashSpam = swings(
-                set(SlashedArmPoseAnimations.ATTACK_SLASH_SPAM, fixed, true),
-                set(SlashedArmPoseAnimations.DIG_SLASH_SPAM, fixed, true));
+                set(SlashedArmPoseAnimations.ATTACK_SLASH_SPAM, fixed, RecoveryAnimationType.RAISE),
+                set(SlashedArmPoseAnimations.DIG_SLASH_SPAM, fixed, RecoveryAnimationType.RAISE));
         final SwingPoseAnimations swing$heavy = swings(
-                set(SlashedArmPoseAnimations.ATTACK_WHACK, scaled, false),
-                set(SlashedArmPoseAnimations.DIG_WHACK, scaled, false));
+                set(SlashedArmPoseAnimations.ATTACK_WHACK, scaled, RecoveryAnimationType.NONE),
+                set(SlashedArmPoseAnimations.DIG_WHACK, scaled, RecoveryAnimationType.NONE));
         final SwingPoseAnimations swing$thrust = swings(
                 set(SlashedArmPoseAnimations.ATTACK_THRUST,
                         SlashedArmPoseAnimations.ATTACK_THRUST_CHARGE,
-                        scaled, false));
+                        scaled, RecoveryAnimationType.NONE));
         final SwingPoseAnimations swing$thrustCharge = swings(
-                set(SlashedArmPoseAnimations.ATTACK_THRUST_CHARGE, scaled, false),
-                set(SlashedArmPoseAnimations.DIG_THRUST_CHARGE, scaled, false));
+                set(SlashedArmPoseAnimations.ATTACK_THRUST_CHARGE, scaled, RecoveryAnimationType.NONE),
+                set(SlashedArmPoseAnimations.DIG_THRUST_CHARGE, scaled, RecoveryAnimationType.NONE));
+        final SwingPoseAnimations swing$scoop = swings(
+                set(SlashedArmPoseAnimations.ATTACK_WHACK, fixed, RecoveryAnimationType.RAISE),
+                set(SlashedArmPoseAnimations.DIG_SCOOP, fixed, RecoveryAnimationType.LOWER));
+        final SwingPoseAnimations swing$chop = swings(
+                set(SlashedArmPoseAnimations.ATTACK_WHACK, fixed, RecoveryAnimationType.RAISE),
+                set(SlashedArmPoseAnimations.DIG_CHOP, fixed, RecoveryAnimationType.RAISE));
 
         final ChargePoseAnimations charge$whack = charge(
                 SlashedArmPoseAnimations.CHARGE_WHACK, SlashedArmPoseAnimations.CHARGE_WHACK_HEAVY);
@@ -73,7 +80,8 @@ public final class SlashedWeaponTypeModelProvider extends JsonCodecProvider<Weap
         add(SlashedWeaponTypes.HEAVY_SWORD, swing$heavy, charge$whack);
         add(SlashedWeaponTypes.SPEAR, swing$thrustCharge, charge$thrust);
         add(SlashedWeaponTypes.TRIDENT, swing$thrust, charge$thrust);
-
+        add(SlashedWeaponTypes.SHOVEL, swing$scoop, charge$whack);
+        add(SlashedWeaponTypes.AXE, swing$chop, charge$whack);
         validate();
     }
 
@@ -111,16 +119,16 @@ public final class SlashedWeaponTypeModelProvider extends JsonCodecProvider<Weap
     }
 
     private static SwingPoseAnimationSet set(final ResourceLocation id,
-            final Optional<Float> length, final boolean showRecovery) {
-        final SwingPoseAnimation swing = new SwingPoseAnimation(id, length, showRecovery);
+            final Optional<Float> length, final RecoveryAnimationType recoveryType) {
+        final SwingPoseAnimation swing = new SwingPoseAnimation(id, length, recoveryType);
         return new SwingPoseAnimationSet(swing, swing);
     }
 
     private static SwingPoseAnimationSet set(final ResourceLocation id,
             final ResourceLocation idHeavy, final Optional<Float> length,
-            final boolean showRecovery) {
-        final SwingPoseAnimation swing = new SwingPoseAnimation(id, length, showRecovery);
-        final SwingPoseAnimation swingHeavy = new SwingPoseAnimation(idHeavy, length, showRecovery);
+            final RecoveryAnimationType recoveryType) {
+        final SwingPoseAnimation swing = new SwingPoseAnimation(id, length, recoveryType);
+        final SwingPoseAnimation swingHeavy = new SwingPoseAnimation(idHeavy, length, recoveryType);
         return new SwingPoseAnimationSet(swing, swingHeavy);
     }
 

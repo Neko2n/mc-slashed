@@ -8,9 +8,14 @@
   },
   "heavy_attack": {
     "charge": 1.5,
+    "damage": 2.0,
     "destruction": "slashed:block_heavy",
     "disable_shields": true,
-    "knockback": 2.0,
+    "knockback": [
+      0.0,
+      0.0,
+      2.0
+    ],
     "sweeping": {
       "damage_scale": 0.5,
       "reach_distance_scale": 0.0,

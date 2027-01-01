@@ -1,8 +1,10 @@
 package nekotune.minecraft.slashed.common.core.extension.player;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
-
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -12,14 +14,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.client.MinecraftMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.common.PlayerMixin;
+import nekotune.minecraft.slashed.mixin.minecraft.common.ServerGamePacketListenerImplMixin;
+import nekotune.minecraft.slashed.client.logic.player.ClientAttackTargetLogic;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.definition.WeaponAttack.SweepingCapability;
+import nekotune.minecraft.slashed.common.core.definition.AttackHitbox;
 import nekotune.minecraft.slashed.common.core.definition.WeaponAttack;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.definition.effect.HitEffect;
-import nekotune.minecraft.slashed.common.core.extension.SlashedItemStack_;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
+import nekotune.minecraft.slashed.common.core.extension.SlashedLivingEntity_;
+import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand.Swing;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -42,7 +48,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-// TODO bonus damage and FX for charged/heavy attacks
 /**
  * Extended logic appended to Player entities.
  * 
@@ -109,11 +114,11 @@ public final class SlashedPlayer_ {
     public boolean isOffhandEnabled() {
         final ItemStack mainHandItem = this.player.getMainHandItem();
         if (!mainHandItem.isEmpty()
-                && SlashedItemStack_.get(mainHandItem).isTwoHanded())
+                && SlashedItem_.get(mainHandItem).isTwoHanded())
             return false;
         final ItemStack offHandItem = this.player.getInventory().offhand.get(0);
         if (!offHandItem.isEmpty()
-                && SlashedItemStack_.get(offHandItem).isTwoHanded())
+                && SlashedItem_.get(offHandItem).isTwoHanded())
             return false;
         return true;
     }
@@ -150,6 +155,75 @@ public final class SlashedPlayer_ {
     }
 
     /**
+     * Gets the maximum possible attack reach for this player.
+     * 
+     * @param baseValue The player's base maximum attack reach
+     * @return The maximum distance, in blocks, the player can currently attack from
+     * @implNote Returns <code>baseValue</code> if the player does not have an
+     *           active attack with a custom hitbox
+     * @see ServerGamePacketListenerImplMixin#slashed$extendAttackReach
+     */
+    public double getMaxAttackReach(final double baseValue) {
+        final HashSet<AttackHitbox> customHitboxes = new HashSet<>();
+        final Consumer<PlayerHand.Swing> tryToAddHitbox = swing -> {
+            final @Nullable WeaponAttack attack = swing.attack;
+            if (attack != null) {
+                final @Nullable AttackHitbox hitbox = attack.hitbox();
+                if (hitbox != null) {
+                    customHitboxes.add(hitbox);
+                }
+            }
+        };
+        final @Nullable PlayerHand.Swing pendingSwing = this.pendingAttackSwing;
+        if (pendingSwing != null) {
+            tryToAddHitbox.accept(pendingSwing);
+        }
+        final @Nullable PlayerHand.Swing activeSwing = this.getActiveAttackSwing();
+        if (activeSwing != null) {
+            tryToAddHitbox.accept(activeSwing);
+        }
+        double value = baseValue;
+        for (final AttackHitbox hitbox : customHitboxes) {
+            value = Math.max(value, new Vec3(
+                    Math.abs(hitbox.offsetBlocks().x) + hitbox.widthBlocks() / 2D,
+                    Math.abs(hitbox.offsetBlocks().y) + hitbox.heightBlocks() / 2D,
+                    hitbox.offsetBlocks().z + hitbox.getDepth(this.player)).length());
+        }
+        return value;
+    }
+
+    /**
+     * @return The {@link AttackHitbox} which is currently being used for an attack,
+     *         or null if the player is not using an attack with a custom hitbox.
+     * @see ClientAttackTargetLogic#get
+     */
+    public @Nullable AttackHitbox getCurrentAttackHitbox() {
+        final WeaponAttack attack;
+        final @Nullable PlayerHand.Swing attackSwing = this.getActiveAttackSwing();
+        if (attackSwing != null) {
+            final @Nullable WeaponAttack activeAttack = attackSwing.attack;
+            if (activeAttack == null)
+                return null;
+            attack = activeAttack;
+        } else {
+            final @Nullable PlayerHand attackHand = this.getAvailableSwingHand(PlayerHand.Swing.Type.ATTACK);
+            final ItemStack heldItem = attackHand != null
+                    ? attackHand.getItemInHand()
+                    : player.getMainHandItem();
+            final @Nullable WeaponType weapon = SlashedItem_.asWeapon(heldItem);
+            if (weapon == null)
+                return null;
+            if (this.attackCharge.shouldHeavyAttack()) {
+                final @Nullable WeaponAttack heavy = weapon.heavyAttack();
+                attack = heavy != null ? heavy : weapon.attack();
+            } else {
+                attack = weapon.attack();
+            }
+        }
+        return attack.hitbox();
+    }
+
+    /**
      * @return The last hand the player swung with
      */
     public PlayerHand getLastSwingHand() {
@@ -159,11 +233,65 @@ public final class SlashedPlayer_ {
     /**
      * @return The active swing representing the current ongoing attack, or null if
      *         there is no active attack resulting from a swing at the given moment.
-     * @see PlayerHand#swing Assignment
-     * @see SlashedPlayer_#attack$RETURN Cleanup
+     * @see SlashedPlayer_#attack$WRAP
      */
     public @Nullable PlayerHand.Swing getActiveAttackSwing() {
         return this.activeAttackSwing;
+    }
+
+    /**
+     * Returns the hand that can swing for the given swing type, prioritizing the
+     * main hand.
+     * 
+     * @param swingType The type of swing to check for availability
+     * @return The hand that can swing for the given swing type, or null if neither
+     *         hand can swing
+     */
+    public @Nullable PlayerHand getAvailableSwingHand(final Swing.Type swingType) {
+        final boolean isDualWielding = this.isDualWielding();
+        final Item mainhandItem = this.mainhand.getItemInHand().getItem();
+        final Item offhandItem = this.offhand.getItemInHand().getItem();
+        final @Nullable WeaponType mainhandWeapon = SlashedItem_.get(mainhandItem).asWeapon();
+        final @Nullable WeaponType offhandWeapon = SlashedItem_.get(offhandItem).asWeapon();
+        final boolean offhandFirst = isDualWielding
+                && mainhandWeapon == offhandWeapon
+                && this.dualWieldFlipTicks > 0;
+        final PlayerHand tryFirst = offhandFirst
+                ? this.offhand
+                : this.mainhand;
+        final PlayerHand trySecond = offhandFirst
+                ? this.mainhand
+                : this.offhand;
+        if (tryFirst.canSwing(swingType))
+            return tryFirst;
+        if (trySecond.canSwing(swingType))
+            return trySecond;
+        return null;
+    }
+
+    /**
+     * @see MinecraftMixin#slashed$hookSwing
+     */
+    public @Nullable PlayerHand.Swing trySwing(final HitResult swingAt) {
+        final boolean isDualWielding = this.isDualWielding();
+        final Item mainhandItem = this.mainhand.getItemInHand().getItem();
+        final Item offhandItem = this.offhand.getItemInHand().getItem();
+        final @Nullable WeaponType mainhandWeapon = SlashedItem_.get(mainhandItem).asWeapon();
+        final @Nullable WeaponType offhandWeapon = SlashedItem_.get(offhandItem).asWeapon();
+        final boolean offhandFirst = isDualWielding
+                && mainhandWeapon == offhandWeapon
+                && this.dualWieldFlipTicks > 0;
+        final PlayerHand tryFirst = offhandFirst
+                ? this.offhand
+                : this.mainhand;
+        final PlayerHand trySecond = offhandFirst
+                ? this.mainhand
+                : this.offhand;
+        @Nullable
+        PlayerHand.Swing swing = tryFirst.trySwing(swingAt);
+        if (swing == null)
+            swing = trySecond.trySwing(swingAt);
+        return swing;
     }
 
     /**
@@ -242,12 +370,32 @@ public final class SlashedPlayer_ {
 
         if (this.player.level() instanceof final ServerLevel serverLevel) {
 
-            // Sweep attack
-            this.sweepAttack(serverLevel, target);
+            final HashSet<Entity> hitBlacklist = new HashSet<>(Set.of(target));
+
+            // Attacks with AOE hitboxes
+            if (swing != null) {
+                final @Nullable WeaponAttack attack = swing.attack;
+                if (attack != null) {
+                    final @Nullable AttackHitbox hitbox = attack.hitbox();
+                    if (hitbox != null) {
+                        final List<Entity> targets = hitbox.findTargets(this.player, 1f).stream()
+                                .filter(t -> !hitBlacklist.contains(t))
+                                .toList();
+                        if (!targets.isEmpty()) {
+                            this.attackSecondary(serverLevel, targets, 1f);
+                            hitBlacklist.addAll(targets);
+                        }
+                    }
+                }
+            }
+
+            // Sweeping attacks
+            this.sweepAttack(serverLevel, target, hitBlacklist);
         }
     }
 
-    private void sweepAttack(final ServerLevel level, final Entity target) {
+    private void sweepAttack(final ServerLevel level, final Entity target,
+            final Set<Entity> blacklist) {
         final @Nullable PlayerHand.Swing swing = this.getActiveAttackSwing();
         final ItemStack weaponItem = swing != null
                 ? swing.itemInHand
@@ -263,6 +411,42 @@ public final class SlashedPlayer_ {
         final @Nullable SweepingCapability sweeping = attack.sweeping();
         if (sweeping == null)
             return;
+        final Set<Entity> targets = this.getSweepTargets(level, target, sweeping, blacklist);
+        if (!targets.isEmpty())
+            this.attackSecondary(level, targets, sweeping.damageScale());
+    }
+
+    private Set<Entity> getSweepTargets(final ServerLevel level, final Entity target,
+            final SweepingCapability sweeping, final Set<Entity> blacklist) {
+        final Vec3 inflate = sweeping.targetBoundingBoxAdjustment();
+        final AABB area = target.getBoundingBox().inflate(inflate.x, inflate.y, inflate.z);
+        final HashSet<Entity> targets = new HashSet<>();
+        for (final LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, area)) {
+            if (other == target
+                    || !this.player.canInteractWithEntity(target.getBoundingBox(),
+                            sweeping.reachDistanceAdjustment()))
+                continue;
+            targets.add(other);
+        }
+        targets.removeAll(blacklist);
+        return targets;
+    }
+
+    private void attackSecondary(final ServerLevel level, final Collection<Entity> targets,
+            final float damageScale) {
+        final float yaw = this.player.getYRot() * Mth.DEG_TO_RAD;
+        final @Nullable PlayerHand.Swing swing = this.getActiveAttackSwing();
+        final ItemStack weaponItem = swing != null
+                ? swing.itemInHand
+                : this.player.getWeaponItem();
+        final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(weaponItem);
+        if (heldWeapon == null)
+            return;
+        final @Nullable WeaponAttack attack = swing != null
+                ? swing.attack
+                : heldWeapon.attack();
+        if (attack == null)
+            return;
         final float swingStrength = swing != null
                 ? swing.strength
                 : 1f;
@@ -270,27 +454,19 @@ public final class SlashedPlayer_ {
         final float damage = (float) (swing != null
                 ? swing.hand.getAttributeValueAsMainhand(Attributes.ATTACK_DAMAGE)
                 : this.player.getAttributeValue(Attributes.ATTACK_DAMAGE));
-        final float ratio = (float) (swing != null
-                ? swing.hand.getAttributeValueAsMainhand(Attributes.SWEEPING_DAMAGE_RATIO)
-                : this.player.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO));
-        final float scale = Mth.lerp(ratio, sweeping.damageScale(), 1f);
-        final float yaw = this.player.getYRot() * Mth.DEG_TO_RAD;
-        final Vec3 inflate = sweeping.targetBoundingBoxAdjustment();
-        final AABB area = target.getBoundingBox().inflate(inflate.x, inflate.y, inflate.z);
-
-        for (final LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, area)) {
-            if (other == this.player
-                    || other == target
-                    || this.player.isAlliedTo(other)
-                    || (other instanceof final ArmorStand stand && stand.isMarker())
-                    || !this.player.canInteractWithEntity(other.getBoundingBox(),
-                            sweeping.reachDistanceAdjustment()))
+        for (final Entity target : targets) {
+            if (target == this.player
+                    || this.player.isAlliedTo(target)
+                    || (target instanceof final ArmorStand stand && stand.isMarker())
+                    || !(target instanceof final LivingEntity livingTarget))
                 continue;
-            final float enchantBonus = EnchantmentHelper.modifyDamage(level, weaponItem, other, source, damage)
+            final float enchantBonus = EnchantmentHelper.modifyDamage(level, weaponItem, target, source, damage)
                     - damage;
-            if (other.hurt(source, (damage + enchantBonus * swingStrength) * scale)) {
-                other.knockback(0.4F, Mth.sin(yaw), -Mth.cos(yaw));
-                EnchantmentHelper.doPostAttackEffects(level, other, source);
+            if (target.hurt(source, (damage + enchantBonus * swingStrength) * damageScale)) {
+                final Vec3 forward = new Vec3(-Mth.sin(yaw), 0D, Mth.cos(yaw)).normalize();
+                final Vec3 kbScale = attack.knockback().scale(0.4D);
+                SlashedLivingEntity_.get(livingTarget).applyKnockback(forward, kbScale);
+                EnchantmentHelper.doPostAttackEffects(level, target, source);
             }
         }
     }
@@ -309,31 +485,6 @@ public final class SlashedPlayer_ {
                 this.attackHeat.set(0f);
             }
         }
-    }
-
-    /**
-     * @see MinecraftMixin#slashed$hookSwing
-     */
-    public @Nullable PlayerHand.Swing trySwing(final HitResult swingAt) {
-        final boolean isDualWielding = this.isDualWielding();
-        final Item mainhandItem = this.mainhand.getItemInHand().getItem();
-        final Item offhandItem = this.offhand.getItemInHand().getItem();
-        final @Nullable WeaponType mainhandWeapon = SlashedItem_.get(mainhandItem).asWeapon();
-        final @Nullable WeaponType offhandWeapon = SlashedItem_.get(offhandItem).asWeapon();
-        final boolean offhandFirst = isDualWielding
-                && mainhandWeapon == offhandWeapon
-                && this.dualWieldFlipTicks > 0;
-        final PlayerHand tryFirst = offhandFirst
-                ? this.offhand
-                : this.mainhand;
-        final PlayerHand trySecond = offhandFirst
-                ? this.mainhand
-                : this.offhand;
-        @Nullable
-        PlayerHand.Swing swing = tryFirst.trySwing(swingAt);
-        if (swing == null)
-            swing = trySecond.trySwing(swingAt);
-        return swing;
     }
 
     /**

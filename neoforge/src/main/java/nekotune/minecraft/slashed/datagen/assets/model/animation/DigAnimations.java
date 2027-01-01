@@ -16,7 +16,9 @@ final class DigAnimations {
     private static final Easing QUAD_IN = new Easing(Curve.QUAD, Direction.IN);
     private static final Easing SINE_IN = new Easing(Curve.SINE, Direction.IN);
     private static final Easing SINE_OUT = new Easing(Curve.SINE, Direction.OUT);
+    private static final Easing CIRCLE_OUT = new Easing(Curve.CIRCLE, Direction.OUT);
 
+    // TODO improve scooping animation
     /** Like {@link AttackAnimations#WHACK}, but mostly inverted */
     public static final ArmPoseAnimation SCOOP = new ArmPoseAnimation(List.of(
             new PoseKeyframe(0.0f, LINEAR, new Vector3f(0f, 0f, 0f), new Vector3f(0f, 0f, 0f)),
@@ -31,6 +33,21 @@ final class DigAnimations {
             new PoseKeyframe(0.925f, LINEAR, new Vector3f(-4.85f, 4.85f, -0.75f), new Vector3f(23.6f, -5f, -13.9f)),
             new PoseKeyframe(0.975f, LINEAR, new Vector3f(-3.05f, 3.05f, -0.25f), new Vector3f(13.7f, -9.3f, -11f)),
             new PoseKeyframe(1.0f, QUAD_IN, new Vector3f(0f, 0f, 0f), new Vector3f(0f, 0f, 0f))));
+            
+    // TODO chopping animation
+    /** Like {@link AttackAnimations#SLASH}, but with an interruption to represent hitting the block */
+    public static final ArmPoseAnimation CHOP = new ArmPoseAnimation(List.of(
+            new PoseKeyframe(0.0f, LINEAR, new Vector3f(0f, 0f, 0f), new Vector3f(0f, 0f, 0f)),
+            new PoseKeyframe(0.025f, CIRCLE_OUT, new Vector3f(-3.81f, 2.68f, 6.01f), new Vector3f(-68.8f, 15.1f, 14.5f)),
+            new PoseKeyframe(0.05f, LINEAR, new Vector3f(-5.17f, 3.14f, 4.99f), new Vector3f(-93.1f, 22f, 29.7f)),
+            new PoseKeyframe(0.1f, LINEAR, new Vector3f(-6.7f, 2.88f, 1.64f), new Vector3f(-120.4f, 25.4f, 53.4f)),
+            new PoseKeyframe(0.175f, LINEAR, new Vector3f(-7.74f, 1.42f, -1.85f), new Vector3f(-136.8f, 24.6f, 71.1f)),
+            new PoseKeyframe(0.275f, LINEAR, new Vector3f(-7.98f, -0.87f, -3.59f), new Vector3f(-139.4f, 25.9f, 73.5f)),
+            new PoseKeyframe(0.4f, LINEAR, new Vector3f(-7.32f, -3.14f, -2.87f), new Vector3f(-127f, 30.4f, 56.5f)),
+            new PoseKeyframe(0.625f, LINEAR, new Vector3f(-4.89f, -4.6f, 1.58f), new Vector3f(-81.2f, 19.1f, 6.3f)),
+            new PoseKeyframe(0.75f, LINEAR, new Vector3f(-3.27f, -3.96f, 2.74f), new Vector3f(-57.2f, 1.5f, -6.6f)),
+            new PoseKeyframe(0.875f, LINEAR, new Vector3f(-1.61f, -2.34f, 1.95f), new Vector3f(-30f, -8.3f, -4.3f)),
+            new PoseKeyframe(1.0f, LINEAR, new Vector3f(0f, 0f, 0f), new Vector3f(0f, 0f, 0f))));
 
     private DigAnimations() {
     }

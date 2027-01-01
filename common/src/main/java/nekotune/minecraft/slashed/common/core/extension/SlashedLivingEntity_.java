@@ -12,6 +12,7 @@ import nekotune.minecraft.slashed.mixin.ClassExtensionMixin;
 import nekotune.minecraft.slashed.mixin.minecraft.common.LivingEntityMixin;
 import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.SlashedConfig;
+import nekotune.minecraft.slashed.common.core.definition.WeaponAttack;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
@@ -22,13 +23,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Extended logic appended to LivingEntity entities.
@@ -56,45 +57,28 @@ public final class SlashedLivingEntity_ {
     }
 
     /**
-     * @see LivingEntityMixin#slashed$hookGetKnockback
-     */
-    public void getKnockback(final Entity target, final DamageSource damageSource,
-            final CallbackInfoReturnable<Float> cir) {
-        final Entity attacker = damageSource.getEntity();
-        if (attacker instanceof final Player player) {
-            final @Nullable WeaponType heldWeapon = SlashedItem_.asWeapon(player.getWeaponItem());
-            if (heldWeapon == null)
-                return;
-
-            float kb = cir.getReturnValue();
-
-            // Heat scales knockback
-            if (heldWeapon.capabilities().contains(WeaponCapability.HEAT)) {
-                final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
-                kb *= Mth.map(slashedPlayer.attackHeat.get(), 0f, 1f, 0.5f, 1.5f);
-            }
-
-            // Apply attack knockback multiplier
-            kb *= heldWeapon.attack().knockback();
-
-            cir.setReturnValue(kb);
-        }
-    }
-
-    /**
      * @see LivingEntityMixin#slashed$modifyHurtAmount
      */
-    public float modifyHurtAmount(final float amount, final DamageSource source) {
-
-        // Heat scales damage
+    public float modifyHurtAmount(float amount, final DamageSource source) {
         if (source.getEntity() instanceof final Player player) {
+
+            // Damage multipliers for specific attacks
+            final @Nullable PlayerHand.Swing swing = SlashedPlayer_.get(player).getActiveAttackSwing();
+            if (swing != null) {
+                final @Nullable WeaponAttack attack = swing.attack;
+                if (attack != null) {
+                    amount *= attack.damage();
+                }
+            }
+
+            // Damage scales with heat
             final @Nullable ItemStack weaponItem = source.getWeaponItem();
             if (weaponItem != null) {
                 final @Nullable WeaponType weapon = SlashedItem_.asWeapon(weaponItem);
                 if (weapon != null && weapon.capabilities().contains(WeaponCapability.HEAT)) {
                     final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
-                    final float minDmgScale = SlashedConfig.HEAT_DAMAGE_SCALE.get().floatValue();
-                    return amount * Mth.map(slashedPlayer.attackHeat.get(), 0f, 1f, minDmgScale, 1f);
+                    final float maxDmgScale = SlashedConfig.HEAT_DAMAGE_SCALE.get().floatValue();
+                    amount *= Mth.map(slashedPlayer.attackHeat.get(), 0f, 1f, 1f, maxDmgScale);
                 }
             }
         }
@@ -286,5 +270,57 @@ public final class SlashedLivingEntity_ {
         }
         this.blockedDamage(source, amount, blockingItem);
         return true;
+    }
+
+    /**
+     * Applies knockback to the entity.
+     * 
+     * @param forward The forward vector of the knockback, normalized
+     * @param scale   The scale of the knockback in each axis
+     */
+    public void applyKnockback(Vec3 forward, final Vec3 scale) {
+        forward = forward.normalize();
+        final Vec3 right = forward.cross(new Vec3(0D, 1D, 0D));
+        final Vec3 horizontal = forward.scale(scale.z).add(right.scale(scale.x));
+        final double length = horizontal.length();
+        if (length > 0D)
+            this.entity.knockback(length, -horizontal.x, -horizontal.z);
+        if (scale.y != 0D) {
+            final double resistance = this.entity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+            final double y = scale.y * Math.max(0D, 1D - resistance);
+            this.entity.setDeltaMovement(this.entity.getDeltaMovement().add(0D, y, 0D));
+            this.entity.hasImpulse = true;
+        }
+    }
+
+    /**
+     * @see LivingEntityMixin#slashed$wrapHurtKnockback
+     */
+    public void hurtKnockback(final DamageSource source, final double strength,
+            final double x, final double z, final Runnable original) {
+        if (source.getDirectEntity() instanceof final Player player) {
+            final SlashedPlayer_ slashedPlayer = SlashedPlayer_.get(player);
+            final @Nullable PlayerHand.Swing swing = slashedPlayer.getActiveAttackSwing();
+            if (swing != null) {
+                final @Nullable WeaponAttack attack = swing.attack;
+                if (attack != null) {
+                    double kbModifier = 1f;
+
+                    // Knockback scales with heat
+                    final @Nullable WeaponType weapon = SlashedItem_.asWeapon(swing.itemInHand);
+                    if (weapon != null && weapon.capabilities().contains(WeaponCapability.HEAT)) {
+                        final float heatKbScale = SlashedConfig.HEAT_KNOCKBACK_SCALE.get().floatValue();
+                        kbModifier *= Mth.map(slashedPlayer.attackHeat.get(),
+                                0f, 1f, 1f, heatKbScale);
+                    }
+
+                    final Vec3 forward = new Vec3(-x, 0D, -z).normalize();
+                    final Vec3 scale = attack.knockback().scale(strength * kbModifier);
+                    this.applyKnockback(forward, scale);
+                    return;
+                }
+            }
+        }
+        original.run();
     }
 }

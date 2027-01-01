@@ -3,7 +3,11 @@
     "charge": 0.2,
     "destruction": "slashed:vanilla",
     "disable_shields": true,
-    "knockback": 0.5,
+    "knockback": [
+      0.0,
+      0.0,
+      0.5
+    ],
     "sweeping": {
       "damage_scale": 0.5,
       "reach_distance_scale": -1.0,
