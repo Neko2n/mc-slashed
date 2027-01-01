@@ -43,8 +43,10 @@ public abstract class ServerGamePacketListenerImplMixin {
             final ServerboundInteractPacket packet) {
         final var reader = new InteractPacketReader();
         packet.dispatch(reader);
-        final double maxDistance = distance + Math.max(0D,
-                SlashedPlayer_.get(player).getMaxAttackReach(0D) - player.entityInteractionRange());
+        final double maxDistance = reader.isAttack()
+                ? distance + Math.max(0D,
+                        SlashedPlayer_.get(player).getMaxAttackReach(0D) - player.entityInteractionRange())
+                : distance;
         return original.call(player, box, maxDistance);
     }
 
