@@ -12,7 +12,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import nekotune.minecraft.slashed.client.definition.model.WeaponTypeModel;
-import nekotune.minecraft.slashed.client.definition.WeaponTypeModelsReloadListener;
 import nekotune.minecraft.slashed.client.definition.model.WeaponTypeModel.WeaponPoseAnimations.ChargePoseAnimations;
 import nekotune.minecraft.slashed.client.definition.model.WeaponTypeModel.WeaponPoseAnimations.SwingPoseAnimations.SwingPoseAnimationSet;
 import nekotune.minecraft.slashed.client.definition.model.animation.ArmPoseAnimation;
@@ -278,7 +277,7 @@ public final class SlashedItemInHandRenderer_ {
         final @Nullable WeaponType weapon = SlashedItem_.asWeapon(stack);
         if (weapon == null)
             return null;
-        final @Nullable WeaponTypeModel model = WeaponTypeModelsReloadListener.get(weapon);
+        final @Nullable WeaponTypeModel model = WeaponTypeModel.get(weapon.location());
         if (model == null)
             return null;
         final SwingPoseAnimationSet animationModels = switch (swing.swingType) {
@@ -311,7 +310,7 @@ public final class SlashedItemInHandRenderer_ {
         final @Nullable WeaponType weapon = SlashedItem_.asWeapon(stack);
         if (weapon == null)
             return NO_TRANSFORM;
-        final @Nullable WeaponTypeModel model = WeaponTypeModelsReloadListener.get(weapon);
+        final @Nullable WeaponTypeModel model = WeaponTypeModel.get(weapon.location());
         if (model == null)
             return NO_TRANSFORM;
         final ChargePoseAnimations animationModels = model.animations().charge();
@@ -320,12 +319,12 @@ public final class SlashedItemInHandRenderer_ {
         if (weapon.attack().charge() > 0f) {
             animationModels.swing().lookup().ifPresent(animation -> animation
                     .applyTransform(poseStack, arm, swingCharge, partialTicks));
-            animationModels.heavy().lookup().ifPresent(animation -> animation
+            animationModels.heavySwing().lookup().ifPresent(animation -> animation
                     .applyTransform(poseStack, arm, heavyCharge, partialTicks));
         } else {
             animationModels.swing().lookup().ifPresent(animation -> animation
                     .applyTransform(poseStack, arm, heavyCharge, partialTicks));
-            animationModels.heavy().lookup().ifPresent(animation -> animation
+            animationModels.heavySwing().lookup().ifPresent(animation -> animation
                     .applyTransform(poseStack, arm, heavyCharge, partialTicks));
         }
         return poseStack.last().pose();

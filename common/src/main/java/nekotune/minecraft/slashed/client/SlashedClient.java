@@ -5,7 +5,7 @@ import java.util.concurrent.CompletionStage;
 
 import nekotune.minecraft.slashed.client.bridge.ClientBridgeHandlers;
 import nekotune.minecraft.slashed.client.definition.ArmPoseAnimationsReloadListener;
-import nekotune.minecraft.slashed.client.definition.SlashParticle;
+import nekotune.minecraft.slashed.client.definition.SwingParticle;
 import nekotune.minecraft.slashed.client.definition.WeaponTypeModelsReloadListener;
 import nekotune.minecraft.slashed.client.network.SlashedClientNetworkHandler;
 import nekotune.minecraft.platform_api.api.ClientPlatform;
@@ -34,11 +34,11 @@ public final class SlashedClient {
 
     private static void registerParticleProviders(final RegisterParticleProvidersEvent event) {
         event.register(SlashedParticleTypes.SMALL_SLASH.get(),
-                sprites -> new SlashParticle.Provider(sprites, 0.4f, 4));
+                sprites -> new SwingParticle.Provider(sprites, 0.4f, 4));
         event.register(SlashedParticleTypes.SLASH.get(),
-                sprites -> new SlashParticle.Provider(sprites, 0.4f, 4));
+                sprites -> new SwingParticle.Provider(sprites, 0.4f, 4));
         event.register(SlashedParticleTypes.SPEAR_STAB.get(),
-                sprites -> new SlashParticle.Provider(sprites, 0.4f, 4));
+                sprites -> new SwingParticle.Provider(sprites, 0.4f, 4));
     }
 
     private static void registerClientReloadListeners(final RegisterClientReloadListenersEvent event) {

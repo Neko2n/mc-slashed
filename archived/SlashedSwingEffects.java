@@ -2,9 +2,9 @@ package nekotune.minecraft.slashed.common.core.content.registry.custom;
 
 import java.util.function.Supplier;
 
-import nekotune.minecraft.slashed.common.core.definition.SlashParticleOptions;
 import nekotune.minecraft.slashed.common.core.definition.effect.Effect;
 import nekotune.minecraft.slashed.common.core.definition.effect.SwingEffect;
+import nekotune.minecraft.slashed.common.core.definition.particle.SwingParticleOptions;
 import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.platform_api.api.Platform;
 import nekotune.minecraft.platform_api.common.core.AbstractRegistryProvider;
@@ -26,7 +26,7 @@ public final class SlashedSwingEffects {
             new Effect<>(
                     new Effect.Particle<>(
                             SlashedParticleTypes.SLASH,
-                            (options, random) -> new SlashParticleOptions(
+                            (options, random) -> new SwingParticleOptions(
                                     options.type(),
                                     options.followEntityId(),
                                     options.flipped(),
@@ -42,7 +42,7 @@ public final class SlashedSwingEffects {
             new Effect<>(
                     new Effect.Particle<>(
                             SlashedParticleTypes.SMALL_SLASH,
-                            (options, random) -> new SlashParticleOptions(
+                            (options, random) -> new SwingParticleOptions(
                                     options.type(),
                                     options.followEntityId(),
                                     options.flipped(),
@@ -60,7 +60,7 @@ public final class SlashedSwingEffects {
                             SlashedParticleTypes.SPEAR_STAB,
                             (options, random) -> {
                                 final float f = (options.flipped() ? -1f : 1f);
-                                return new SlashParticleOptions(
+                                return new SwingParticleOptions(
                                         options.type(),
                                         options.followEntityId(),
                                         options.flipped(),

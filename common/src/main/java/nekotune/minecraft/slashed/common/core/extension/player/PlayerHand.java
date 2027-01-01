@@ -5,10 +5,11 @@ import javax.annotation.Nullable;
 import nekotune.minecraft.slashed.client.extension.model.SlashedItemInHandRenderer_;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.SlashedDependencies;
+import nekotune.minecraft.slashed.common.core.bridge.ClientBridges;
+import nekotune.minecraft.slashed.common.core.bridge.ClientBridges.PlaySwingEffectsBridgePayload;
 import nekotune.minecraft.slashed.common.core.definition.WeaponAttack;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
-import nekotune.minecraft.slashed.common.core.definition.effect.SwingEffect;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItemStack_;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.network.payload.SwingBroadcastPayload;
@@ -335,17 +336,10 @@ public final class PlayerHand {
                     new SwingBroadcastPayload(player.getId(), this.interactionHand, swingType));
         }
 
-        final ItemStack heldItem = player.getItemInHand(this.interactionHand);
-        final SlashedItem_ slashedItem = SlashedItem_.get(heldItem.getItem());
-        final @Nullable WeaponType heldWeapon = slashedItem.asWeapon();
-        if (heldWeapon != null
-                && this.swingFXCooldownTicks == 0) {
-            final @Nullable SwingEffect swingEffect = heldWeapon.effects().swing();
-            if (swingEffect != null) {
-                swingEffect.play(player, isFlippedDirection);
-                final boolean isLocalClient = player.isLocalPlayer() && player.level().isClientSide();
-                this.swingFXCooldownTicks = isLocalClient ? 1 : 4;
-            }
+        if (this.swingFXCooldownTicks == 0) {
+            ClientBridges.PLAY_SWING_EFFECTS.post(new PlaySwingEffectsBridgePayload(player, swing, isFlippedDirection));
+            final boolean isLocalClient = player.isLocalPlayer() && player.level().isClientSide();
+            this.swingFXCooldownTicks = isLocalClient ? 1 : 4;
         }
 
         this.lastSwingType = swingType;

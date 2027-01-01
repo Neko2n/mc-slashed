@@ -14,7 +14,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 public final class SlashedCritConditions {
 
     public static final AbstractRegistryProvider<CritCondition> CRIT_CONDITIONS = Platform.get()
-            .openRegistry(Slashed.MOD_ID, () -> SlashedRegistries.CRIT_CONDITIONS);
+            .openRegistry(Slashed.MOD_ID, () -> SlashedRegistries.CRIT_CONDITIONS.registry);
 
     public static final Supplier<CritCondition> FALLING = CRIT_CONDITIONS
             .define("falling", () -> new CritCondition.Builder()

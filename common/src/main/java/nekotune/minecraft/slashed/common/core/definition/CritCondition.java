@@ -3,15 +3,14 @@ package nekotune.minecraft.slashed.common.core.definition;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import nekotune.minecraft.slashed.common.Slashed;
+import com.mojang.serialization.Codec;
+
+import nekotune.minecraft.slashed.common.core.content.registry.custom.SlashedRegistries;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand;
 import nekotune.minecraft.slashed.common.core.extension.player.SlashedPlayer_;
-import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,11 +19,10 @@ import net.minecraft.world.entity.player.Player;
 @ParametersAreNonnullByDefault
 public final class CritCondition {
 
-    public static final ResourceKey<Registry<CritCondition>> REGISTRY_KEY = ResourceKey.createRegistryKey(
-            ResourceLocation.fromNamespaceAndPath(Slashed.MOD_ID, "crit_condition"));
+    public static final Codec<CritCondition> DIRECT_CODEC = SlashedRegistries.CRIT_CONDITIONS.registry.byNameCodec();
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CritCondition> STREAM_CODEC = ByteBufCodecs
-            .registry(REGISTRY_KEY);
+            .registry(SlashedRegistries.CRIT_CONDITIONS.key);
 
     private final CritPredicate predicate;
 

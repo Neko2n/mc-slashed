@@ -18,11 +18,12 @@ import nekotune.minecraft.slashed.mixin.minecraft.common.ServerGamePacketListene
 import nekotune.minecraft.slashed.client.logic.player.ClientAttackTargetLogic;
 import nekotune.minecraft.slashed.common.SlashedConfig;
 import nekotune.minecraft.slashed.common.core.definition.WeaponAttack.SweepingCapability;
+import nekotune.minecraft.slashed.common.core.bridge.ClientBridges;
+import nekotune.minecraft.slashed.common.core.bridge.ClientBridges.PlayHitEffectsBridgePayload;
 import nekotune.minecraft.slashed.common.core.definition.AttackHitbox;
 import nekotune.minecraft.slashed.common.core.definition.WeaponAttack;
 import nekotune.minecraft.slashed.common.core.definition.WeaponCapability;
 import nekotune.minecraft.slashed.common.core.definition.WeaponType;
-import nekotune.minecraft.slashed.common.core.definition.effect.HitEffect;
 import nekotune.minecraft.slashed.common.core.extension.SlashedItem_;
 import nekotune.minecraft.slashed.common.core.extension.SlashedLivingEntity_;
 import nekotune.minecraft.slashed.common.core.extension.player.PlayerHand.Swing;
@@ -363,9 +364,7 @@ public final class SlashedPlayer_ {
             }
 
             // Play weapon-specific hit effects
-            final @Nullable HitEffect hitEffect = heldWeapon.effects().hit();
-            if (hitEffect != null)
-                hitEffect.play(this.player, target);
+            ClientBridges.PLAY_HIT_EFFECTS.post(new PlayHitEffectsBridgePayload(player, swing, target));
         }
 
         if (this.player.level() instanceof final ServerLevel serverLevel) {

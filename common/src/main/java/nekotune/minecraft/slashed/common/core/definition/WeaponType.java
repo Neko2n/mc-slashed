@@ -14,9 +14,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import nekotune.minecraft.slashed.common.Slashed;
 import nekotune.minecraft.slashed.common.core.definition.destruction.VanillaDestructionAction;
-import nekotune.minecraft.slashed.common.core.content.registry.custom.SlashedRegistries;
-import nekotune.minecraft.slashed.common.core.definition.effect.HitEffect;
-import nekotune.minecraft.slashed.common.core.definition.effect.SwingEffect;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup.RegistryLookup;
@@ -25,14 +22,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
-// TODO unique swing/hit FX depending on the used WeaponAttack
 public record WeaponType(
         CritCondition critCondition,
         float swingCooldown,
         WeaponAttack attack,
         @Nullable WeaponAttack heavyAttack,
         MoveSpeedModifiers moveSpeedModifiers,
-        AttackEffects effects,
         ImmutableSet<WeaponCapability> capabilities) {
 
     public static final ResourceKey<Registry<WeaponType>> DYNAMIC_REGISTRY_KEY = ResourceKey
@@ -43,22 +38,22 @@ public record WeaponType(
             .immutableEnumSet(new HashSet<WeaponCapability>());
 
     public static final Codec<WeaponType> DIRECT_CODEC = RecordCodecBuilder.create(i -> i.group(
-            SlashedRegistries.CRIT_CONDITIONS.byNameCodec().fieldOf("crit_condition")
+            CritCondition.DIRECT_CODEC.fieldOf("crit_condition")
                     .forGetter(WeaponType::critCondition),
-            Codec.FLOAT.fieldOf("swing_cooldown").forGetter(WeaponType::swingCooldown),
-            WeaponAttack.CODEC.fieldOf("attack").forGetter(WeaponType::attack),
+            Codec.FLOAT.fieldOf("swing_cooldown")
+                    .forGetter(WeaponType::swingCooldown),
+            WeaponAttack.CODEC.fieldOf("attack")
+                    .forGetter(WeaponType::attack),
             WeaponAttack.CODEC.optionalFieldOf("heavy_attack")
                     .forGetter(w -> Optional.ofNullable(w.heavyAttack())),
             MoveSpeedModifiers.CODEC.optionalFieldOf("move_speed_modifiers", MoveSpeedModifiers.NONE)
                     .forGetter(WeaponType::moveSpeedModifiers),
-            AttackEffects.CODEC.optionalFieldOf("effects", AttackEffects.NONE)
-                    .forGetter(WeaponType::effects),
             WeaponCapability.SET_CODEC.optionalFieldOf("capabilities", NO_CAPABILITIES)
                     .forGetter(WeaponType::capabilities))
             .apply(i, (critCondition, swingCooldown, attack, heavyAttack,
-                    moveSpeedModifiers, effects, capabilities) -> new WeaponType(
+                    moveSpeedModifiers, capabilities) -> new WeaponType(
                             critCondition, swingCooldown, attack, heavyAttack.orElse(null),
-                            moveSpeedModifiers, effects, capabilities)));
+                            moveSpeedModifiers, capabilities)));
 
     public static final Codec<ResourceKey<WeaponType>> KEY_CODEC = ResourceKey.codec(DYNAMIC_REGISTRY_KEY);
 
@@ -101,20 +96,6 @@ public record WeaponType(
 
     public boolean vanillaMining() {
         return this.attack().destruction() instanceof VanillaDestructionAction;
-    }
-
-    public record AttackEffects(@Nullable SwingEffect swing, @Nullable HitEffect hit) {
-
-        public static final AttackEffects NONE = new AttackEffects(null, null);
-
-        public static final Codec<AttackEffects> CODEC = RecordCodecBuilder.create(i -> i.group(
-                SlashedRegistries.SWING_EFFECTS.byNameCodec()
-                        .optionalFieldOf("swing")
-                        .forGetter(e -> Optional.ofNullable(e.swing())),
-                SlashedRegistries.HIT_EFFECTS.byNameCodec()
-                        .optionalFieldOf("hit")
-                        .forGetter(e -> Optional.ofNullable(e.hit())))
-                .apply(i, (swing, hit) -> new AttackEffects(swing.orElse(null), hit.orElse(null))));
     }
 
     public record MoveSpeedModifiers(

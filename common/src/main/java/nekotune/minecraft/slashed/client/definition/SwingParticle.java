@@ -8,7 +8,7 @@ import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import nekotune.minecraft.slashed.common.core.definition.SlashParticleOptions;
+import nekotune.minecraft.slashed.common.core.definition.particle.SwingParticleType.SwingParticleOptions;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -24,9 +24,9 @@ import net.minecraft.world.phys.Vec3;
  * Particles for weapon slashes.
  */
 @ParametersAreNonnullByDefault
-public class SlashParticle extends TextureSheetParticle {
+public class SwingParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
-    private final SlashParticleOptions options;
+    private final SwingParticleOptions options;
     private final @Nullable Entity followEntity;
     private final Vec3 offset;
 
@@ -40,13 +40,13 @@ public class SlashParticle extends TextureSheetParticle {
         quaternion.premul(new Quaternionf().rotationTo(normal, tilted));
     };
 
-    protected SlashParticle(final ClientLevel level, final double x, final double y, final double z,
-            final SlashParticleOptions options, final float size, final int lifetime,
+    protected SwingParticle(final ClientLevel level, final double x, final double y, final double z,
+            final SwingParticleOptions options, final float size, final int lifetime,
             final SpriteSet sprites) {
         super(level, x + options.offset().x, y + options.offset().y, z + options.offset().z);
         this.sprites = sprites;
         this.options = options;
-        final @Nullable Entity followEntity = options.followEntityId() != SlashParticleOptions.NO_ENTITY
+        final @Nullable Entity followEntity = options.followEntityId() != SwingParticleOptions.NO_ENTITY
                 ? level.getEntity(options.followEntityId())
                 : null;
         this.followEntity = followEntity;
@@ -133,12 +133,12 @@ public class SlashParticle extends TextureSheetParticle {
     }
 
     public static record Provider(SpriteSet sprites, float size, int lifetime)
-            implements ParticleProvider<SlashParticleOptions> {
+            implements ParticleProvider<SwingParticleOptions> {
         @Override
-        public Particle createParticle(final SlashParticleOptions options, final ClientLevel level,
+        public Particle createParticle(final SwingParticleOptions options, final ClientLevel level,
                 final double x, final double y, final double z,
                 final double xSpeed, final double ySpeed, final double zSpeed) {
-            return new SlashParticle(level, x, y, z, options, this.size, this.lifetime, this.sprites);
+            return new SwingParticle(level, x, y, z, options, this.size, this.lifetime, this.sprites);
         }
     }
 }
