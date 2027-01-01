@@ -61,7 +61,7 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                         /* sweeping */ sweepingEdgeI,
                         /* destruction */ SlashedDestructionActions.BLOCK.get()),
                 new WeaponAttack(
-                        /* damage */ 2f,
+                        /* damage */ 1.5f,
                         /* charge */ 1.5f,
                         /* knockback */ new Vec3(0D, 0D, 2D),
                         /* disableShields */ true,
@@ -83,7 +83,7 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                         /* sweeping */ null,
                         /* destruction */ SlashedDestructionActions.BLOCK.get()),
                 new WeaponAttack(
-                        /* damage */ 2f,
+                        /* damage */ 1.5f,
                         /* charge */ 1.5f,
                         /* knockback */ new Vec3(0D, 0D, 2D),
                         /* disableShields */ true,
@@ -122,7 +122,7 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                         /* sweeping */ largeSweepingEdgeI,
                         /* destruction */ SlashedDestructionActions.CRATER.get()),
                 new WeaponAttack(
-                        /* damage */ 2f,
+                        /* damage */ 1.5f,
                         /* charge */ 1.5f,
                         /* knockback */ new Vec3(0D, 0D, 4D),
                         /* disableShields */ true,
@@ -144,7 +144,7 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                         /* sweeping */ largeSweepingEdgeII,
                         /* destruction */ SlashedDestructionActions.CRATER.get()),
                 new WeaponAttack(
-                        /* damage */ 2f,
+                        /* damage */ 1.5f,
                         /* charge */ 1.5f,
                         /* knockback */ new Vec3(0D, 0D, 4D),
                         /* disableShields */ true,
@@ -166,7 +166,7 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                         /* sweeping */ null,
                         /* destruction */ SlashedDestructionActions.BLOCK.get()),
                 new WeaponAttack(
-                        /* damage */ 2f,
+                        /* damage */ 1.5f,
                         /* charge */ 1.5f,
                         /* knockback */ new Vec3(0D, 0D, 4D),
                         /* disableShields */ true,
@@ -188,7 +188,7 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                         /* sweeping */ null,
                         /* destruction */ SlashedDestructionActions.BLOCK.get()),
                 new WeaponAttack(
-                        /* damage */ 2f,
+                        /* damage */ 1.5f,
                         /* charge */ 1.5f,
                         /* knockback */ new Vec3(0D, 0D, 2D),
                         /* disableShields */ true,
@@ -225,7 +225,7 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                         /* sweeping */ null,
                         /* destruction */ SlashedDestructionActions.BLOCK.get()),
                 new WeaponAttack(
-                        /* damage */ 2f,
+                        /* damage */ 1.5f,
                         /* charge */ 1.5f,
                         /* knockback */ new Vec3(0D, 0D, 2D),
                         /* disableShields */ true,
@@ -247,7 +247,7 @@ public final class SlashedWeaponTypeProvider extends DatapackBuiltinEntriesProvi
                         /* sweeping */ null,
                         /* destruction */ SlashedDestructionActions.BLOCK.get()),
                 new WeaponAttack(
-                        /* damage */ 2f,
+                        /* damage */ 1.5f,
                         /* charge */ 1.5f,
                         /* knockback */ new Vec3(0D, 0D, 2D),
                         /* disableShields */ true,
